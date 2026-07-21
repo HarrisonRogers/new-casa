@@ -32,6 +32,66 @@ The generated room design must be grounded in real, known products from our cata
 - Clearly handle products that become unavailable or change price; do not present stale information as guaranteed.
 - Prefer designs that fit the user's room, needs, style, and budget while remaining realistically purchasable.
 
+## Convex organization
+
+- Keep `convex/schema.ts` as the single schema entry point passed to `defineSchema`.
+- Define each table in its own file under `convex/schema/`, export its `defineTable` result, and import it into `convex/schema.ts` for inclusion in the root schema.
+- Keep table validators, indexes, and search or vector indexes beside that table's definition. Shared validators may live in a clearly named shared schema module when genuinely reused.
+- Organize backend operations by table or domain. Each table should have its own folder under `convex/`, with `queries/` and `mutations/` subfolders as needed.
+- Add `actions/` for external or long-running work and `functions/` for table-specific shared or internal business logic only when those folders are needed.
+- Put each query, mutation, action, or substantial helper in its own descriptively named `camelCase` file. Avoid large catch-all files such as `queries.ts` or `mutations.ts`.
+- Prefer one registered Convex operation per file so authorization, validation, and behavior remain easy to find and review.
+- Keep cross-table or genuinely shared code in a clearly named shared module instead of duplicating it inside table folders.
+- Remember that nested Convex files produce nested generated API paths. Move or rename them deliberately and update all callers when their paths change.
+
+Use this structure as the default:
+
+```text
+convex/
+  schema.ts
+  schema/
+    users.ts
+    rooms.ts
+    products.ts
+  users/
+    queries/
+      getCurrentUser.ts
+    mutations/
+      createUser.ts
+    functions/
+      requireUser.ts
+  rooms/
+    queries/
+      getRoom.ts
+      listRooms.ts
+    mutations/
+      createRoom.ts
+      updateRoom.ts
+  products/
+    queries/
+      getProduct.ts
+      searchProducts.ts
+    mutations/
+      syncProduct.ts
+    actions/
+      importRetailerProduct.ts
+```
+
+The root schema should only compose the separate table definitions:
+
+```ts
+import { defineSchema } from 'convex/server'
+import { products } from './schema/products'
+import { rooms } from './schema/rooms'
+import { users } from './schema/users'
+
+export default defineSchema({
+  products,
+  rooms,
+  users,
+})
+```
+
 ## Working agreement
 
 - Do not run builds. The user will test builds and package-related changes themselves.
