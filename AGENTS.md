@@ -1,0 +1,38 @@
+# Interior AI Project Guidelines
+
+## Project overview
+
+This is a TanStack Start application for AI-assisted interior design. It helps users decide how to improve their rooms, generates a realistic image of the proposed design, and provides a list of products the user can actually buy from retailers such as IKEA, Amazon, and other supported stores.
+
+The generated room design must be grounded in real, known products from our catalogue. Do not invent unavailable furniture or create a purely conceptual room that the user cannot reproduce. The goal is an achievable design: products shown in the AI-generated image should map back to purchasable items with useful retailer and purchase information.
+
+## Architecture
+
+- Follow TanStack Start and TanStack Router conventions already established in the project.
+- Keep components small, focused, and clearly separated by responsibility.
+- Split distinct UI sections into separate component files instead of building large route components.
+- Keep reusable presentation components separate from feature logic, data access, AI-generation logic, and retailer/product integrations.
+- Prefer feature-oriented organization when a group of components, hooks, types, and utilities belongs to one workflow.
+- Keep route files focused on route composition, loading, and orchestration. Move substantial UI and business logic into dedicated modules.
+- Avoid tightly coupling the image-generation pipeline to a particular retailer. Normalize retailer products into shared application types.
+
+## Naming conventions
+
+- Use `camelCase` wherever the language or framework allows, including variables, functions, hooks, object properties, utility files, and non-component modules.
+- Use `PascalCase` where React or TypeScript conventions require it, including React components, classes, and type or interface names.
+- Use the required naming conventions for TanStack route files and other framework-controlled files.
+- Choose descriptive names that reflect a module's single responsibility.
+
+## Product-grounded AI designs
+
+- Treat the product catalogue as the source of truth for what may appear in a generated design.
+- Provide the image-generation system with product references and enough visual and dimensional context to represent selected products accurately.
+- Preserve a reliable mapping between every recommended product, its appearance in the design, and its retailer listing.
+- Show useful purchase details when available, such as retailer, product name, price, product URL, availability, dimensions, and image.
+- Clearly handle products that become unavailable or change price; do not present stale information as guaranteed.
+- Prefer designs that fit the user's room, needs, style, and budget while remaining realistically purchasable.
+
+## Working agreement
+
+- Do not run builds. The user will test builds and package-related changes themselves.
+- Keep changes scoped and avoid unnecessary package or dependency modifications.
