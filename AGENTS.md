@@ -92,6 +92,13 @@ export default defineSchema({
 })
 ```
 
+## Commit messages
+
+- Use Conventional Commits syntax for every generated commit: `type(scope): description`, with the scope omitted when it does not add useful context.
+- Use standard abbreviated types such as `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `perf:`, `build:`, `ci:`, `style:`, and `revert:`.
+- Keep the description concise, lowercase, imperative, and without a trailing period so it passes standard commit-message linting.
+- Mark breaking changes with `!` before the colon and include a `BREAKING CHANGE:` footer when additional explanation is needed.
+
 ## Working agreement
 
 - Do not run builds. The user will test builds and package-related changes themselves.
