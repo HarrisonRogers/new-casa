@@ -18,8 +18,9 @@ The generated room design must be grounded in real, known products from our cata
 
 ## Naming conventions
 
-- Use `camelCase` wherever the language or framework allows, including variables, functions, hooks, object properties, utility files, and non-component modules.
-- Use `PascalCase` where React or TypeScript conventions require it, including React components, classes, and type or interface names.
+- Use `camelCase` for every React component filename (for example, `designChat.tsx` and `interiorSidebar.tsx`).
+- Use `camelCase` wherever the language or framework allows, including variables, functions, hooks, object properties, and utility modules.
+- Use `PascalCase` for React component identifiers, classes, and type or interface names; this does not apply to their filenames.
 - Use the required naming conventions for TanStack route files and other framework-controlled files.
 - Choose descriptive names that reflect a module's single responsibility.
 
