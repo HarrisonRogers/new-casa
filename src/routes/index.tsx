@@ -1,14 +1,65 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/')({ component: Home })
+import {
+  SidebarProvider,
+  SidebarInset,
+  SidebarTrigger,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarRail,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+} from '@/components/animate-ui/components/radix/sidebar';
 
-function Home() {
+export const Route = createFileRoute('/')({ component: Home });
+
+('use client');
+
+export function Home() {
   return (
-    <div className="p-8">
-      <h1 className="text-4xl font-bold">Welcome to TanStack Start</h1>
-      <p className="mt-4 text-lg">
-        Edit <code>src/routes/index.tsx</code> to get started.
-      </p>
-    </div>
-  )
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>Item 1</SidebarMenuItem>
+            <SidebarMenuItem>Item 2</SidebarMenuItem>
+            <SidebarMenuItem>Item 3</SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Label 1</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>Item 1</SidebarMenuItem>
+              <SidebarMenuItem>Item 2</SidebarMenuItem>
+              <SidebarMenuItem>Item 3</SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>Label 2</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>Item 1</SidebarMenuItem>
+              <SidebarMenuItem>Item 2</SidebarMenuItem>
+              <SidebarMenuItem>Item 3</SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>Item 1</SidebarMenuItem>
+            <SidebarMenuItem>Item 2</SidebarMenuItem>
+            <SidebarMenuItem>Item 3</SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
+      <SidebarInset>
+        <SidebarTrigger />
+      </SidebarInset>
+    </SidebarProvider>
+  );
 }
