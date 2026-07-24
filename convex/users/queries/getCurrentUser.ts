@@ -13,7 +13,6 @@ export const get = query({
       name: v.optional(v.string()),
       email: v.optional(v.string()),
       imageUrl: v.optional(v.string()),
-      createdAt: v.number(),
       updatedAt: v.number(),
     }),
   ),
@@ -36,7 +35,6 @@ export const get = query({
       name: user.name,
       email: user.email,
       imageUrl: user.imageUrl,
-      createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
   },

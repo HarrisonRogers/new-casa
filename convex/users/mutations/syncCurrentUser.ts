@@ -41,7 +41,6 @@ export const sync = mutation({
     return await ctx.db.insert('users', {
       tokenIdentifier: identity.tokenIdentifier,
       ...profile,
-      createdAt: now,
     });
   },
 });
