@@ -1,34 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  Check,
-  ImageIcon,
-  Plus,
-  Sparkles,
-  WandSparkles,
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react'
+import { Check, ImageIcon, Plus, Sparkles, WandSparkles } from 'lucide-react'
 
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { SidebarTrigger } from '@/components/animate-ui/components/radix/sidebar';
-import { ChatComposer, type DesignRequest } from './chatComposer';
+import { Button } from '@/components/ui/button'
+import { SidebarTrigger } from '@/components/animate-ui/components/radix/sidebar'
+import { ChatComposer, type DesignRequest } from './chatComposer'
 
 export function DesignChat() {
-  const [requests, setRequests] = useState<DesignRequest[]>([]);
-  const transcriptEndRef = useRef<HTMLDivElement>(null);
+  const [requests, setRequests] = useState<DesignRequest[]>([])
+  const transcriptEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [requests]);
+    transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [requests])
 
   return (
-    <main className="flex min-h-svh flex-1 flex-col overflow-hidden bg-[radial-gradient(circle_at_top,oklch(0.98_0.018_160),transparent_32rem)]">
+    <main className="flex min-h-svh flex-1 flex-col overflow-hidden bg-background">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-background/80 px-3 backdrop-blur md:px-5">
         <SidebarTrigger />
-        <Separator orientation="vertical" className="h-5" />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-semibold">
-            Dorm room designer
-          </h1>
+          <h1 className="truncate text-sm font-semibold">Dorm room designer</h1>
           <p className="truncate text-xs text-muted-foreground">
             Upload a room, choose a direction, make it yours
           </p>
@@ -68,11 +58,8 @@ export function DesignChat() {
             </p>
           </div>
 
-          <div className="flex items-start gap-3">
-            <div className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Sparkles className="size-4" />
-            </div>
-            <div className="max-w-xl rounded-2xl rounded-tl-md border bg-card p-4 shadow-sm">
+          <div>
+            <div className="mx-auto max-w-xl rounded-2xl rounded-tl-md border bg-card p-4 shadow-sm">
               <p className="text-sm leading-6">
                 Start with a style below, or write your own. You could try warm
                 minimal, Japandi calm, feng shui flow, or soft industrial.
@@ -145,9 +132,9 @@ export function DesignChat() {
         </div>
       </section>
 
-      <ChatComposer onSubmit={(request) => setRequests((items) => [...items, request])} />
+      <ChatComposer
+        onSubmit={(request) => setRequests((items) => [...items, request])}
+      />
     </main>
-  );
+  )
 }
-
-
