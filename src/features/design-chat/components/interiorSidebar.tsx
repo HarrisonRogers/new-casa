@@ -1,3 +1,4 @@
+import { UserButton, useUser } from '@clerk/tanstack-react-start';
 import {
   Armchair,
   CircleHelp,
@@ -7,7 +8,6 @@ import {
   Palette,
   Search,
   Settings,
-  UserRound,
   WandSparkles,
 } from 'lucide-react';
 
@@ -26,6 +26,11 @@ import {
 } from '@/components/animate-ui/components/radix/sidebar';
 
 export function InteriorSidebar() {
+  const { user } = useUser();
+  const displayName =
+    user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? 'Your profile';
+  const displayEmail = user?.primaryEmailAddress?.emailAddress ?? 'Account';
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -114,15 +119,13 @@ export function InteriorSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" tooltip="Profile">
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-accent">
-                <UserRound />
+            <div className="flex h-12 items-center gap-2 overflow-hidden rounded-md p-2 group-data-[collapsible=icon]:p-0">
+              <UserButton />
+              <div className="grid min-w-0 flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                <span className="truncate font-semibold">{displayName}</span>
+                <span className="truncate text-xs">{displayEmail}</span>
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Your profile</span>
-                <span className="truncate text-xs">Account</span>
-              </div>
-            </SidebarMenuButton>
+            </div>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
@@ -130,5 +133,3 @@ export function InteriorSidebar() {
     </Sidebar>
   );
 }
-
-
