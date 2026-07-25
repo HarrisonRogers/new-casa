@@ -72,7 +72,7 @@ importers:
         specifier: ^0.545.0
         version: 0.545.0(react@19.2.7)
       motion:
-        specifier: ^12.42.2
+        specifier: ^12.23.12
         version: 12.42.2(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       nitro:
         specifier: npm:nitro-nightly@latest

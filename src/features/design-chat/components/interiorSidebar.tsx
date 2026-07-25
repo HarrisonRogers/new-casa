@@ -1,4 +1,5 @@
 import { UserButton, useUser } from '@clerk/tanstack-react-start';
+import { Link } from '@tanstack/react-router';
 import {
   Armchair,
   CircleHelp,
@@ -36,14 +37,16 @@ export function InteriorSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" tooltip="Interior AI">
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <WandSparkles />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Interior AI</span>
-                <span className="truncate text-xs">Design workspace</span>
-              </div>
+            <SidebarMenuButton size="lg" tooltip="Interior AI" asChild>
+              <Link to="/">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                  <WandSparkles />
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">Interior AI</span>
+                  <span className="truncate text-xs">Design workspace</span>
+                </div>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

@@ -1,9 +1,10 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router';
 
-import LineWaves from '@/components/lineWaves'
-import { buttonVariants } from '@/components/ui/button'
+import LineWaves from '@/components/lineWaves';
+import { buttonVariants } from '@/components/ui/button';
+import BlurText from '@/components/blurText';
 
-export const Route = createFileRoute('/')({ component: Home })
+export const Route = createFileRoute('/')({ component: Home });
 
 function Home() {
   return (
@@ -19,9 +20,13 @@ function Home() {
       </div>
 
       <div className="pointer-events-none relative flex h-full flex-col items-center justify-center gap-8 px-6 text-center">
-        <h1 className="font-serif text-5xl font-semibold tracking-tight text-foreground sm:text-7xl">
-          Interior Design
-        </h1>
+        <BlurText
+          text="Interior AI"
+          delay={200}
+          animateBy="words"
+          direction="top"
+          className="font-serif text-5xl font-semibold tracking-tight text-foreground sm:text-7xl"
+        />
         <Link
           to="/dashboard"
           className={buttonVariants({
@@ -33,5 +38,5 @@ function Home() {
         </Link>
       </div>
     </main>
-  )
+  );
 }
