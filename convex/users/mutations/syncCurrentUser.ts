@@ -4,9 +4,13 @@ import { mutation } from '../../_generated/server';
 import { requireUserIdentity } from '../functions/requireUserIdentity';
 
 export const sync = mutation({
-  args: {},
+  args: {
+    email: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+    name: v.optional(v.string()),
+  },
   returns: v.id('users'),
-  handler: async (ctx) => {
+  handler: async (ctx, args) => {
     const identity = await requireUserIdentity(ctx);
     const existingUser = await ctx.db
       .query('users')
@@ -18,9 +22,9 @@ export const sync = mutation({
     const now = Date.now();
     const profile = {
       clerkUserId: identity.subject,
-      name: identity.name,
-      email: identity.email,
-      imageUrl: identity.pictureUrl,
+      name: args.name ?? identity.name,
+      email: args.email ?? identity.email,
+      imageUrl: args.imageUrl ?? identity.pictureUrl,
       updatedAt: now,
     };
 
