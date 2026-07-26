@@ -22,9 +22,6 @@ export const users = defineTable({
   imageUrl: v.optional(v.string()),
   country: v.optional(countryValidator),
   averageRoomBudget: v.optional(v.number()),
-  // Kept temporarily so existing profiles with the previous range still validate.
-  budgetMin: v.optional(v.number()),
-  budgetMax: v.optional(v.number()),
   changeFlexibility: v.optional(changeFlexibilityValidator),
   onboardingCompletedAt: v.optional(v.number()),
   updatedAt: v.number(),

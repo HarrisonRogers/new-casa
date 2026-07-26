@@ -46,8 +46,6 @@ export const complete = mutation({
     await ctx.db.patch(user._id, {
       country: args.country,
       averageRoomBudget: args.averageRoomBudget,
-      budgetMin: undefined,
-      budgetMax: undefined,
       changeFlexibility: args.changeFlexibility,
       onboardingCompletedAt: now,
       updatedAt: now,
