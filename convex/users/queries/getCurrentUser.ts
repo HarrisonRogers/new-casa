@@ -1,6 +1,10 @@
 import { v } from 'convex/values';
 
 import { query } from '../../_generated/server';
+import {
+  changeFlexibilityValidator,
+  countryValidator,
+} from '../../schema/users';
 import { requireUserIdentity } from '../functions/requireUserIdentity';
 
 export const get = query({
@@ -13,6 +17,10 @@ export const get = query({
       name: v.optional(v.string()),
       email: v.optional(v.string()),
       imageUrl: v.optional(v.string()),
+      country: v.optional(countryValidator),
+      averageRoomBudget: v.optional(v.number()),
+      changeFlexibility: v.optional(changeFlexibilityValidator),
+      onboardingCompletedAt: v.optional(v.number()),
       updatedAt: v.number(),
     }),
   ),
@@ -35,6 +43,10 @@ export const get = query({
       name: user.name,
       email: user.email,
       imageUrl: user.imageUrl,
+      country: user.country,
+      averageRoomBudget: user.averageRoomBudget,
+      changeFlexibility: user.changeFlexibility,
+      onboardingCompletedAt: user.onboardingCompletedAt,
       updatedAt: user.updatedAt,
     };
   },
