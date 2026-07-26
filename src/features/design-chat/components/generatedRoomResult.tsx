@@ -1,9 +1,9 @@
 import { Download, ExternalLink, ImageIcon, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import type {
-  Product,
-  RenderedDesign,
+import {
+  type Product,
+  type RenderedDesign,
 } from '@/features/design-chat/schemas/designSchemas';
 
 export function GeneratedRoomResult({

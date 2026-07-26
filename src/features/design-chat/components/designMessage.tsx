@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { type SourceUrlUIPart } from 'ai';
 import { AlertCircle, Sparkles } from 'lucide-react';
+import { type ReactNode } from 'react';
 
 import {
   Source,
@@ -28,7 +29,7 @@ import {
   MessageContent,
 } from '@/components/ui/message';
 import { Spinner } from '@/components/ui/spinner';
-import type { DesignAgentUIMessage } from '@/features/design-chat/agents/designAgent';
+import { type DesignAgentUIMessage } from '@/features/design-chat/agents/designAgentTypes';
 import { DesignPlanCard } from '@/features/design-chat/components/designPlanCard';
 import { GeneratedRoomResult } from '@/features/design-chat/components/generatedRoomResult';
 import { ProductResults } from '@/features/design-chat/components/productResults';
@@ -97,7 +98,8 @@ export function DesignMessage({
       ? verifiedProductsPart.output.products
       : [];
   const sourceParts = message.parts.filter(
-    (part) => part.type === 'source-url' && isSafeSourceUrl(part.url),
+    (part): part is SourceUrlUIPart =>
+      part.type === 'source-url' && isSafeSourceUrl(part.url),
   );
 
   return (

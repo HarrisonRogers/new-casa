@@ -1,8 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { createServerOnlyFn } from '@tanstack/react-start';
 import { createAgentUIStreamResponse } from 'ai';
 import { z } from 'zod';
-
-import { designAgent } from '@/features/design-chat/agents/designAgent';
 
 const maxRoomImageBytes = 12 * 1024 * 1024;
 const maxRoomImageDataUrlLength = Math.ceil((maxRoomImageBytes * 4) / 3) + 512;
@@ -40,6 +39,13 @@ type ImagePartLike = {
   url: string;
   mediaType: (typeof allowedRoomImageMediaTypes)[number];
 };
+
+const loadDesignAgent = createServerOnlyFn(async () => {
+  const { designAgent } =
+    await import('@/features/design-chat/agents/designAgent');
+
+  return designAgent;
+});
 
 export const Route = createFileRoute('/api/design-chat')({
   server: {
@@ -132,6 +138,8 @@ export const Route = createFileRoute('/api/design-chat')({
             400,
           );
         }
+
+        const designAgent = await loadDesignAgent();
 
         return createAgentUIStreamResponse({
           agent: designAgent,
@@ -247,21 +255,18 @@ async function readJsonWithLimit(
   let totalBytes = 0;
 
   try {
-    while (true) {
-      const { done, value } = await reader.read();
+    let readResult = await reader.read();
 
-      if (done) {
-        break;
-      }
-
-      totalBytes += value.byteLength;
+    while (!readResult.done) {
+      totalBytes += readResult.value.byteLength;
 
       if (totalBytes > maxBytes) {
         await reader.cancel();
         return { status: 'too-large' };
       }
 
-      chunks.push(value);
+      chunks.push(readResult.value);
+      readResult = await reader.read();
     }
   } catch {
     return { status: 'invalid' };

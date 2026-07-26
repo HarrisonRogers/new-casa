@@ -1,5 +1,7 @@
+import '@tanstack/react-start/server-only';
+
 import { openai } from '@ai-sdk/openai';
-import { isStepCount, ToolLoopAgent, type InferAgentUIMessage } from 'ai';
+import { isStepCount, ToolLoopAgent } from 'ai';
 
 import {
   designRequestContextSchema,
@@ -55,16 +57,14 @@ The user's photographed room and prompt are the source of truth. Keep the design
   },
   stopWhen: isStepCount(8),
   prepareCall: ({ options, ...settings }) => {
-    const context = options ?? emptyDesignContext;
-
     return {
       ...settings,
       toolsContext: {
-        analyzeDormRoom: context,
-        searchAffordableProducts: context,
-        verifyProductListings: context,
-        createRoomDesignPlan: context,
-        renderRoomDesign: context,
+        analyzeDormRoom: options,
+        searchAffordableProducts: options,
+        verifyProductListings: options,
+        createRoomDesignPlan: options,
+        renderRoomDesign: options,
       },
     };
   },
@@ -105,5 +105,3 @@ The user's photographed room and prompt are the source of truth. Keep the design
     };
   },
 });
-
-export type DesignAgentUIMessage = InferAgentUIMessage<typeof designAgent>;

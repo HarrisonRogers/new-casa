@@ -12,7 +12,7 @@ import {
   SourcesTrigger,
 } from '@/components/ai-elements/sources';
 import { Badge } from '@/components/ui/badge';
-import type { Product } from '@/features/design-chat/schemas/designSchemas';
+import { type Product } from '@/features/design-chat/schemas/designSchemas';
 
 export function ProductResults({
   products,

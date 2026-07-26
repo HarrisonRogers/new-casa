@@ -236,7 +236,13 @@ const CardNav: React.FC<CardNavProps> = ({
 
           <Show when="signed-out">
             <SignUpButton mode="modal">
-              <Button className="card-nav-cta-button hidden md:inline-flex h-full rounded-xl px-4">
+              <Button
+                className="card-nav-cta-button hidden md:inline-flex h-full rounded-xl px-4"
+                style={{
+                  backgroundColor: resolvedButtonBgColor,
+                  color: resolvedButtonTextColor,
+                }}
+              >
                 Get Started
               </Button>
             </SignUpButton>
@@ -245,6 +251,10 @@ const CardNav: React.FC<CardNavProps> = ({
             <ButtonLink
               to="/dashboard"
               className="card-nav-cta-button hidden md:inline-flex h-full rounded-xl px-4 no-underline"
+              style={{
+                backgroundColor: resolvedButtonBgColor,
+                color: resolvedButtonTextColor,
+              }}
             >
               Go to Dashboard
             </ButtonLink>

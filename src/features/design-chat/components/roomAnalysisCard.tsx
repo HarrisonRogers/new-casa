@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import {
   CheckCircle2,
   DoorOpen,
@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
-import type { RoomAnalysis } from '@/features/design-chat/schemas/designSchemas';
+import { type RoomAnalysis } from '@/features/design-chat/schemas/designSchemas';
 
 export function RoomAnalysisCard({ analysis }: { analysis: RoomAnalysis }) {
   return (

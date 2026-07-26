@@ -7,7 +7,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
-import type { DynamicToolUIPart, ToolUIPart } from 'ai';
+import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
   CheckCircleIcon,
   ChevronDownIcon,
@@ -16,10 +16,9 @@ import {
   WrenchIcon,
   XCircleIcon,
 } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
-import { isValidElement } from 'react';
+import { type ComponentProps, isValidElement, type ReactNode } from 'react';
 
-import { CodeBlock } from './code-block';
+import { CodeBlock } from './codeBlock';
 
 export type ToolProps = ComponentProps<typeof Collapsible>;
 

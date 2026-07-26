@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DollarSign, ImagePlus, MapPin, Sparkles, X } from 'lucide-react';
-import type { ChatStatus, FileUIPart } from 'ai';
+import { type ChatStatus, type FileUIPart } from 'ai';
 
 import {
   PromptInput,
@@ -42,6 +42,8 @@ export interface DesignComposerRequest {
 interface ChatComposerProps {
   status: ChatStatus;
   hasRoomImage: boolean;
+  defaultBudget: number;
+  defaultRegion: string;
   onSubmit: (request: DesignComposerRequest) => Promise<void>;
   onStop: () => void;
 }
@@ -57,15 +59,31 @@ export function ChatComposer(props: ChatComposerProps) {
 function ComposerContent({
   status,
   hasRoomImage,
+  defaultBudget,
+  defaultRegion,
   onSubmit,
   onStop,
 }: ChatComposerProps) {
   const controller = usePromptInputController();
   const attachments = usePromptInputAttachments();
   const [selectedStyle, setSelectedStyle] = useState<StyleOption>();
-  const [region, setRegion] = useState('New Zealand');
-  const [budget, setBudget] = useState('1200');
+  const [region, setRegion] = useState(defaultRegion);
+  const [budget, setBudget] = useState(String(defaultBudget));
   const [composerError, setComposerError] = useState('');
+  const hasEditedRegion = useRef(false);
+  const hasEditedBudget = useRef(false);
+
+  useEffect(() => {
+    if (!hasEditedRegion.current) {
+      setRegion(defaultRegion);
+    }
+  }, [defaultRegion]);
+
+  useEffect(() => {
+    if (!hasEditedBudget.current) {
+      setBudget(String(defaultBudget));
+    }
+  }, [defaultBudget]);
 
   const selectStyle = (style: StyleOption) => {
     setSelectedStyle(style);
@@ -110,7 +128,7 @@ function ComposerContent({
   return (
     <div className="border-t border-border/70 bg-background/95 px-4 pb-4 pt-3 backdrop-blur md:px-8 md:pb-6">
       <div className="mx-auto max-w-4xl">
-        <div className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
           {styleOptions.map((style) => (
             <button
               key={style.id}
@@ -204,7 +222,10 @@ function ComposerContent({
                 <span className="sr-only">Shopping region</span>
                 <Input
                   value={region}
-                  onChange={(event) => setRegion(event.target.value)}
+                  onChange={(event) => {
+                    hasEditedRegion.current = true;
+                    setRegion(event.target.value);
+                  }}
                   className="h-6 w-24 border-0 bg-transparent p-0 text-xs shadow-none focus-visible:ring-0 sm:w-32"
                   aria-label="Shopping region"
                 />
@@ -216,9 +237,12 @@ function ComposerContent({
                 <Input
                   type="number"
                   min="1"
-                  step="50"
+                  step="1"
                   value={budget}
-                  onChange={(event) => setBudget(event.target.value)}
+                  onChange={(event) => {
+                    hasEditedBudget.current = true;
+                    setBudget(event.target.value);
+                  }}
                   className="h-6 w-16 border-0 bg-transparent p-0 text-xs shadow-none focus-visible:ring-0"
                   aria-label="Total budget"
                 />

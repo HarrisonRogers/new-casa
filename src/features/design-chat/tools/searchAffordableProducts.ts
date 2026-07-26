@@ -44,12 +44,13 @@ Every product must have a real retailer product URL. Include the most direct pro
       prompt: searchPrompt,
       abortSignal,
     });
-    const sourceUrls = search.sources
-      .filter(
-        (source) =>
-          source.sourceType === 'url' && source.url.startsWith('https://'),
-      )
-      .map((source) => source.url);
+    const sourceUrls = search.sources.flatMap((source) => {
+      if (source.sourceType !== 'url' || !source.url.startsWith('https://')) {
+        return [];
+      }
+
+      return [source.url];
+    });
 
     const result = await generateText({
       model: openai('gpt-5.6-luna'),

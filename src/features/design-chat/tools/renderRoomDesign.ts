@@ -1,10 +1,5 @@
 import { openai, type OpenAIImageModelEditOptions } from '@ai-sdk/openai';
 import { generateImage, tool, type DataContent } from 'ai';
-import type { LookupAddress } from 'node:dns';
-import { lookup } from 'node:dns/promises';
-import { request as httpsRequest } from 'node:https';
-import { isIP } from 'node:net';
-import { Readable } from 'node:stream';
 import { z } from 'zod';
 
 import {
@@ -55,14 +50,7 @@ export const renderRoomDesignTool = tool({
           return image ? { product, image } : null;
         }),
       )
-    ).filter(
-      (
-        reference,
-      ): reference is {
-        product: (typeof productReferenceCandidates)[number];
-        image: Uint8Array;
-      } => reference !== null,
-    );
+    ).filter((reference) => reference !== null);
     const productReferenceLegend = downloadedProductReferences
       .map(
         ({ product }, index) =>
@@ -202,6 +190,7 @@ async function downloadProductReference(
 }
 
 async function fetchValidatedImage(initialUrl: URL, signal: AbortSignal) {
+  const { isIP } = await import('node:net');
   const redirectStatuses = new Set([301, 302, 303, 307, 308]);
   const maxRedirects = 3;
   let currentUrl = initialUrl;
@@ -213,7 +202,7 @@ async function fetchValidatedImage(initialUrl: URL, signal: AbortSignal) {
   ) {
     if (
       currentUrl.protocol !== 'https:' ||
-      isLocalHostname(currentUrl.hostname)
+      isLocalHostname(currentUrl.hostname, isIP)
     ) {
       return null;
     }
@@ -246,7 +235,14 @@ async function fetchValidatedImage(initialUrl: URL, signal: AbortSignal) {
 }
 
 async function fetchPublicImage(url: URL, signal: AbortSignal) {
-  const address = await resolvePublicAddress(url.hostname);
+  const [{ lookup }, { request: httpsRequest }, { isIP }, { Readable }] =
+    await Promise.all([
+      import('node:dns/promises'),
+      import('node:https'),
+      import('node:net'),
+      import('node:stream'),
+    ]);
+  const address = await resolvePublicAddress(url.hostname, lookup, isIP);
 
   if (!address) {
     return null;
@@ -300,20 +296,27 @@ async function fetchPublicImage(url: URL, signal: AbortSignal) {
   });
 }
 
-async function resolvePublicAddress(hostname: string) {
+async function resolvePublicAddress(
+  hostname: string,
+  lookupAddress: (
+    hostname: string,
+    options: { all: true; verbatim: true },
+  ) => Promise<Array<{ address: string; family: number }>>,
+  detectIpVersion: (input: string) => number,
+) {
   const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  const ipVersion = isIP(normalized);
+  const ipVersion = detectIpVersion(normalized);
 
   if (ipVersion !== 0) {
-    return isLocalHostname(normalized)
+    return isLocalHostname(normalized, detectIpVersion)
       ? null
       : { address: normalized, family: ipVersion };
   }
 
-  let addresses: LookupAddress[];
+  let addresses: Array<{ address: string; family: number }>;
 
   try {
-    addresses = await lookup(normalized, {
+    addresses = await lookupAddress(normalized, {
       all: true,
       verbatim: true,
     });
@@ -324,7 +327,9 @@ async function resolvePublicAddress(hostname: string) {
   if (
     !Array.isArray(addresses) ||
     addresses.length === 0 ||
-    addresses.some((address) => isLocalHostname(address.address))
+    addresses.some((address) =>
+      isLocalHostname(address.address, detectIpVersion),
+    )
   ) {
     return null;
   }
@@ -342,21 +347,18 @@ async function readResponseWithLimit(response: Response, maxBytes: number) {
   let totalBytes = 0;
 
   try {
-    while (true) {
-      const { done, value } = await reader.read();
+    let readResult = await reader.read();
 
-      if (done) {
-        break;
-      }
-
-      totalBytes += value.byteLength;
+    while (!readResult.done) {
+      totalBytes += readResult.value.byteLength;
 
       if (totalBytes > maxBytes) {
         await reader.cancel();
         return null;
       }
 
-      chunks.push(value);
+      chunks.push(readResult.value);
+      readResult = await reader.read();
     }
   } finally {
     reader.releaseLock();
@@ -393,7 +395,10 @@ function isSupportedImageBytes(bytes: Uint8Array) {
   return isJpeg || isPng || isWebp;
 }
 
-function isLocalHostname(hostname: string) {
+function isLocalHostname(
+  hostname: string,
+  detectIpVersion: (input: string) => number,
+) {
   const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '');
 
   if (
@@ -404,7 +409,7 @@ function isLocalHostname(hostname: string) {
     return true;
   }
 
-  const ipVersion = isIP(normalized);
+  const ipVersion = detectIpVersion(normalized);
 
   if (ipVersion === 4) {
     const [first, second] = normalized

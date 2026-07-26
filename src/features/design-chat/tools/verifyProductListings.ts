@@ -45,12 +45,13 @@ Return direct retailer product links and direct product image URLs where they ca
       prompt: verificationPrompt,
       abortSignal,
     });
-    const sourceUrls = verification.sources
-      .filter(
-        (source) =>
-          source.sourceType === 'url' && source.url.startsWith('https://'),
-      )
-      .map((source) => source.url);
+    const sourceUrls = verification.sources.flatMap((source) => {
+      if (source.sourceType !== 'url' || !source.url.startsWith('https://')) {
+        return [];
+      }
+
+      return [source.url];
+    });
 
     const result = await generateText({
       model: openai('gpt-5.6-luna'),

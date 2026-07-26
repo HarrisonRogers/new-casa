@@ -1,6 +1,6 @@
 import { LayoutTemplate, Palette, Pin } from 'lucide-react';
 
-import type { DesignPlan } from '@/features/design-chat/schemas/designSchemas';
+import { type DesignPlan } from '@/features/design-chat/schemas/designSchemas';
 
 export function DesignPlanCard({ plan }: { plan: DesignPlan }) {
   return (

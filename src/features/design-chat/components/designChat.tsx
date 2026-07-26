@@ -1,8 +1,10 @@
 import { useMemo, useRef } from 'react';
 import { useChat } from '@ai-sdk/react';
+import { useQuery } from 'convex/react';
 import { DefaultChatTransport } from 'ai';
 import { AlertCircle, Plus, RotateCcw, WandSparkles } from 'lucide-react';
 
+import { api } from '../../../../convex/_generated/api';
 import { SidebarTrigger } from '@/components/animate-ui/components/radix/sidebar';
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
 import { Button } from '@/components/ui/button';
@@ -21,7 +23,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from '@/components/ui/messageScroller';
-import type { DesignAgentUIMessage } from '@/features/design-chat/agents/designAgent';
+import { type DesignAgentUIMessage } from '@/features/design-chat/agents/designAgentTypes';
 import {
   ChatComposer,
   type DesignComposerRequest,
@@ -36,9 +38,14 @@ const styleSuggestions = [
 ] as const;
 
 export function DesignChat() {
-  const latestRequestOptions = useRef({
-    budget: 1200,
-    region: 'New Zealand',
+  const currentUser = useQuery(api.users.queries.getCurrentUser.get);
+  const defaultBudget = currentUser?.averageRoomBudget ?? 1200;
+  const defaultRegion = currentUser?.country ?? 'New Zealand';
+  const latestRequestOptions = useRef<
+    Pick<DesignComposerRequest, 'budget' | 'region' | 'styleName'>
+  >({
+    budget: defaultBudget,
+    region: defaultRegion,
     styleName: undefined as string | undefined,
   });
   const transport = useMemo(
@@ -207,6 +214,8 @@ export function DesignChat() {
       <ChatComposer
         status={status}
         hasRoomImage={hasRoomImage}
+        defaultBudget={defaultBudget}
+        defaultRegion={defaultRegion}
         onSubmit={submitRequest}
         onStop={() => void stop()}
       />
