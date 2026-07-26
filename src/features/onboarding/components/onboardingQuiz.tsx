@@ -7,9 +7,11 @@ import Stepper, { Step } from '@/components/stepper';
 import {
   maximumAverageRoomBudget,
   minimumAverageRoomBudget,
-  type ChangeFlexibility,
-  type Country,
 } from '@/features/onboarding/onboardingOptions';
+import {
+  onboardingDefaultValues,
+  onboardingSchema,
+} from '@/features/onboarding/onboardingSchema';
 import { BudgetQuestion } from './budgetQuestion';
 import { ChangeFlexibilityQuestion } from './changeFlexibilityQuestion';
 import { CountryQuestion } from './countryQuestion';
@@ -36,33 +38,15 @@ export function OnboardingQuiz() {
     api.users.mutations.completeOnboarding.complete,
   );
   const form = useForm({
-    defaultValues: {
-      country: null as Country | null,
-      averageRoomBudget: null as number | null,
-      changeFlexibility: null as ChangeFlexibility | null,
+    defaultValues: onboardingDefaultValues,
+    validators: {
+      onSubmit: onboardingSchema,
     },
     onSubmit: async ({ value, formApi }) => {
-      if (
-        !value.country ||
-        !value.averageRoomBudget ||
-        !Number.isFinite(value.averageRoomBudget) ||
-        value.averageRoomBudget < minimumAverageRoomBudget ||
-        value.averageRoomBudget > maximumAverageRoomBudget ||
-        !value.changeFlexibility
-      ) {
-        const message = 'Complete each onboarding question before continuing.';
-        formApi.setErrorMap({
-          onSubmit: { form: message, fields: {} },
-        });
-        throw new Error(message);
-      }
+      const answers = onboardingSchema.parse(value);
 
       try {
-        await completeOnboarding({
-          country: value.country,
-          averageRoomBudget: value.averageRoomBudget,
-          changeFlexibility: value.changeFlexibility,
-        });
+        await completeOnboarding(answers);
       } catch (caughtError) {
         const message =
           caughtError instanceof Error
