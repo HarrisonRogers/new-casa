@@ -97,7 +97,7 @@ export function DesignMessage({
       ? verifiedProductsPart.output.products
       : [];
   const sourceParts = message.parts.filter(
-    (part) => part.type === 'source-url',
+    (part) => part.type === 'source-url' && isSafeSourceUrl(part.url),
   );
 
   return (
@@ -329,4 +329,12 @@ function getToolError(part: ToolPart) {
   }
 
   return 'The room render did not complete.';
+}
+
+function isSafeSourceUrl(value: string) {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
