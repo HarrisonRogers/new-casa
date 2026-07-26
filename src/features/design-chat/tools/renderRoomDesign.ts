@@ -171,20 +171,22 @@ async function downloadProductReference(
       .get('content-type')
       ?.split(';')[0]
       ?.toLowerCase();
-    const statedSize = Number(response.headers.get('content-length'));
+    const contentLength = response.headers.get('content-length');
+    const statedSize =
+      contentLength === null ? undefined : Number(contentLength);
     const maxReferenceBytes = 5 * 1024 * 1024;
 
     if (
       !['image/jpeg', 'image/png', 'image/webp'].includes(mediaType ?? '') ||
-      (Number.isFinite(statedSize) && statedSize > maxReferenceBytes)
+      (statedSize !== undefined &&
+        (!Number.isFinite(statedSize) || statedSize > maxReferenceBytes))
     ) {
+      await response.body?.cancel();
       return null;
     }
 
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    return bytes.byteLength <= maxReferenceBytes && isSupportedImageBytes(bytes)
-      ? bytes
-      : null;
+    const bytes = await readResponseWithLimit(response, maxReferenceBytes);
+    return bytes && isSupportedImageBytes(bytes) ? bytes : null;
   } catch (error) {
     if (abortSignal?.aborted) {
       throw error;
@@ -235,6 +237,47 @@ async function fetchValidatedImage(initialUrl: URL, signal: AbortSignal) {
   }
 
   return null;
+}
+
+async function readResponseWithLimit(response: Response, maxBytes: number) {
+  if (!response.body) {
+    return null;
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) {
+        break;
+      }
+
+      totalBytes += value.byteLength;
+
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return bytes;
 }
 
 function isSupportedImageBytes(bytes: Uint8Array) {
