@@ -120,7 +120,7 @@ export function GeneratedRoomResult({
                 key={product.id}
                 href={product.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="flex w-52 shrink-0 items-center gap-2 rounded-xl border p-2 transition-colors hover:border-primary/35"
               >
                 <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">

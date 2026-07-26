@@ -59,7 +59,7 @@ export function ProductResults({
             key={product.id}
             href={product.url}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="group overflow-hidden rounded-xl border bg-background transition-colors hover:border-primary/35"
           >
             <div className="flex min-h-28">

@@ -104,24 +104,24 @@ export const Route = createFileRoute('/api/design-chat')({
           region,
           styleName,
         } = parsedRequest.data;
-        const messages = untrustedMessages.filter(isUiMessageLike);
+        const validMessages = untrustedMessages.filter(isUiMessageLike);
 
-        if (messages.length !== untrustedMessages.length) {
+        if (validMessages.length !== untrustedMessages.length) {
           return errorResponse(
             'The design request contained an invalid chat message.',
             400,
           );
         }
 
-        const userMessages = messages.filter(isUserMessageLike);
-        const latestUserMessage = userMessages.at(-1);
+        const messages = validMessages.filter(isUserMessageLike);
+        const latestUserMessage = messages.at(-1);
         const latestBrief =
           latestUserMessage?.parts
             .filter(isTextPartLike)
             .map((part) => part.text)
             .join('\n')
             .trim() ?? '';
-        const latestRoomImage = userMessages
+        const latestRoomImage = messages
           .flatMap((message) => message.parts)
           .reverse()
           .find(isAllowedRoomImagePart);
