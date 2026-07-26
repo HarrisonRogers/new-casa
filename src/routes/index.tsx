@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import CardNav from '@/components/CardNav';
 import LineWaves from '@/components/lineWaves';
-import { ButtonLink } from '@/components/ui/link';
 import BlurText from '@/components/blurText';
 
 export const Route = createFileRoute('/')({ component: Home });
@@ -68,13 +67,6 @@ function Home() {
             direction="top"
             className="font-serif text-5xl font-semibold tracking-tight text-foreground sm:text-7xl"
           />
-          <ButtonLink
-            to="/dashboard"
-            size="lg"
-            className="pointer-events-auto"
-          >
-            Click to design
-          </ButtonLink>
         </div>
       </div>
     </main>

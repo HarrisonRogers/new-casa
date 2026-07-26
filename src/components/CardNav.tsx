@@ -1,7 +1,9 @@
+import { Show, SignUpButton } from '@clerk/tanstack-react-start';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { GoArrowUpRight } from 'react-icons/go';
 
+import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/link';
 
 type CardNavLink = {
@@ -232,12 +234,21 @@ const CardNav: React.FC<CardNavProps> = ({
             />
           </div>
 
-          <ButtonLink
-            to="/dashboard"
-            className="card-nav-cta-button hidden md:inline-flex h-full rounded-[calc(0.75rem-0.2rem)] px-4 no-underline"
-          >
-            Get Started
-          </ButtonLink>
+          <Show when="signed-out">
+            <SignUpButton mode="modal">
+              <Button className="card-nav-cta-button hidden md:inline-flex h-full rounded-xl px-4">
+                Get Started
+              </Button>
+            </SignUpButton>
+          </Show>
+          <Show when="signed-in">
+            <ButtonLink
+              to="/dashboard"
+              className="card-nav-cta-button hidden md:inline-flex h-full rounded-xl px-4 no-underline"
+            >
+              Go to Dashboard
+            </ButtonLink>
+          </Show>
         </div>
 
         <div
