@@ -4,6 +4,7 @@ import { LoaderCircle, WandSparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { UserSync } from '@/features/auth/components/userSync';
+import { OnboardingGate } from '@/features/onboarding/components/onboardingGate';
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
   return (
@@ -46,7 +47,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
       <Authenticated>
         <UserSync />
-        {children}
+        <OnboardingGate>{children}</OnboardingGate>
       </Authenticated>
     </>
   );
