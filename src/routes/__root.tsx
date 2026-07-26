@@ -14,6 +14,7 @@ import { type ConvexReactClient } from 'convex/react';
 import { ConvexProviderWithClerk } from 'convex/react-clerk';
 
 import appCss from '../styles.css?url';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { ThemeProvider } from '@/providers/themeProvider';
 
 const fetchClerkAuth = createServerFn({ method: 'GET' }).handler(async () => {
@@ -78,18 +79,20 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         >
           <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
             <ThemeProvider>
-              {children}
-              <TanStackDevtools
-                config={{
-                  position: 'bottom-right',
-                }}
-                plugins={[
-                  {
-                    name: 'Tanstack Router',
-                    render: <TanStackRouterDevtoolsPanel />,
-                  },
-                ]}
-              />
+              <TooltipProvider>
+                {children}
+                <TanStackDevtools
+                  config={{
+                    position: 'bottom-right',
+                  }}
+                  plugins={[
+                    {
+                      name: 'Tanstack Router',
+                      render: <TanStackRouterDevtoolsPanel />,
+                    },
+                  ]}
+                />
+              </TooltipProvider>
             </ThemeProvider>
           </ConvexProviderWithClerk>
         </ClerkProvider>

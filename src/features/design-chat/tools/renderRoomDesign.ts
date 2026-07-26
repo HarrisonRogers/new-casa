@@ -1,0 +1,240 @@
+import { openai, type OpenAIImageModelEditOptions } from '@ai-sdk/openai';
+import { generateImage, tool, type DataContent } from 'ai';
+import { z } from 'zod';
+
+import {
+  designPlanSchema,
+  designRequestContextSchema,
+  productSchema,
+  renderedDesignSchema,
+  roomAnalysisSchema,
+} from '@/features/design-chat/schemas/designSchemas';
+
+export const renderRoomDesignTool = tool({
+  description:
+    'Generate the final redesigned room with GPT Image 2 using the original room and verified product images as references.',
+  inputSchema: z.object({
+    analysis: roomAnalysisSchema,
+    products: z.array(productSchema).max(8),
+    plan: designPlanSchema,
+  }),
+  outputSchema: renderedDesignSchema,
+  contextSchema: designRequestContextSchema,
+  execute: async ({ analysis, products, plan }, { context, abortSignal }) => {
+    const plannedProductIds = new Set(
+      plan.productPlacements.map((placement) => placement.productId),
+    );
+    const selectedProducts = products.filter(
+      (product) =>
+        plannedProductIds.has(product.id) &&
+        product.availability !== 'unavailable',
+    );
+
+    if (selectedProducts.length === 0) {
+      throw new Error(
+        'The design plan did not contain any verified products, so a product-grounded room render was not created.',
+      );
+    }
+
+    const productReferenceCandidates = selectedProducts.filter(
+      (product) => product.imageUrl !== null,
+    );
+    const downloadedProductReferences = (
+      await Promise.all(
+        productReferenceCandidates.map(async (product) => {
+          const image = await downloadProductReference(
+            product.imageUrl!,
+            abortSignal,
+          );
+
+          return image ? { product, image } : null;
+        }),
+      )
+    ).filter(
+      (
+        reference,
+      ): reference is {
+        product: (typeof productReferenceCandidates)[number];
+        image: Uint8Array;
+      } => reference !== null,
+    );
+    const productReferenceLegend = downloadedProductReferences
+      .map(
+        ({ product }, index) =>
+          `Reference image ${index + 2}: ${product.id} — ${product.name} from ${product.retailer}`,
+      )
+      .join('\n');
+
+    const prompt = `Edit reference image 1, which is the user's actual dorm bedroom.
+
+${plan.renderPrompt}
+
+Product reference legend:
+${productReferenceLegend || 'No retailer product images were available. Follow the verified product names and dimensions in the plan.'}
+
+Hard requirements:
+- Preserve the original camera position, perspective, walls, ceiling, floor, doors, windows, built-ins, and natural lighting direction.
+- Keep all elements listed here: ${analysis.itemsToKeep.join(', ') || 'none specified'}.
+- Add only products from the verified manifest.
+- Match the product reference images closely in silhouette, material, colour, and scale.
+- Do not add luxury furniture, imaginary joinery, structural alterations, extra windows, or an enlarged room.
+- Make the result photorealistic, lived-in but tidy, affordable, and achievable by a student.
+- Do not add text labels, arrows, price tags, watermarks, or a moodboard layout.
+
+Verified manifest:
+${selectedProducts
+  .map(
+    (product) =>
+      `${product.id}: ${product.name}, ${product.retailer}, ${product.category}, ${product.dimensions ?? 'dimensions not published'}. Design fit: ${product.whyItFits}`,
+  )
+  .join('\n')}`;
+
+    const renderWarnings =
+      downloadedProductReferences.length < productReferenceCandidates.length
+        ? [
+            'One or more retailer image URLs could not be downloaded. The render used their verified product names, dimensions, and room-plan descriptions instead.',
+          ]
+        : [];
+    const images: DataContent[] = [
+      context.roomImageUrl,
+      ...downloadedProductReferences.map((reference) => reference.image),
+    ];
+    const result = await generateImage({
+      model: openai.image('gpt-image-2'),
+      prompt: {
+        text: prompt,
+        images,
+      },
+      size: '1536x1024',
+      providerOptions: {
+        openai: {
+          inputFidelity: 'high',
+          quality: 'medium',
+          outputFormat: 'jpeg',
+          outputCompression: 88,
+        } satisfies OpenAIImageModelEditOptions,
+      },
+      abortSignal,
+    });
+
+    return {
+      base64: result.image.base64,
+      mediaType: result.image.mediaType,
+      alt: `Redesigned dorm bedroom in a ${plan.concept} direction`,
+      prompt,
+      productIds: selectedProducts.map((product) => product.id),
+      warnings: [
+        ...renderWarnings,
+        ...result.warnings.map((warning) =>
+          warning.type === 'unsupported'
+            ? `${warning.feature}: ${warning.details ?? 'not supported'}`
+            : warning.type,
+        ),
+      ],
+    };
+  },
+  toModelOutput: ({ output }) => ({
+    type: 'text',
+    value: JSON.stringify({
+      imageGenerated: true,
+      mediaType: output.mediaType,
+      productIds: output.productIds,
+      warnings: output.warnings,
+    }),
+  }),
+});
+
+async function downloadProductReference(
+  imageUrl: string,
+  abortSignal?: AbortSignal,
+) {
+  let url: URL;
+
+  try {
+    url = new URL(imageUrl);
+  } catch {
+    return null;
+  }
+
+  if (url.protocol !== 'https:' || isLocalHostname(url.hostname)) {
+    return null;
+  }
+
+  try {
+    const timeoutSignal = AbortSignal.timeout(8000);
+    const signal = abortSignal
+      ? AbortSignal.any([abortSignal, timeoutSignal])
+      : timeoutSignal;
+    const response = await fetch(url, { signal });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const mediaType = response.headers
+      .get('content-type')
+      ?.split(';')[0]
+      ?.toLowerCase();
+    const statedSize = Number(response.headers.get('content-length'));
+    const maxReferenceBytes = 5 * 1024 * 1024;
+
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(mediaType ?? '') ||
+      (Number.isFinite(statedSize) && statedSize > maxReferenceBytes)
+    ) {
+      return null;
+    }
+
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    return bytes.byteLength <= maxReferenceBytes && isSupportedImageBytes(bytes)
+      ? bytes
+      : null;
+  } catch (error) {
+    if (abortSignal?.aborted) {
+      throw error;
+    }
+
+    return null;
+  }
+}
+
+function isSupportedImageBytes(bytes: Uint8Array) {
+  const isJpeg =
+    bytes.length >= 3 &&
+    bytes[0] === 0xff &&
+    bytes[1] === 0xd8 &&
+    bytes[2] === 0xff;
+  const isPng =
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47;
+  const isWebp =
+    bytes.length >= 12 &&
+    String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
+    String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP';
+
+  return isJpeg || isPng || isWebp;
+}
+
+function isLocalHostname(hostname: string) {
+  const normalized = hostname.toLowerCase();
+
+  return (
+    normalized === 'localhost' ||
+    normalized.endsWith('.localhost') ||
+    normalized.endsWith('.local') ||
+    normalized === '127.0.0.1' ||
+    normalized === '[::1]' ||
+    normalized === '0.0.0.0' ||
+    normalized === '::1' ||
+    normalized.startsWith('10.') ||
+    normalized.startsWith('169.254.') ||
+    normalized.startsWith('192.168.') ||
+    normalized.startsWith('[fc') ||
+    normalized.startsWith('[fd') ||
+    normalized.startsWith('[fe80:') ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(normalized)
+  );
+}
