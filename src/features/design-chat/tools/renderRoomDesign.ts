@@ -1,5 +1,6 @@
 import { openai, type OpenAIImageModelEditOptions } from '@ai-sdk/openai';
 import { generateImage, tool, type DataContent } from 'ai';
+import { isIP } from 'node:net';
 import { z } from 'zod';
 
 import {
@@ -303,19 +304,42 @@ function isSupportedImageBytes(bytes: Uint8Array) {
 function isLocalHostname(hostname: string) {
   const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '');
 
-  return (
+  if (
     normalized === 'localhost' ||
     normalized.endsWith('.localhost') ||
-    normalized.endsWith('.local') ||
-    normalized === '127.0.0.1' ||
-    normalized === '0.0.0.0' ||
-    normalized === '::1' ||
-    normalized.startsWith('10.') ||
-    normalized.startsWith('169.254.') ||
-    normalized.startsWith('192.168.') ||
-    normalized.startsWith('fc') ||
-    normalized.startsWith('fd') ||
-    normalized.startsWith('fe80:') ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(normalized)
-  );
+    normalized.endsWith('.local')
+  ) {
+    return true;
+  }
+
+  const ipVersion = isIP(normalized);
+
+  if (ipVersion === 4) {
+    const [first, second] = normalized
+      .split('.')
+      .map((segment) => Number(segment));
+
+    return (
+      first === 0 ||
+      first === 10 ||
+      first === 127 ||
+      (first === 100 && second >= 64 && second <= 127) ||
+      (first === 169 && second === 254) ||
+      (first === 172 && second >= 16 && second <= 31) ||
+      (first === 192 && second === 168) ||
+      first >= 224
+    );
+  }
+
+  if (ipVersion === 6) {
+    return (
+      normalized === '::' ||
+      normalized === '::1' ||
+      normalized.startsWith('::ffff:') ||
+      /^f[cd][0-9a-f]{2}:/.test(normalized) ||
+      /^fe[89ab][0-9a-f]:/.test(normalized)
+    );
+  }
+
+  return false;
 }

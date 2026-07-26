@@ -25,6 +25,11 @@ type UserMessageLike = {
   parts: unknown[];
 };
 
+type UiMessageLike = {
+  role: 'system' | 'user' | 'assistant';
+  parts: unknown[];
+};
+
 type TextPartLike = {
   type: 'text';
   text: string;
@@ -47,21 +52,37 @@ export const Route = createFileRoute('/api/design-chat')({
           );
         }
 
-        const contentLength = Number(request.headers.get('content-length'));
+        const contentLengthHeader = request.headers.get('content-length');
+        const contentLength =
+          contentLengthHeader === null
+            ? undefined
+            : Number(contentLengthHeader);
 
-        if (Number.isFinite(contentLength) && contentLength > maxRequestBytes) {
+        if (
+          contentLength !== undefined &&
+          (!Number.isFinite(contentLength) ||
+            contentLength < 0 ||
+            contentLength > maxRequestBytes)
+        ) {
           return errorResponse('The design request is too large.', 413);
         }
 
-        let requestBody: unknown;
+        const requestBodyResult = await readJsonWithLimit(
+          request,
+          maxRequestBytes,
+        );
 
-        try {
-          requestBody = await request.json();
-        } catch {
+        if (requestBodyResult.status === 'too-large') {
+          return errorResponse('The design request is too large.', 413);
+        }
+
+        if (requestBodyResult.status === 'invalid') {
           return errorResponse('The design request was not valid JSON.', 400);
         }
 
-        const parsedRequest = designChatRequestSchema.safeParse(requestBody);
+        const parsedRequest = designChatRequestSchema.safeParse(
+          requestBodyResult.value,
+        );
 
         if (!parsedRequest.success) {
           return errorResponse(
@@ -70,7 +91,21 @@ export const Route = createFileRoute('/api/design-chat')({
           );
         }
 
-        const { messages, budget, region, styleName } = parsedRequest.data;
+        const {
+          messages: untrustedMessages,
+          budget,
+          region,
+          styleName,
+        } = parsedRequest.data;
+        const messages = untrustedMessages.filter(isUiMessageLike);
+
+        if (messages.length !== untrustedMessages.length) {
+          return errorResponse(
+            'The design request contained an invalid chat message.',
+            400,
+          );
+        }
+
         const userMessages = messages.filter(isUserMessageLike);
         const latestUserMessage = userMessages.at(-1);
         const latestBrief =
@@ -124,6 +159,27 @@ function isUserMessageLike(value: unknown): value is UserMessageLike {
   );
 }
 
+function isUiMessageLike(value: unknown): value is UiMessageLike {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('role' in value) ||
+    !['system', 'user', 'assistant'].includes(String(value.role)) ||
+    !('parts' in value) ||
+    !Array.isArray(value.parts)
+  ) {
+    return false;
+  }
+
+  return value.parts.every(
+    (part) =>
+      typeof part === 'object' &&
+      part !== null &&
+      'type' in part &&
+      typeof part.type === 'string',
+  );
+}
+
 function isTextPartLike(value: unknown): value is TextPartLike {
   return (
     typeof value === 'object' &&
@@ -165,4 +221,61 @@ function errorResponse(message: string, status: number) {
       'Content-Type': 'text/plain; charset=utf-8',
     },
   });
+}
+
+async function readJsonWithLimit(
+  request: Request,
+  maxBytes: number,
+): Promise<
+  | { status: 'ok'; value: unknown }
+  | { status: 'invalid' }
+  | { status: 'too-large' }
+> {
+  if (!request.body) {
+    return { status: 'invalid' };
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) {
+        break;
+      }
+
+      totalBytes += value.byteLength;
+
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { status: 'too-large' };
+      }
+
+      chunks.push(value);
+    }
+  } catch {
+    return { status: 'invalid' };
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return {
+      status: 'ok',
+      value: JSON.parse(new TextDecoder().decode(bytes)),
+    };
+  } catch {
+    return { status: 'invalid' };
+  }
 }
