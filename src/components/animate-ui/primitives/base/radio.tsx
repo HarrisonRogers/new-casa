@@ -6,7 +6,7 @@ import { Radio as RadioPrimitive } from '@base-ui/react/radio';
 import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
 
 import { getStrictContext } from '@/lib/get-strict-context';
-import { useControlledState } from '@/hooks/use-controlled-state';
+import { useControlledState } from '@/hooks/useControlledState';
 
 type RadioGroupContextType = {
   value: RadioGroupProps['value'];

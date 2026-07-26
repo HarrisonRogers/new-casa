@@ -14,6 +14,23 @@ import { BudgetQuestion } from './budgetQuestion';
 import { ChangeFlexibilityQuestion } from './changeFlexibilityQuestion';
 import { CountryQuestion } from './countryQuestion';
 
+function getSubmitError(error: unknown) {
+  if (typeof error === 'string') {
+    return error;
+  }
+
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'form' in error &&
+    typeof error.form === 'string'
+  ) {
+    return error.form;
+  }
+
+  return null;
+}
+
 export function OnboardingQuiz() {
   const completeOnboarding = useMutation(
     api.users.mutations.completeOnboarding.complete,
@@ -91,7 +108,7 @@ export function OnboardingQuiz() {
                 state.values.averageRoomBudget,
                 state.values.changeFlexibility,
                 state.isSubmitting,
-                state.errorMap.onSubmit,
+                getSubmitError(state.errorMap.onSubmit),
               ] as const
             }
           >

@@ -10,6 +10,7 @@ import { nitro } from 'nitro/vite';
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   optimizeDeps: {
+    // Vite uses `parent > nested-dependency` for nested CommonJS dependencies.
     include: [
       '@tanstack/react-form-start > @tanstack/react-form > @tanstack/react-store > use-sync-external-store/shim/with-selector',
       '@base-ui/react > @base-ui/utils > use-sync-external-store/shim/with-selector',
