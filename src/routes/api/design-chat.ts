@@ -26,7 +26,7 @@ type UserMessageLike = {
 };
 
 type UiMessageLike = {
-  role: 'system' | 'user' | 'assistant';
+  role: 'user' | 'assistant';
   parts: unknown[];
 };
 
@@ -164,7 +164,7 @@ function isUiMessageLike(value: unknown): value is UiMessageLike {
     typeof value !== 'object' ||
     value === null ||
     !('role' in value) ||
-    !['system', 'user', 'assistant'].includes(String(value.role)) ||
+    !['user', 'assistant'].includes(String(value.role)) ||
     !('parts' in value) ||
     !Array.isArray(value.parts)
   ) {

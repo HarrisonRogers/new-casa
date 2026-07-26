@@ -1,6 +1,10 @@
 import { openai, type OpenAIImageModelEditOptions } from '@ai-sdk/openai';
 import { generateImage, tool, type DataContent } from 'ai';
+import type { LookupAddress } from 'node:dns';
+import { lookup } from 'node:dns/promises';
+import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
+import { Readable } from 'node:stream';
 import { z } from 'zod';
 
 import {
@@ -214,10 +218,11 @@ async function fetchValidatedImage(initialUrl: URL, signal: AbortSignal) {
       return null;
     }
 
-    const response = await fetch(currentUrl, {
-      redirect: 'manual',
-      signal,
-    });
+    const response = await fetchPublicImage(currentUrl, signal);
+
+    if (!response) {
+      return null;
+    }
 
     if (!redirectStatuses.has(response.status)) {
       return response;
@@ -238,6 +243,93 @@ async function fetchValidatedImage(initialUrl: URL, signal: AbortSignal) {
   }
 
   return null;
+}
+
+async function fetchPublicImage(url: URL, signal: AbortSignal) {
+  const address = await resolvePublicAddress(url.hostname);
+
+  if (!address) {
+    return null;
+  }
+
+  return new Promise<Response>((resolve, reject) => {
+    const request = httpsRequest(
+      url,
+      {
+        family: address.family,
+        signal,
+        lookup: (_hostname, _options, callback) => {
+          callback(null, address.address, address.family);
+        },
+      },
+      (incoming) => {
+        const headers = new Headers();
+        const status = incoming.statusCode ?? 500;
+
+        for (const [name, value] of Object.entries(incoming.headers)) {
+          if (Array.isArray(value)) {
+            for (const item of value) {
+              headers.append(name, item);
+            }
+          } else if (value !== undefined) {
+            headers.set(name, value);
+          }
+        }
+
+        const bodyStatuses = new Set([204, 205, 304]);
+        const body = bodyStatuses.has(status)
+          ? null
+          : (Readable.toWeb(incoming) as ReadableStream);
+
+        if (!body) {
+          incoming.resume();
+        }
+
+        resolve(
+          new Response(body, {
+            status,
+            statusText: incoming.statusMessage,
+            headers,
+          }),
+        );
+      },
+    );
+
+    request.on('error', reject);
+    request.end();
+  });
+}
+
+async function resolvePublicAddress(hostname: string) {
+  const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  const ipVersion = isIP(normalized);
+
+  if (ipVersion !== 0) {
+    return isLocalHostname(normalized)
+      ? null
+      : { address: normalized, family: ipVersion };
+  }
+
+  let addresses: LookupAddress[];
+
+  try {
+    addresses = await lookup(normalized, {
+      all: true,
+      verbatim: true,
+    });
+  } catch {
+    return null;
+  }
+
+  if (
+    !Array.isArray(addresses) ||
+    addresses.length === 0 ||
+    addresses.some((address) => isLocalHostname(address.address))
+  ) {
+    return null;
+  }
+
+  return addresses[0];
 }
 
 async function readResponseWithLimit(response: Response, maxBytes: number) {
