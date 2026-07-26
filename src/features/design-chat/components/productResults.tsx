@@ -150,7 +150,7 @@ function availabilityLabel(availability: Product['availability']) {
     case 'inStock':
       return 'In stock';
     case 'limited':
-      return 'Limited';
+      return 'Limited availability';
     case 'unavailable':
       return 'Unavailable';
     case 'unknown':

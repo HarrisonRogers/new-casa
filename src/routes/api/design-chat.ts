@@ -45,6 +45,13 @@ export const Route = createFileRoute('/api/design-chat')({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        if (
+          process.env.NODE_ENV === 'production' &&
+          process.env.ENABLE_DESIGN_CHAT !== 'true'
+        ) {
+          return errorResponse('Not found.', 404);
+        }
+
         if (!process.env.OPENAI_API_KEY) {
           return errorResponse(
             'OPENAI_API_KEY is missing. Add it to your local environment before using the design tools.',

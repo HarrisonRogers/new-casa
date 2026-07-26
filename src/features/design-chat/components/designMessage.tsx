@@ -51,9 +51,9 @@ export function DesignMessage({
     return (
       <Message align="end">
         <MessageContent className="max-w-xl">
-          {files.map((file) => (
+          {files.map((file, index) => (
             <Attachment
-              key={file.url}
+              key={`${file.filename ?? 'room-image'}-${index}`}
               orientation="vertical"
               className="w-full overflow-hidden rounded-2xl border-0 bg-foreground text-background"
             >
