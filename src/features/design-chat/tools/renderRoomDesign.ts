@@ -156,18 +156,14 @@ async function downloadProductReference(
     return null;
   }
 
-  if (url.protocol !== 'https:' || isLocalHostname(url.hostname)) {
-    return null;
-  }
-
   try {
     const timeoutSignal = AbortSignal.timeout(8000);
     const signal = abortSignal
       ? AbortSignal.any([abortSignal, timeoutSignal])
       : timeoutSignal;
-    const response = await fetch(url, { signal });
+    const response = await fetchValidatedImage(url, signal);
 
-    if (!response.ok) {
+    if (!response?.ok) {
       return null;
     }
 
@@ -198,6 +194,49 @@ async function downloadProductReference(
   }
 }
 
+async function fetchValidatedImage(initialUrl: URL, signal: AbortSignal) {
+  const redirectStatuses = new Set([301, 302, 303, 307, 308]);
+  const maxRedirects = 3;
+  let currentUrl = initialUrl;
+
+  for (
+    let redirectCount = 0;
+    redirectCount <= maxRedirects;
+    redirectCount += 1
+  ) {
+    if (
+      currentUrl.protocol !== 'https:' ||
+      isLocalHostname(currentUrl.hostname)
+    ) {
+      return null;
+    }
+
+    const response = await fetch(currentUrl, {
+      redirect: 'manual',
+      signal,
+    });
+
+    if (!redirectStatuses.has(response.status)) {
+      return response;
+    }
+
+    const location = response.headers.get('location');
+    await response.body?.cancel();
+
+    if (!location || redirectCount === maxRedirects) {
+      return null;
+    }
+
+    try {
+      currentUrl = new URL(location, currentUrl);
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
+
 function isSupportedImageBytes(bytes: Uint8Array) {
   const isJpeg =
     bytes.length >= 3 &&
@@ -219,22 +258,21 @@ function isSupportedImageBytes(bytes: Uint8Array) {
 }
 
 function isLocalHostname(hostname: string) {
-  const normalized = hostname.toLowerCase();
+  const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '');
 
   return (
     normalized === 'localhost' ||
     normalized.endsWith('.localhost') ||
     normalized.endsWith('.local') ||
     normalized === '127.0.0.1' ||
-    normalized === '[::1]' ||
     normalized === '0.0.0.0' ||
     normalized === '::1' ||
     normalized.startsWith('10.') ||
     normalized.startsWith('169.254.') ||
     normalized.startsWith('192.168.') ||
-    normalized.startsWith('[fc') ||
-    normalized.startsWith('[fd') ||
-    normalized.startsWith('[fe80:') ||
+    normalized.startsWith('fc') ||
+    normalized.startsWith('fd') ||
+    normalized.startsWith('fe80:') ||
     /^172\.(1[6-9]|2\d|3[01])\./.test(normalized)
   );
 }
