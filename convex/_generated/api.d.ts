@@ -10,6 +10,7 @@
 
 import type * as schema_users from "../schema/users.js";
 import type * as users_functions_requireUserIdentity from "../users/functions/requireUserIdentity.js";
+import type * as users_mutations_completeOnboarding from "../users/mutations/completeOnboarding.js";
 import type * as users_mutations_syncCurrentUser from "../users/mutations/syncCurrentUser.js";
 import type * as users_queries_getCurrentUser from "../users/queries/getCurrentUser.js";
 
@@ -22,6 +23,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   "schema/users": typeof schema_users;
   "users/functions/requireUserIdentity": typeof users_functions_requireUserIdentity;
+  "users/mutations/completeOnboarding": typeof users_mutations_completeOnboarding;
   "users/mutations/syncCurrentUser": typeof users_mutations_syncCurrentUser;
   "users/queries/getCurrentUser": typeof users_queries_getCurrentUser;
 }>;
