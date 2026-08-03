@@ -10,9 +10,17 @@ import {
   roomAnalysisSchema,
 } from '@/features/design-chat/schemas/designSchemas';
 
+type GptImage2EditOptions = Omit<OpenAIImageModelEditOptions, 'inputFidelity'>;
+
+const gptImage2EditOptions = {
+  quality: 'medium',
+  outputFormat: 'jpeg',
+  outputCompression: 88,
+} satisfies GptImage2EditOptions;
+
 export const renderRoomDesignTool = tool({
   description:
-    'Generate the final redesigned room with GPT Image 2 using the original room and verified product images as references.',
+    'Generate the final redesigned room with GPT Image 2 using the original room and verified catalogue product images as references.',
   inputSchema: z.object({
     analysis: roomAnalysisSchema,
     products: z.array(productSchema).max(8),
@@ -32,7 +40,7 @@ export const renderRoomDesignTool = tool({
 
     if (selectedProducts.length === 0) {
       throw new Error(
-        'The design plan did not contain any verified products, so a product-grounded room render was not created.',
+        'The design plan did not contain any verified catalogue products, so a product-grounded room render was not created.',
       );
     }
 
@@ -63,18 +71,18 @@ export const renderRoomDesignTool = tool({
 ${plan.renderPrompt}
 
 Product reference legend:
-${productReferenceLegend || 'No retailer product images were available. Follow the verified product names and dimensions in the plan.'}
+${productReferenceLegend || 'No verified retailer product images were available. Follow the verified product names and dimensions in the plan.'}
 
 Hard requirements:
 - Preserve the original camera position, perspective, walls, ceiling, floor, doors, windows, built-ins, and natural lighting direction.
 - Keep all elements listed here: ${analysis.itemsToKeep.join(', ') || 'none specified'}.
-- Add only products from the verified manifest.
+- Add only products from the verified product catalogue.
 - Match the product reference images closely in silhouette, material, colour, and scale.
 - Do not add luxury furniture, imaginary joinery, structural alterations, extra windows, or an enlarged room.
 - Make the result photorealistic, lived-in but tidy, affordable, and achievable by a student.
 - Do not add text labels, arrows, price tags, watermarks, or a moodboard layout.
 
-Verified manifest:
+Verified product catalogue:
 ${selectedProducts
   .map(
     (product) =>
@@ -85,7 +93,7 @@ ${selectedProducts
     const renderWarnings =
       downloadedProductReferences.length < productReferenceCandidates.length
         ? [
-            'One or more retailer image URLs could not be downloaded. The render used their verified product names, dimensions, and room-plan descriptions instead.',
+            'One or more verified retailer image URLs could not be downloaded. The render used their verified product names, dimensions, and room-plan descriptions instead.',
           ]
         : [];
     const images: DataContent[] = [
@@ -100,16 +108,10 @@ ${selectedProducts
       },
       size: '1536x1024',
       providerOptions: {
-        openai: {
-          inputFidelity: 'high',
-          quality: 'medium',
-          outputFormat: 'jpeg',
-          outputCompression: 88,
-        } satisfies OpenAIImageModelEditOptions,
+        openai: gptImage2EditOptions,
       },
       abortSignal,
     });
-
     return {
       base64: result.image.base64,
       mediaType: result.image.mediaType,

@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const confidenceSchema = z.enum(['low', 'medium', 'high']);
 
+const httpsUrlSchema = z.url({ protocol: /^https$/ });
+
 export const roomAnalysisSchema = z.object({
   summary: z.string(),
   roomType: z.literal('dormBedroom'),
@@ -30,8 +32,8 @@ export const productSchema = z.object({
   retailer: z.string(),
   price: z.number().nonnegative(),
   currency: z.string().regex(/^[A-Z]{3}$/),
-  url: z.string().url().startsWith('https://'),
-  imageUrl: z.string().url().startsWith('https://').nullable(),
+  url: httpsUrlSchema,
+  imageUrl: httpsUrlSchema.nullable(),
   dimensions: z.string().nullable(),
   availability: z.enum(['inStock', 'limited', 'unknown', 'unavailable']),
   whyItFits: z.string(),
@@ -42,7 +44,8 @@ export const productSearchResultSchema = z.object({
   querySummary: z.string(),
   currency: z.string().regex(/^[A-Z]{3}$/),
   products: z.array(productSchema).max(10),
-  sourceUrls: z.array(z.string().url().startsWith('https://')),
+  estimatedTotal: z.number().nonnegative(),
+  sourceUrls: z.array(httpsUrlSchema),
 });
 
 export const productVerificationResultSchema = z.object({
@@ -50,7 +53,7 @@ export const productVerificationResultSchema = z.object({
   currency: z.string().regex(/^[A-Z]{3}$/),
   products: z.array(productSchema).max(8),
   estimatedTotal: z.number().nonnegative(),
-  sourceUrls: z.array(z.string().url().startsWith('https://')),
+  sourceUrls: z.array(httpsUrlSchema),
 });
 
 export const designPlanSchema = z.object({

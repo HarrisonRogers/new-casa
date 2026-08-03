@@ -40,7 +40,11 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import type { ChatStatus, FileUIPart, SourceDocumentUIPart } from 'ai';
+import {
+  type ChatStatus,
+  type FileUIPart,
+  type SourceDocumentUIPart,
+} from 'ai';
 import {
   CornerDownLeftIcon,
   ImageIcon,
@@ -50,18 +54,18 @@ import {
   XIcon,
 } from 'lucide-react';
 import { nanoid } from 'nanoid';
-import type {
-  ChangeEvent,
-  ChangeEventHandler,
-  ClipboardEventHandler,
-  ComponentProps,
-  FormEvent,
-  FormEventHandler,
-  HTMLAttributes,
-  KeyboardEventHandler,
-  PropsWithChildren,
-  ReactNode,
-  RefObject,
+import {
+  type ChangeEvent,
+  type ChangeEventHandler,
+  type ClipboardEventHandler,
+  type ComponentProps,
+  type FormEvent,
+  type FormEventHandler,
+  type HTMLAttributes,
+  type KeyboardEventHandler,
+  type PropsWithChildren,
+  type ReactNode,
+  type RefObject,
 } from 'react';
 import {
   Children,
@@ -100,7 +104,8 @@ const convertBlobUrlToDataUrl = async (url: string): Promise<string | null> => {
 const captureScreenshot = async (): Promise<File | null> => {
   if (
     typeof navigator === 'undefined' ||
-    !navigator.mediaDevices?.getDisplayMedia
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    !navigator.mediaDevices.getDisplayMedia
   ) {
     return null;
   }
@@ -320,7 +325,7 @@ export const PromptInputProvider = ({
   );
 
   const openFileDialog = useCallback(() => {
-    openRef.current?.();
+    openRef.current();
   }, []);
 
   const attachments = useMemo<AttachmentsContext>(
@@ -693,7 +698,7 @@ export const PromptInput = ({
   const clearAttachments = useCallback(
     () =>
       usingProvider
-        ? controller?.attachments.clear()
+        ? controller.attachments.clear()
         : setItems((prev) => {
             for (const file of prev) {
               if (file.url) {
@@ -749,12 +754,12 @@ export const PromptInput = ({
     }
 
     const onDragOver = (e: DragEvent) => {
-      if (e.dataTransfer?.types?.includes('Files')) {
+      if (e.dataTransfer?.types.includes('Files')) {
         e.preventDefault();
       }
     };
     const onDrop = (e: DragEvent) => {
-      if (e.dataTransfer?.types?.includes('Files')) {
+      if (e.dataTransfer?.types.includes('Files')) {
         e.preventDefault();
       }
       if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
@@ -775,12 +780,12 @@ export const PromptInput = ({
     }
 
     const onDragOver = (e: DragEvent) => {
-      if (e.dataTransfer?.types?.includes('Files')) {
+      if (e.dataTransfer?.types.includes('Files')) {
         e.preventDefault();
       }
     };
     const onDrop = (e: DragEvent) => {
-      if (e.dataTransfer?.types?.includes('Files')) {
+      if (e.dataTransfer?.types.includes('Files')) {
         e.preventDefault();
       }
       if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
@@ -871,12 +876,15 @@ export const PromptInput = ({
         // Convert blob URLs to data URLs asynchronously
         const convertedFiles: FileUIPart[] = await Promise.all(
           files.map(async ({ id: _id, ...item }) => {
-            if (item.url?.startsWith('blob:')) {
+            if (item.url.startsWith('blob:')) {
               const dataUrl = await convertBlobUrlToDataUrl(item.url);
               // If conversion failed, keep the original blob URL
+              if (!dataUrl) {
+                throw new Error('Failed to process an attached file');
+              }
               return {
                 ...item,
-                url: dataUrl ?? item.url,
+                url: dataUrl,
               };
             }
             return item;
@@ -1021,11 +1029,7 @@ export const PromptInputTextarea = ({
 
   const handlePaste: ClipboardEventHandler<HTMLTextAreaElement> = useCallback(
     (event) => {
-      const items = event.clipboardData?.items;
-
-      if (!items) {
-        return;
-      }
+      const items = event.clipboardData.items;
 
       const files: File[] = [];
 

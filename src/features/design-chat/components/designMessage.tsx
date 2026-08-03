@@ -145,10 +145,11 @@ export function DesignMessage({
                 >
                   {part.state === 'output-available' ? (
                     <ProductResults
-                      title={`${part.output.products.length} product candidates`}
+                      title={`${part.output.products.length} affordable products`}
                       summary={part.output.querySummary}
                       products={part.output.products}
                       sourceUrls={part.output.sourceUrls}
+                      estimatedTotal={part.output.estimatedTotal}
                       currency={part.output.currency}
                     />
                   ) : null}
@@ -161,17 +162,13 @@ export function DesignMessage({
                   key={part.toolCallId}
                   part={part}
                   title="Verify retailer listings"
-                  runningLabel="Checking price, dimensions, availability, and links…"
+                  runningLabel="Checking retailer links, prices, availability, and product details…"
                 >
                   {part.state === 'output-available' ? (
-                    <ProductResults
-                      title="Verified product manifest"
-                      summary={part.output.summary}
-                      products={part.output.products}
-                      sourceUrls={part.output.sourceUrls}
-                      estimatedTotal={part.output.estimatedTotal}
-                      currency={part.output.currency}
-                    />
+                    <p className="text-xs text-muted-foreground">
+                      {part.output.products.length} retailer listings verified
+                      for this design.
+                    </p>
                   ) : null}
                 </DesignToolFrame>
               );
@@ -182,7 +179,7 @@ export function DesignMessage({
                   key={part.toolCallId}
                   part={part}
                   title="Create room design plan"
-                  runningLabel="Mapping the verified products into the photographed room…"
+                  runningLabel="Mapping the verified catalogue products into the photographed room…"
                 >
                   {part.state === 'output-available' ? (
                     <DesignPlanCard plan={part.output} />

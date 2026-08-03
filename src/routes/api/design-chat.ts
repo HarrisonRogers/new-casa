@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { createServerOnlyFn } from '@tanstack/react-start';
+import { auth } from '@clerk/tanstack-react-start/server';
 import { createAgentUIStreamResponse } from 'ai';
 import { z } from 'zod';
 
@@ -40,11 +41,11 @@ type ImagePartLike = {
   mediaType: (typeof allowedRoomImageMediaTypes)[number];
 };
 
-const loadDesignAgent = createServerOnlyFn(async () => {
-  const { designAgent } =
+const loadDesignAgentFactory = createServerOnlyFn(async () => {
+  const { createDesignAgent } =
     await import('@/features/design-chat/agents/designAgent');
 
-  return designAgent;
+  return createDesignAgent;
 });
 
 export const Route = createFileRoute('/api/design-chat')({
@@ -56,6 +57,12 @@ export const Route = createFileRoute('/api/design-chat')({
           process.env.ENABLE_DESIGN_CHAT !== 'true'
         ) {
           return errorResponse('Not found.', 404);
+        }
+
+        const { userId } = await auth();
+
+        if (!userId) {
+          return errorResponse('Authentication is required.', 401);
         }
 
         if (!process.env.OPENAI_API_KEY) {
@@ -139,7 +146,8 @@ export const Route = createFileRoute('/api/design-chat')({
           );
         }
 
-        const designAgent = await loadDesignAgent();
+        const createDesignAgent = await loadDesignAgentFactory();
+        const designAgent = createDesignAgent(request.signal);
 
         return createAgentUIStreamResponse({
           agent: designAgent,
