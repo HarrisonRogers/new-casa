@@ -90,8 +90,8 @@ function AnalysisList({
       </div>
       {items.length > 0 ? (
         <ul className="space-y-1.5 text-xs leading-5 text-muted-foreground">
-          {items.map((item) => (
-            <li key={item} className="flex gap-2">
+          {items.map((item, index) => (
+            <li key={`${title}-${index}`} className="flex gap-2">
               <span className="mt-2 size-1 shrink-0 rounded-full bg-primary/70" />
               <span>{item}</span>
             </li>
