@@ -24,8 +24,8 @@ export function DesignPlanCard({ plan }: { plan: DesignPlan }) {
             Layout changes
           </p>
           <ul className="mt-2 space-y-1.5 text-xs leading-5 text-muted-foreground">
-            {plan.layoutChanges.map((change) => (
-              <li key={change}>{change}</li>
+            {plan.layoutChanges.map((change, index) => (
+              <li key={`${index}-${change}`}>{change}</li>
             ))}
           </ul>
         </div>
