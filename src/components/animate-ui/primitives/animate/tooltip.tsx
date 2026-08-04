@@ -70,8 +70,6 @@ const [LocalTooltipProvider, useTooltip] = getStrictContext<TooltipContextType>(
   'LocalTooltipProvider',
 );
 
-type TooltipPosition = { x: number; y: number };
-
 function getResolvedSide(placement: Side | `${Side}-${Align}`) {
   if (placement.includes('-')) {
     return placement.split('-')[0] as Side;
@@ -561,14 +559,8 @@ export {
   TooltipContent,
   TooltipTrigger,
   TooltipArrow,
-  useGlobalTooltip,
-  useTooltip,
   type TooltipProviderProps,
   type TooltipProps,
   type TooltipContentProps,
   type TooltipTriggerProps,
-  type TooltipArrowProps,
-  type TooltipPosition,
-  type GlobalTooltipContextType,
-  type TooltipContextType,
 };

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useEffect, useState } from 'react';
 import { ScriptOnce } from '@tanstack/react-router';
 
 type Theme = 'dark' | 'light' | 'system';
@@ -84,12 +84,4 @@ export function ThemeProvider({
       {children}
     </ThemeProviderContext>
   );
-}
-
-export function useTheme() {
-  const context = useContext(ThemeProviderContext);
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  if (context === undefined)
-    throw new Error('useTheme must be used within a ThemeProvider');
-  return context;
 }

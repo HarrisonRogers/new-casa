@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const confidenceSchema = z.enum(['low', 'medium', 'high']);
+const confidenceSchema = z.enum(['low', 'medium', 'high']);
 
 const httpsUrlSchema = z.url({ protocol: /^https$/ });
 

@@ -43,7 +43,6 @@ type HighlightContextType<T extends string> = {
 };
 
 const HighlightContext = React.createContext<
-   
   HighlightContextType<any> | undefined
 >(undefined);
 
@@ -636,10 +635,4 @@ function HighlightItem<T extends React.ElementType>({
   );
 }
 
-export {
-  Highlight,
-  HighlightItem,
-  useHighlight,
-  type HighlightProps,
-  type HighlightItemProps,
-};
+export { Highlight, HighlightItem };

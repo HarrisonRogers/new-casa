@@ -62,13 +62,4 @@ function TooltipContent({
   );
 }
 
-export {
-  TooltipProvider,
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-  type TooltipProviderProps,
-  type TooltipProps,
-  type TooltipTriggerProps,
-  type TooltipContentProps,
-};
+export { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent };

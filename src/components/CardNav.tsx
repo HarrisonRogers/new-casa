@@ -12,14 +12,14 @@ type CardNavLink = {
   ariaLabel: string;
 };
 
-export type CardNavItem = {
+type CardNavItem = {
   label: string;
   bgColor: string;
   textColor: string;
   links: CardNavLink[];
 };
 
-export interface CardNavProps {
+interface CardNavProps {
   logo: string;
   logoAlt?: string;
   items: CardNavItem[];
