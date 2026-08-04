@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 const confidenceSchema = z.enum(['low', 'medium', 'high']);
 
-const httpsUrlSchema = z.url({ protocol: /^https$/ });
+// OpenAI structured outputs reject JSON Schema's `uri` format. Keep the
+// model-facing schema to supported string constraints; catalogue validation
+// still parses and canonicalises every URL before accepting a product.
+const httpsUrlSchema = z.string().regex(/^https:\/\/\S+$/);
 
 export const roomAnalysisSchema = z.object({
   summary: z.string(),

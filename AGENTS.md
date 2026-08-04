@@ -103,6 +103,7 @@ export default defineSchema({
 ## Working agreement
 
 - Do not run builds. The user will test builds and package-related changes themselves.
+- Do not create or add tests while developing unless the user explicitly requests them.
 - Keep changes scoped and avoid unnecessary package or dependency modifications.
 
 <!-- convex-ai-start -->
