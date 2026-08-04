@@ -16,6 +16,7 @@ import { ConvexProviderWithClerk } from 'convex/react-clerk';
 import appCss from '../styles.css?url';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { ProtectedRouteGate } from '@/features/auth/components/protectedRouteGate';
 import { ThemeProvider } from '@/providers/themeProvider';
 
 const fetchClerkAuth = createServerFn({ method: 'GET' }).handler(async () => {
@@ -52,20 +53,25 @@ export const Route = createRootRouteWithContext<{
       },
     ],
   }),
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
     const clerkAuth = await fetchClerkAuth();
 
     if (clerkAuth.token) {
       context.convexQueryClient.serverHttpClient?.setAuth(clerkAuth.token);
     }
 
-    return clerkAuth;
+    return {
+      ...clerkAuth,
+      isPublicRoute: location.pathname === '/',
+    };
   },
   shellComponent: RootDocument,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { convexClient } = Route.useRouteContext();
+  const { convexClient, isPublicRoute, userId } = Route.useRouteContext();
+  const routeContent =
+    isPublicRoute || userId ? children : <ProtectedRouteGate />;
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -82,7 +88,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <ThemeProvider>
               <TooltipProvider>
                 <Toaster>
-                  {children}
+                  {routeContent}
                   <TanStackDevtools
                     config={{
                       position: 'bottom-right',
