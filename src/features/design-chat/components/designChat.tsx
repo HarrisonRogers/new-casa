@@ -30,13 +30,6 @@ import {
 } from '@/features/design-chat/components/chatComposer';
 import { DesignMessage } from '@/features/design-chat/components/designMessage';
 
-const styleSuggestions = [
-  ['Warm minimal', 'Light wood + soft neutrals'],
-  ['Japandi calm', 'Natural texture + clean lines'],
-  ['Feng shui flow', 'Balance + restful room layout'],
-  ['Soft industrial', 'Dark accents + cozy textiles'],
-] as const;
-
 export function DesignChat() {
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
   const defaultBudget = currentUser?.averageRoomBudget ?? 1200;
@@ -229,25 +222,13 @@ function DormRoomEmptyState() {
           <WandSparkles />
         </EmptyMedia>
         <EmptyTitle className="font-heading text-2xl font-semibold tracking-tight md:text-3xl">
-          Let&apos;s make your dorm feel like home
+          Let&apos;s make your room feel like home
         </EmptyTitle>
-        <EmptyDescription className="mt-1 max-w-lg text-sm leading-6 md:text-base">
+        <EmptyDescription className="mt-1 max-w-xl text-sm leading-6 md:text-base">
           Upload a clear room photo and describe the look you want. The design
           will be grounded in affordable products you can actually buy.
         </EmptyDescription>
       </EmptyHeader>
-
-      <div className="mt-3 grid w-full max-w-xl gap-2 text-left sm:grid-cols-2">
-        {styleSuggestions.map(([name, detail]) => (
-          <div
-            key={name}
-            className="rounded-xl border border-border/80 bg-card px-3 py-2.5 shadow-sm"
-          >
-            <p className="text-xs font-semibold">{name}</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">{detail}</p>
-          </div>
-        ))}
-      </div>
     </Empty>
   );
 }

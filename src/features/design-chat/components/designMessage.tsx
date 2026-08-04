@@ -72,9 +72,6 @@ export function DesignMessage({
                 <AttachmentTitle className="text-background">
                   {file.filename ?? 'Dorm bedroom photo'}
                 </AttachmentTitle>
-                <AttachmentDescription className="text-background/60">
-                  Included in this design request
-                </AttachmentDescription>
               </AttachmentContent>
             </Attachment>
           ))}

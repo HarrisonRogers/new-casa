@@ -202,11 +202,7 @@ function ComposerContent({
             <PromptInputTools className="flex-wrap">
               {attachments.files.length === 0 ? (
                 <PromptInputButton
-                  tooltip={
-                    hasRoomImage
-                      ? 'Use a different dorm photo'
-                      : 'Add dorm photo'
-                  }
+                  tooltip={hasRoomImage ? 'Use a different photo' : 'Add photo'}
                   className="rounded-full"
                   onClick={attachments.openFileDialog}
                 >
@@ -217,23 +213,35 @@ function ComposerContent({
                 </PromptInputButton>
               ) : null}
 
-              <label className="flex h-7 items-center gap-1 rounded-full border bg-background px-2 text-xs text-muted-foreground">
-                <MapPin className="size-3.5" />
-                <span className="sr-only">Shopping region</span>
+              <div
+                className="flex h-7 cursor-text items-center gap-1.5 rounded-full border border-border bg-card px-2.5 text-xs text-foreground transition-colors hover:border-foreground/20 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/30"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  event.currentTarget.querySelector('input')?.focus();
+                }}
+              >
+                <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
                 <Input
                   value={region}
                   onChange={(event) => {
                     hasEditedRegion.current = true;
                     setRegion(event.target.value);
                   }}
-                  className="h-6 w-24 border-0 bg-transparent p-0 text-xs shadow-none focus-visible:ring-0 sm:w-32"
+                  className="h-auto w-24 border-0 bg-transparent p-0 text-xs text-foreground shadow-none focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent sm:w-32"
                   aria-label="Shopping region"
                 />
-              </label>
+              </div>
 
-              <label className="flex h-7 items-center gap-1 rounded-full border bg-background px-2 text-xs text-muted-foreground">
-                <DollarSign className="size-3.5" />
-                <span className="sr-only">Total budget</span>
+              <div
+                className="flex h-7 cursor-text items-center gap-1.5 rounded-full border border-border bg-card px-2.5 text-xs text-foreground transition-colors hover:border-foreground/20 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/30"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  event.currentTarget.querySelector('input')?.focus();
+                }}
+              >
+                <DollarSign className="size-3.5 shrink-0 text-muted-foreground" />
                 <Input
                   type="number"
                   min="1"
@@ -243,10 +251,10 @@ function ComposerContent({
                     hasEditedBudget.current = true;
                     setBudget(event.target.value);
                   }}
-                  className="h-6 w-16 border-0 bg-transparent p-0 text-xs shadow-none focus-visible:ring-0"
+                  className="h-auto w-16 border-0 bg-transparent p-0 text-xs text-foreground shadow-none [appearance:textfield] focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   aria-label="Total budget"
                 />
-              </label>
+              </div>
             </PromptInputTools>
 
             <PromptInputSubmit
