@@ -32,19 +32,20 @@ const emptyDesignContext = {
 } satisfies DesignRequestContext;
 
 export function createDesignAgent(abortSignal?: AbortSignal) {
-  const waitForTextRequest = createTextRequestPacer(abortSignal);
+  const textRequestPacer = createTextRequestPacer(abortSignal);
   const designTools = {
-    analyzeDormRoom: createAnalyzeDormRoomTool(waitForTextRequest),
+    analyzeDormRoom: createAnalyzeDormRoomTool(textRequestPacer),
     searchAffordableProducts:
-      createSearchAffordableProductsTool(waitForTextRequest),
-    verifyProductListings: createVerifyProductListingsTool(waitForTextRequest),
-    createRoomDesignPlan: createRoomDesignPlanTool(waitForTextRequest),
+      createSearchAffordableProductsTool(textRequestPacer),
+    verifyProductListings: createVerifyProductListingsTool(textRequestPacer),
+    createRoomDesignPlan: createRoomDesignPlanTool(textRequestPacer),
     renderRoomDesign: renderRoomDesignTool,
   };
 
   return new ToolLoopAgent({
     id: 'dorm-room-designer',
     model: openai('gpt-5.6-luna'),
+    maxOutputTokens: 12_000,
     callOptionsSchema: designRequestContextSchema,
     instructions: `You are Interior AI's dorm-bedroom design coordinator.
 
@@ -74,7 +75,7 @@ The user's photographed room and prompt are the source of truth. Keep the design
       },
     }),
     prepareStep: async ({ steps }) => {
-      await waitForTextRequest();
+      await textRequestPacer.wait();
 
       const hasToolError = steps.some((step) =>
         step.content.some((part) => part.type === 'tool-error'),
