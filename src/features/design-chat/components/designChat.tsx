@@ -126,14 +126,9 @@ export function DesignChat() {
 
   return (
     <main className="flex min-h-svh flex-1 flex-col overflow-hidden bg-background">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-background/80 px-3 backdrop-blur md:px-5">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/80 px-3 backdrop-blur md:px-5">
         <SidebarTrigger />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-semibold">Dorm room designer</h1>
-          <p className="truncate text-xs text-muted-foreground">
-            Luna plans with real products, then GPT Image 2 renders
-          </p>
-        </div>
+
         <Button
           variant="outline"
           className="rounded-full"

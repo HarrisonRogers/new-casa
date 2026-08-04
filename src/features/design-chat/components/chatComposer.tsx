@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DollarSign, ImagePlus, MapPin, Sparkles, X } from 'lucide-react';
+import { DollarSign, ImagePlus, MapPin, X } from 'lucide-react';
 import { type ChatStatus, type FileUIPart } from 'ai';
 
 import {
@@ -260,16 +260,15 @@ function ComposerContent({
           </PromptInputFooter>
         </PromptInput>
 
-        <p
-          className={cn(
-            'mt-2 flex items-center justify-center gap-1.5 text-center text-[11px]',
-            composerError ? 'text-destructive' : 'text-muted-foreground',
-          )}
-        >
-          {composerError ? null : <Sparkles className="size-3" />}
-          {composerError ||
-            'Local prototype — chats are not saved and prices can change.'}
-        </p>
+        {composerError && (
+          <p
+            className={cn(
+              'mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] text-destructive',
+            )}
+          >
+            {composerError}
+          </p>
+        )}
       </div>
     </div>
   );
