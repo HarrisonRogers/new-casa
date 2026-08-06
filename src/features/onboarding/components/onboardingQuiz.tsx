@@ -12,26 +12,10 @@ import {
   onboardingDefaultValues,
   onboardingSchema,
 } from '@/features/onboarding/onboardingSchema';
+import { createSubmitErrorMap, getSubmitErrorMessage } from '@/lib/formError';
 import { BudgetQuestion } from './budgetQuestion';
 import { ChangeFlexibilityQuestion } from './changeFlexibilityQuestion';
 import { CountryQuestion } from './countryQuestion';
-
-function getSubmitError(error: unknown) {
-  if (typeof error === 'string') {
-    return error;
-  }
-
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'form' in error &&
-    typeof error.form === 'string'
-  ) {
-    return error.form;
-  }
-
-  return null;
-}
 
 export function OnboardingQuiz() {
   const completeOnboarding = useMutation(
@@ -48,13 +32,12 @@ export function OnboardingQuiz() {
       try {
         await completeOnboarding(answers);
       } catch (caughtError) {
-        const message =
-          caughtError instanceof Error
-            ? caughtError.message
-            : 'We could not save your answers. Please try again.';
-        formApi.setErrorMap({
-          onSubmit: { form: message, fields: {} },
-        });
+        formApi.setErrorMap(
+          createSubmitErrorMap(
+            caughtError,
+            'We could not save your answers. Please try again.',
+          ),
+        );
         throw caughtError;
       }
     },
@@ -92,7 +75,7 @@ export function OnboardingQuiz() {
                 state.values.averageRoomBudget,
                 state.values.changeFlexibility,
                 state.isSubmitting,
-                getSubmitError(state.errorMap.onSubmit),
+                getSubmitErrorMessage(state.errorMap.onSubmit),
               ] as const
             }
           >
