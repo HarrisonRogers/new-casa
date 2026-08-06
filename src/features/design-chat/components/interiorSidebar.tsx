@@ -26,10 +26,12 @@ import {
   SidebarRail,
 } from '@/components/animate-ui/components/radix/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { DesignPreferencesSettings } from '@/features/settings/components/designPreferencesSettings';
 
 export function InteriorSidebar() {
-  const { user } = useUser();
-  const displayName = user?.fullName;
+  const { isLoaded, user } = useUser();
+  const displayName =
+    user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? 'Account';
 
   return (
     <Sidebar collapsible="icon">
@@ -122,11 +124,21 @@ export function InteriorSidebar() {
           </SidebarMenuItem>
           <SidebarMenuItem>
             <div className="flex h-12 items-center gap-2 overflow-hidden rounded-md p-2 group-data-[collapsible=icon]:p-0">
-              {displayName ? (
+              {isLoaded && user ? (
                 <>
-                  <UserButton />
+                  <UserButton>
+                    <UserButton.UserProfilePage
+                      label="Preferences"
+                      labelIcon={<Palette className="size-4" />}
+                      url="design-preferences"
+                    >
+                      <DesignPreferencesSettings />
+                    </UserButton.UserProfilePage>
+                  </UserButton>
                   <div className="grid min-w-0 flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                    <span className="truncate font-semibold">{displayName}</span>
+                    <span className="truncate font-semibold">
+                      {displayName}
+                    </span>
                   </div>
                 </>
               ) : (

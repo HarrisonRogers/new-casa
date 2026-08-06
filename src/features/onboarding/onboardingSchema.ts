@@ -41,8 +41,12 @@ export const onboardingSchema = z.object({
       z
         .number()
         .finite()
-        .min(minimumAverageRoomBudget)
-        .max(maximumAverageRoomBudget),
+        .min(minimumAverageRoomBudget, {
+          message: `Enter a budget of at least ${minimumAverageRoomBudget.toLocaleString()}.`,
+        })
+        .max(maximumAverageRoomBudget, {
+          message: `Enter a budget no higher than ${maximumAverageRoomBudget.toLocaleString()}.`,
+        }),
     ),
   changeFlexibility: z
     .union([changeFlexibilitySchema, z.null()])
