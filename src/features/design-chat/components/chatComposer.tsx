@@ -94,36 +94,33 @@ function ComposerContent({
     const text = message.text.trim();
     const parsedBudget = Number(budget);
 
-    if (!text) {
-      setComposerError('Describe how you want the room to feel.');
-      throw new Error('A design brief is required.');
-    }
-
     if (!hasRoomImage && message.files.length === 0) {
-      setComposerError('Add a clear dorm-room photo to begin.');
+      setComposerError('Upload a clear room photo before sending.');
       throw new Error('A room image is required.');
     }
 
-    if (!Number.isFinite(parsedBudget) || parsedBudget <= 0) {
-      setComposerError('Enter a valid budget greater than zero.');
-      throw new Error('A valid budget is required.');
+    if (!text) {
+      setComposerError('Describe how you want the room to feel.');
+      throw new Error('A design brief is required.');
     }
 
     setComposerError('');
     await onSubmit({
       text,
       files: message.files,
-      budget: parsedBudget,
-      region: region.trim() || 'New Zealand',
+      budget:
+        Number.isFinite(parsedBudget) && parsedBudget > 0
+          ? parsedBudget
+          : defaultBudget,
+      region: region.trim() || defaultRegion,
       styleName: selectedStyle?.name,
     });
     setSelectedStyle(undefined);
   };
 
-  const canSubmit =
-    controller.textInput.value.trim().length > 0 &&
-    (hasRoomImage || attachments.files.length > 0) &&
-    Number(budget) > 0;
+  const hasPhoto = hasRoomImage || attachments.files.length > 0;
+  const hasMessage = controller.textInput.value.trim().length > 0;
+  const isWorking = status === 'submitted' || status === 'streaming';
 
   return (
     <div className="border-t border-border/70 bg-background/95 px-4 pb-4 pt-3 backdrop-blur md:px-8 md:pb-6">
@@ -154,7 +151,7 @@ function ComposerContent({
           globalDrop
           onError={(error) => setComposerError(error.message)}
           onSubmit={submitRequest}
-          className="[&_[data-slot=input-group]]:rounded-2xl [&_[data-slot=input-group]]:border-border [&_[data-slot=input-group]]:bg-card [&_[data-slot=input-group]]:shadow-[0_16px_50px_-28px_rgba(0,0,0,0.35)] [&_[data-slot=input-group]]:focus-within:border-ring [&_[data-slot=input-group]]:focus-within:ring-2 [&_[data-slot=input-group]]:focus-within:ring-ring/15"
+          className="[&_[data-slot=input-group]]:rounded-2xl [&_[data-slot=input-group]]:border-border **:data-[slot=input-group]:bg-card [&_[data-slot=input-group]]:shadow-[0_16px_50px_-28px_rgba(0,0,0,0.35)] [&_[data-slot=input-group]]:has-disabled:bg-card [&_[data-slot=input-group]]:has-disabled:opacity-100 [&_[data-slot=input-group]]:focus-within:border-ring [&_[data-slot=input-group]]:focus-within:ring-2 [&_[data-slot=input-group]]:focus-within:ring-ring/15"
         >
           {attachments.files.length > 0 ? (
             <PromptInputHeader className="border-b bg-muted/30 p-2.5">
@@ -187,6 +184,35 @@ function ComposerContent({
                 </Attachment>
               ))}
             </PromptInputHeader>
+          ) : !hasRoomImage ? (
+            <PromptInputHeader className="border-b border-primary/15 bg-primary/5 p-3">
+              <div className="flex w-full items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <ImagePlus className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-foreground">
+                      Room photo required
+                    </p>
+                    <p
+                      id="room-photo-requirement"
+                      className="text-[11px] font-normal text-muted-foreground"
+                    >
+                      Upload a photo to enable the send button.
+                    </p>
+                  </div>
+                </div>
+                <PromptInputButton
+                  variant="outline"
+                  className="shrink-0 rounded-full border-primary/25 bg-background text-primary hover:bg-primary/10 hover:text-primary"
+                  onClick={attachments.openFileDialog}
+                >
+                  <ImagePlus />
+                  Upload photo
+                </PromptInputButton>
+              </div>
+            </PromptInputHeader>
           ) : null}
 
           <PromptInputTextarea
@@ -200,16 +226,14 @@ function ComposerContent({
 
           <PromptInputFooter className="flex-wrap border-t px-2.5 py-2">
             <PromptInputTools className="flex-wrap">
-              {attachments.files.length === 0 ? (
+              {attachments.files.length === 0 && hasRoomImage ? (
                 <PromptInputButton
-                  tooltip={hasRoomImage ? 'Use a different photo' : 'Add photo'}
+                  tooltip="Use a different photo"
                   className="rounded-full"
                   onClick={attachments.openFileDialog}
                 >
                   <ImagePlus />
-                  <span className="hidden sm:inline">
-                    {hasRoomImage ? 'Replace photo' : 'Add photo'}
-                  </span>
+                  <span className="hidden sm:inline">Replace photo</span>
                 </PromptInputButton>
               ) : null}
 
@@ -260,9 +284,17 @@ function ComposerContent({
             <PromptInputSubmit
               status={status}
               onStop={onStop}
-              disabled={
-                status !== 'submitted' && status !== 'streaming' && !canSubmit
+              aria-describedby={
+                !hasPhoto ? 'room-photo-requirement' : undefined
               }
+              aria-label={
+                !hasPhoto
+                  ? 'Upload a room photo before sending'
+                  : !hasMessage
+                    ? 'Write a message before sending'
+                    : undefined
+              }
+              disabled={!isWorking && (!hasPhoto || !hasMessage)}
               className="rounded-full"
             />
           </PromptInputFooter>
