@@ -8,6 +8,9 @@
  * @module
  */
 
+import type * as schema_designs from "../schema/designs.js";
+import type * as schema_products from "../schema/products.js";
+import type * as schema_shared from "../schema/shared.js";
 import type * as schema_users from "../schema/users.js";
 import type * as users_functions_requireUserIdentity from "../users/functions/requireUserIdentity.js";
 import type * as users_mutations_completeOnboarding from "../users/mutations/completeOnboarding.js";
@@ -22,6 +25,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "schema/designs": typeof schema_designs;
+  "schema/products": typeof schema_products;
+  "schema/shared": typeof schema_shared;
   "schema/users": typeof schema_users;
   "users/functions/requireUserIdentity": typeof users_functions_requireUserIdentity;
   "users/mutations/completeOnboarding": typeof users_mutations_completeOnboarding;
