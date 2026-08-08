@@ -25,11 +25,24 @@ import {
   AttachmentTitle,
 } from '@/components/ui/attachment';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import {
   styleOptions,
   type StyleOption,
 } from '@/features/design-chat/styleOptions';
+import { countryOptions } from '@/features/onboarding/onboardingOptions';
+
+const countrySelectItems = countryOptions.map((option) => ({
+  label: option.name,
+  value: option.name,
+}));
 
 export interface DesignComposerRequest {
   text: string;
@@ -237,25 +250,36 @@ function ComposerContent({
                 </PromptInputButton>
               ) : null}
 
-              <div
-                className="flex h-7 cursor-text items-center gap-1.5 rounded-full border border-border bg-card px-2.5 text-xs text-foreground transition-colors hover:border-foreground/20 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/30"
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  event.currentTarget.querySelector('input')?.focus();
+              <Select
+                items={countrySelectItems}
+                value={region}
+                onValueChange={(nextRegion) => {
+                  if (!nextRegion) return;
+
+                  hasEditedRegion.current = true;
+                  setRegion(nextRegion);
                 }}
               >
-                <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
-                <Input
-                  value={region}
-                  onChange={(event) => {
-                    hasEditedRegion.current = true;
-                    setRegion(event.target.value);
-                  }}
-                  className="h-auto w-24 border-0 bg-transparent p-0 text-xs text-foreground shadow-none focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent sm:w-32"
+                <SelectTrigger
                   aria-label="Shopping region"
-                />
-              </div>
+                  size="sm"
+                  className="h-7 w-auto rounded-full border-border bg-card px-2.5 text-xs text-foreground hover:border-foreground/20 dark:bg-card dark:hover:bg-card"
+                >
+                  <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="start" className="rounded-lg">
+                  {countryOptions.map((country) => (
+                    <SelectItem
+                      key={country.name}
+                      value={country.name}
+                      className="rounded-md"
+                    >
+                      {country.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
               <div
                 className="flex h-7 cursor-text items-center gap-1.5 rounded-full border border-border bg-card px-2.5 text-xs text-foreground transition-colors hover:border-foreground/20 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/30"
