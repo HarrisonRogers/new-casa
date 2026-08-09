@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
+import { supportedCountries } from '../../../shared/countries';
 import {
   changeFlexibilityOptions,
-  countryOptions,
   maximumAverageRoomBudget,
   minimumAverageRoomBudget,
 } from '@/features/onboarding/onboardingOptions';
 
-const countrySchema = z.enum(countryOptions.map((option) => option.name));
+const countrySchema = z.enum(supportedCountries);
 const changeFlexibilitySchema = z.enum(
   changeFlexibilityOptions.map((option) => option.id),
 );

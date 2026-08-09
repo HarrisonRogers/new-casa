@@ -1,10 +1,9 @@
 import { v } from 'convex/values';
 
+import { supportedCountries } from '../../shared/countries';
+
 export const countryValidator = v.union(
-  v.literal('New Zealand'),
-  v.literal('United States'),
-  v.literal('England'),
-  v.literal('France'),
+  ...supportedCountries.map((country) => v.literal(country)),
 );
 
 export const currencyValidator = v.union(

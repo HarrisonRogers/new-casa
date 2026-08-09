@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { supportedCountries } from '../../../shared/countries';
 import { internal } from '../../_generated/api';
 import { httpAction } from '../../_generated/server';
 
@@ -7,12 +8,7 @@ const maxGeneratedImageBytes = 12 * 1024 * 1024;
 const maxRequestBytes = 20 * 1024 * 1024;
 const finalizerSecretHeader = 'x-design-finalizer-secret';
 
-const regionSchema = z.enum([
-  'New Zealand',
-  'United States',
-  'England',
-  'France',
-]);
+const regionSchema = z.enum(supportedCountries);
 const currencySchema = z.enum(['NZD', 'USD', 'GBP', 'EUR']);
 const availabilitySchema = z.enum([
   'inStock',

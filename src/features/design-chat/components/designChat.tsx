@@ -6,6 +6,7 @@ import { AlertCircle, Plus, RotateCcw, WandSparkles } from 'lucide-react';
 import { nanoid } from 'nanoid';
 
 import { api } from '../../../../convex/_generated/api';
+import { defaultCountry } from '../../../../shared/countries';
 import { SidebarTrigger } from '@/components/animate-ui/components/radix/sidebar';
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
 import { Button } from '@/components/ui/button';
@@ -35,7 +36,7 @@ export function DesignChat() {
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
   const saveKey = useRef(nanoid());
   const defaultBudget = currentUser?.averageRoomBudget ?? 1200;
-  const defaultRegion = currentUser?.country ?? 'New Zealand';
+  const defaultRegion = currentUser?.country ?? defaultCountry;
   const latestRequestOptions = useRef<
     Pick<DesignComposerRequest, 'budget' | 'region' | 'styleName'>
   >({

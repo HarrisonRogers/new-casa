@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 
+import { requireBoundedText } from '../../../shared/boundedText';
 import { type Doc, type Id } from '../../_generated/dataModel';
 import { internalMutation } from '../../_generated/server';
 import { requireDesignOwner } from '../functions/requireDesignOwner';
@@ -194,18 +195,5 @@ function requirePublicHttpsUrl(value: string, label: string) {
     !url.hostname
   ) {
     throw new Error(`The ${label} must be a public HTTPS URL`);
-  }
-}
-
-function requireBoundedText(
-  value: string,
-  label: string,
-  minimumLength: number,
-  maximumLength: number,
-) {
-  const length = value.trim().length;
-
-  if (length < minimumLength || length > maximumLength) {
-    throw new Error(`The ${label} is not within the allowed length`);
   }
 }

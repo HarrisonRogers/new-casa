@@ -3,6 +3,7 @@ import '@tanstack/react-start/server-only';
 import { openai } from '@ai-sdk/openai';
 import { isLoopFinished, ToolLoopAgent } from 'ai';
 
+import { defaultCountry } from '../../../../shared/countries';
 import {
   designRequestContextSchema,
   type CompletedDesignResult,
@@ -27,7 +28,7 @@ const emptyDesignContext = {
   roomImageUrl: 'data:image/jpeg;base64,',
   roomImageMediaType: 'image/jpeg',
   brief: 'Dorm room redesign',
-  region: 'New Zealand',
+  region: defaultCountry,
   budget: 1,
   styleName: null,
 } satisfies DesignRequestContext;

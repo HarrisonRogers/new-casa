@@ -4,25 +4,22 @@ import { auth } from '@clerk/tanstack-react-start/server';
 import { createAgentUIStreamResponse } from 'ai';
 import { z } from 'zod';
 
+import { defaultCountry, supportedCountries } from '../../../shared/countries';
+
 const maxRoomImageBytes = 12 * 1024 * 1024;
 const maxRoomImageDataUrlLength = Math.ceil((maxRoomImageBytes * 4) / 3) + 512;
 const maxRequestBytes = 20 * 1024 * 1024;
+const designSaveTokenLifetimeSeconds = 10 * 60;
 const allowedRoomImageMediaTypes = [
   'image/jpeg',
   'image/png',
   'image/webp',
 ] as const;
-const supportedRegions = [
-  'New Zealand',
-  'United States',
-  'England',
-  'France',
-] as const;
 
 const designChatRequestSchema = z.object({
   messages: z.array(z.unknown()).min(1).max(100),
   budget: z.number().positive().max(1_000_000).optional(),
-  region: z.enum(supportedRegions).optional(),
+  region: z.enum(supportedCountries).optional(),
   styleName: z.string().trim().min(1).max(100).optional(),
   saveKey: z.string().trim().min(1).max(128),
 });
@@ -155,11 +152,15 @@ export const Route = createFileRoute('/api/design-chat')({
         }
 
         const createDesignAgent = await loadDesignAgentFactory();
-        const selectedRegion = region ?? 'New Zealand';
+        const selectedRegion = region ?? defaultCountry;
         const designAgent = createDesignAgent(
           request.signal,
           async (result) => {
-            const authToken = await getToken({ expiresInSeconds: 600 });
+            // Mint this bearer token only when the design is ready to save.
+            // Ten minutes covers the image upload while limiting replay time.
+            const authToken = await getToken({
+              expiresInSeconds: designSaveTokenLifetimeSeconds,
+            });
 
             if (!authToken) {
               throw new Error(

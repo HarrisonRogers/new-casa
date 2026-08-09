@@ -1,31 +1,6 @@
-export const countryOptions = [
-  {
-    name: 'New Zealand',
-    code: 'NZ',
-    locale: 'en-NZ',
-    currency: 'NZD',
-  },
-  {
-    name: 'United States',
-    code: 'US',
-    locale: 'en-US',
-    currency: 'USD',
-  },
-  {
-    name: 'England',
-    code: 'GB',
-    locale: 'en-GB',
-    currency: 'GBP',
-  },
-  {
-    name: 'France',
-    code: 'FR',
-    locale: 'fr-FR',
-    currency: 'EUR',
-  },
-] as const;
+import { countryOptions, type Country } from '../../../shared/countries';
 
-export type Country = (typeof countryOptions)[number]['name'];
+export { countryOptions, type Country } from '../../../shared/countries';
 
 export const minimumAverageRoomBudget = 100;
 export const maximumAverageRoomBudget = 100_000;

@@ -1,19 +1,12 @@
 import '@tanstack/react-start/server-only';
 
+import { type Country } from '../../../../shared/countries';
+import { boundedText } from '../../../../shared/boundedText';
 import { type CompletedDesignResult } from '@/features/design-chat/schemas/designSchemas';
-
-const supportedRegions = [
-  'New Zealand',
-  'United States',
-  'England',
-  'France',
-] as const;
-
-type SupportedRegion = (typeof supportedRegions)[number];
 
 interface SaveCompletedDesignOptions extends CompletedDesignResult {
   authToken: string;
-  region: SupportedRegion;
+  region: Country;
   saveKey: string;
   styleName: string | null;
 }
@@ -136,14 +129,4 @@ export async function saveCompletedDesign({
   }
 
   return result.designId;
-}
-
-function boundedText(value: string, maximumLength: number) {
-  const normalized = value.trim();
-
-  if (!normalized) {
-    throw new Error('A completed design contains an empty required value.');
-  }
-
-  return normalized.slice(0, maximumLength);
 }

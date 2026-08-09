@@ -1,3 +1,4 @@
+import { type Country } from '../../../shared/countries';
 import { type Id } from '../../_generated/dataModel';
 import { type MutationCtx } from '../../_generated/server';
 import { type SaveDesignProduct } from '../../designs/validators/saveDesignResult';
@@ -23,7 +24,7 @@ export function normalizeVerifiedProduct(
 export async function upsertVerifiedProduct(
   ctx: MutationCtx,
   normalizedProduct: NormalizedVerifiedProduct,
-  region: 'New Zealand' | 'United States' | 'England' | 'France',
+  region: Country,
   now: number,
 ): Promise<Id<'products'>> {
   const { product, identity } = normalizedProduct;
