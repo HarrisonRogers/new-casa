@@ -8,6 +8,13 @@
  * @module
  */
 
+import type * as designs_actions_finalizeDesignResult from "../designs/actions/finalizeDesignResult.js";
+import type * as designs_functions_requireDesignOwner from "../designs/functions/requireDesignOwner.js";
+import type * as designs_mutations_saveDesignResult from "../designs/mutations/saveDesignResult.js";
+import type * as designs_validators_saveDesignResult from "../designs/validators/saveDesignResult.js";
+import type * as http from "../http.js";
+import type * as products_functions_normalizeProductIdentity from "../products/functions/normalizeProductIdentity.js";
+import type * as products_functions_upsertVerifiedProduct from "../products/functions/upsertVerifiedProduct.js";
 import type * as schema_designs from "../schema/designs.js";
 import type * as schema_products from "../schema/products.js";
 import type * as schema_shared from "../schema/shared.js";
@@ -25,6 +32,13 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "designs/actions/finalizeDesignResult": typeof designs_actions_finalizeDesignResult;
+  "designs/functions/requireDesignOwner": typeof designs_functions_requireDesignOwner;
+  "designs/mutations/saveDesignResult": typeof designs_mutations_saveDesignResult;
+  "designs/validators/saveDesignResult": typeof designs_validators_saveDesignResult;
+  http: typeof http;
+  "products/functions/normalizeProductIdentity": typeof products_functions_normalizeProductIdentity;
+  "products/functions/upsertVerifiedProduct": typeof products_functions_upsertVerifiedProduct;
   "schema/designs": typeof schema_designs;
   "schema/products": typeof schema_products;
   "schema/shared": typeof schema_shared;

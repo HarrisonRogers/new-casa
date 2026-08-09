@@ -101,3 +101,9 @@ export type ProductVerificationResult = z.infer<
 export type DesignPlan = z.infer<typeof designPlanSchema>;
 export type DesignRequestContext = z.infer<typeof designRequestContextSchema>;
 export type RenderedDesign = z.infer<typeof renderedDesignSchema>;
+
+export interface CompletedDesignResult {
+  products: Product[];
+  plan: DesignPlan;
+  render: RenderedDesign;
+}

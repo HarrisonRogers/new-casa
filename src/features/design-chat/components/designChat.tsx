@@ -3,6 +3,7 @@ import { useChat } from '@ai-sdk/react';
 import { useQuery } from 'convex/react';
 import { DefaultChatTransport } from 'ai';
 import { AlertCircle, Plus, RotateCcw, WandSparkles } from 'lucide-react';
+import { nanoid } from 'nanoid';
 
 import { api } from '../../../../convex/_generated/api';
 import { SidebarTrigger } from '@/components/animate-ui/components/radix/sidebar';
@@ -32,6 +33,7 @@ import { DesignMessage } from '@/features/design-chat/components/designMessage';
 
 export function DesignChat() {
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
+  const saveKey = useRef(nanoid());
   const defaultBudget = currentUser?.averageRoomBudget ?? 1200;
   const defaultRegion = currentUser?.country ?? 'New Zealand';
   const latestRequestOptions = useRef<
@@ -58,6 +60,7 @@ export function DesignChat() {
             messages: compactDesignMessages(messages),
             trigger,
             messageId,
+            saveKey: saveKey.current,
           },
         }),
       }),
@@ -115,6 +118,7 @@ export function DesignChat() {
 
     clearError();
     setMessages([]);
+    saveKey.current = nanoid();
   };
 
   return (

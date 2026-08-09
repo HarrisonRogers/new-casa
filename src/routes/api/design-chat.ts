@@ -12,12 +12,19 @@ const allowedRoomImageMediaTypes = [
   'image/png',
   'image/webp',
 ] as const;
+const supportedRegions = [
+  'New Zealand',
+  'United States',
+  'England',
+  'France',
+] as const;
 
 const designChatRequestSchema = z.object({
   messages: z.array(z.unknown()).min(1).max(100),
   budget: z.number().positive().max(1_000_000).optional(),
-  region: z.string().trim().min(1).max(100).optional(),
+  region: z.enum(supportedRegions).optional(),
   styleName: z.string().trim().min(1).max(100).optional(),
+  saveKey: z.string().trim().min(1).max(128),
 });
 
 type UserMessageLike = {
@@ -59,7 +66,7 @@ export const Route = createFileRoute('/api/design-chat')({
           return errorResponse('Not found.', 404);
         }
 
-        const { userId } = await auth();
+        const { getToken, userId } = await auth();
 
         if (!userId) {
           return errorResponse('Authentication is required.', 401);
@@ -116,6 +123,7 @@ export const Route = createFileRoute('/api/design-chat')({
           budget,
           region,
           styleName,
+          saveKey,
         } = parsedRequest.data;
         const validMessages = untrustedMessages.filter(isUiMessageLike);
 
@@ -147,7 +155,30 @@ export const Route = createFileRoute('/api/design-chat')({
         }
 
         const createDesignAgent = await loadDesignAgentFactory();
-        const designAgent = createDesignAgent(request.signal);
+        const selectedRegion = region ?? 'New Zealand';
+        const designAgent = createDesignAgent(
+          request.signal,
+          async (result) => {
+            const authToken = await getToken({ expiresInSeconds: 600 });
+
+            if (!authToken) {
+              throw new Error(
+                'Authentication expired before the completed design could be saved.',
+              );
+            }
+
+            const { saveCompletedDesign } =
+              await import('@/features/design-chat/persistence/saveCompletedDesign');
+
+            await saveCompletedDesign({
+              ...result,
+              authToken,
+              region: selectedRegion,
+              saveKey,
+              styleName: styleName ?? null,
+            });
+          },
+        );
 
         return createAgentUIStreamResponse({
           agent: designAgent,
@@ -156,7 +187,7 @@ export const Route = createFileRoute('/api/design-chat')({
             roomImageUrl: latestRoomImage.url,
             roomImageMediaType: latestRoomImage.mediaType,
             brief: latestBrief,
-            region: region ?? 'New Zealand',
+            region: selectedRegion,
             budget: budget ?? 1200,
             styleName: styleName ?? null,
           },
