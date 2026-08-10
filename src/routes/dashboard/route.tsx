@@ -1,13 +1,12 @@
 import { convexQuery } from '@convex-dev/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { Outlet, createFileRoute } from '@tanstack/react-router';
 
-import { api } from '../../convex/_generated/api';
+import { api } from '../../../convex/_generated/api';
 import {
   SidebarInset,
   SidebarProvider,
 } from '@/components/animate-ui/components/radix/sidebar';
 import { AuthGate } from '@/features/auth/components/authGate';
-import { DesignChat } from '@/features/design-chat/components/designChat';
 import { InteriorSidebar } from '@/features/design-chat/components/interiorSidebar';
 
 export const Route = createFileRoute('/dashboard')({
@@ -20,10 +19,10 @@ export const Route = createFileRoute('/dashboard')({
       convexQuery(api.users.queries.getCurrentUser.get, {}),
     );
   },
-  component: Dashboard,
+  component: DashboardLayout,
 });
 
-function Dashboard() {
+function DashboardLayout() {
   const { userId } = Route.useRouteContext();
 
   return (
@@ -31,7 +30,7 @@ function Dashboard() {
       <SidebarProvider>
         <InteriorSidebar />
         <SidebarInset className="h-svh overflow-hidden">
-          <DesignChat />
+          <Outlet />
         </SidebarInset>
       </SidebarProvider>
     </AuthGate>

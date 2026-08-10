@@ -1,5 +1,5 @@
 import { UserButton, useUser } from '@clerk/tanstack-react-start';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import {
   Armchair,
   CircleHelp,
@@ -30,6 +30,9 @@ import { DesignPreferencesSettings } from '@/features/settings/components/design
 
 export function InteriorSidebar() {
   const { isLoaded, user } = useUser();
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
   const displayName =
     user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? 'Account';
 
@@ -57,25 +60,45 @@ export function InteriorSidebar() {
           <SidebarGroupLabel>Design</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Home">
-                <House />
-                <span>Home</span>
+              <SidebarMenuButton
+                isActive={
+                  pathname === '/dashboard' || pathname === '/dashboard/'
+                }
+                tooltip="Home"
+                asChild
+              >
+                <Link to="/dashboard">
+                  <House />
+                  <span>Home</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="My rooms">
-                <Images />
-                <span>My rooms</span>
+              <SidebarMenuButton
+                isActive={pathname === '/dashboard/my-designs'}
+                tooltip="My designs"
+                asChild
+              >
+                <Link to="/dashboard/my-designs">
+                  <Images />
+                  <span>My designs</span>
+                </Link>
               </SidebarMenuButton>
               <SidebarMenuAction showOnHover>
                 <MoreHorizontal />
-                <span className="sr-only">Room actions</span>
+                <span className="sr-only">Design actions</span>
               </SidebarMenuAction>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton isActive tooltip="New design">
-                <WandSparkles />
-                <span>New design</span>
+              <SidebarMenuButton
+                isActive={pathname === '/dashboard/new-design'}
+                tooltip="New design"
+                asChild
+              >
+                <Link to="/dashboard/new-design">
+                  <WandSparkles />
+                  <span>New design</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
