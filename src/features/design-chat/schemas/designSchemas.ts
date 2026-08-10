@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { supportedCountries } from '../../../../shared/countries';
+
 const confidenceSchema = z.enum(['low', 'medium', 'high']);
 
 // OpenAI structured outputs reject JSON Schema's `uri` format. Keep the
@@ -78,7 +80,7 @@ export const designRequestContextSchema = z.object({
   roomImageUrl: z.string().startsWith('data:image/'),
   roomImageMediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
   brief: z.string().trim().min(1).max(4000),
-  region: z.string().trim().min(1).max(100),
+  region: z.enum(supportedCountries),
   budget: z.number().positive().max(1_000_000),
   styleName: z.string().trim().min(1).max(100).nullable(),
 });
@@ -101,3 +103,9 @@ export type ProductVerificationResult = z.infer<
 export type DesignPlan = z.infer<typeof designPlanSchema>;
 export type DesignRequestContext = z.infer<typeof designRequestContextSchema>;
 export type RenderedDesign = z.infer<typeof renderedDesignSchema>;
+
+export interface CompletedDesignResult {
+  products: Product[];
+  plan: DesignPlan;
+  render: RenderedDesign;
+}

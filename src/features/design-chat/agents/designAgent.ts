@@ -3,8 +3,10 @@ import '@tanstack/react-start/server-only';
 import { openai } from '@ai-sdk/openai';
 import { isLoopFinished, ToolLoopAgent } from 'ai';
 
+import { defaultCountry } from '../../../../shared/countries';
 import {
   designRequestContextSchema,
+  type CompletedDesignResult,
   type DesignRequestContext,
 } from '@/features/design-chat/schemas/designSchemas';
 import { createTextRequestPacer } from '@/features/design-chat/rateLimit/createTextRequestPacer';
@@ -26,12 +28,15 @@ const emptyDesignContext = {
   roomImageUrl: 'data:image/jpeg;base64,',
   roomImageMediaType: 'image/jpeg',
   brief: 'Dorm room redesign',
-  region: 'New Zealand',
+  region: defaultCountry,
   budget: 1,
   styleName: null,
 } satisfies DesignRequestContext;
 
-export function createDesignAgent(abortSignal?: AbortSignal) {
+export function createDesignAgent(
+  abortSignal?: AbortSignal,
+  onDesignComplete?: (result: CompletedDesignResult) => Promise<void>,
+) {
   const textRequestPacer = createTextRequestPacer(abortSignal);
   const designTools = {
     analyzeDormRoom: createAnalyzeDormRoomTool(textRequestPacer),
@@ -111,6 +116,21 @@ The user's photographed room and prompt are the source of truth. Keep the design
           toolName: nextTool,
         },
       };
+    },
+    onEnd: async (result) => {
+      if (!onDesignComplete) return;
+
+      const renderResult = result.staticToolResults.find(
+        (toolResult) => toolResult.toolName === 'renderRoomDesign',
+      );
+
+      if (!renderResult) return;
+
+      await onDesignComplete({
+        products: renderResult.input.products,
+        plan: renderResult.input.plan,
+        render: renderResult.output,
+      });
     },
   });
 }

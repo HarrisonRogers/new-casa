@@ -1,12 +1,9 @@
 import { defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
-export const countryValidator = v.union(
-  v.literal('New Zealand'),
-  v.literal('United States'),
-  v.literal('England'),
-  v.literal('France'),
-);
+import { countryValidator } from './shared';
+
+export { countryValidator } from './shared';
 
 export const changeFlexibilityValidator = v.union(
   v.literal('styling-only'),
