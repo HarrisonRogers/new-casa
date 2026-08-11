@@ -7,6 +7,7 @@ import {
   SidebarProvider,
 } from '@/components/animate-ui/components/radix/sidebar';
 import { AuthGate } from '@/features/auth/components/authGate';
+import { DashboardHeader } from '@/features/dashboard/components/dashboardHeader';
 import { InteriorSidebar } from '@/features/design-chat/components/interiorSidebar';
 
 export const Route = createFileRoute('/dashboard')({
@@ -30,7 +31,10 @@ function DashboardLayout() {
       <SidebarProvider>
         <InteriorSidebar />
         <SidebarInset className="h-svh overflow-hidden">
-          <Outlet />
+          <DashboardHeader />
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <Outlet />
+          </div>
         </SidebarInset>
       </SidebarProvider>
     </AuthGate>

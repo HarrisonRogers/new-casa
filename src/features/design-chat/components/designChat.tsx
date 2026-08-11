@@ -2,12 +2,11 @@ import { useMemo, useRef } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { useQuery } from 'convex/react';
 import { DefaultChatTransport } from 'ai';
-import { AlertCircle, Plus, RotateCcw, WandSparkles } from 'lucide-react';
+import { AlertCircle, RotateCcw, WandSparkles } from 'lucide-react';
 import { nanoid } from 'nanoid';
 
 import { api } from '../../../../convex/_generated/api';
 import { defaultCountry } from '../../../../shared/countries';
-import { SidebarTrigger } from '@/components/animate-ui/components/radix/sidebar';
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
 import { Button } from '@/components/ui/button';
 import {
@@ -74,7 +73,6 @@ export function DesignChat() {
     stop,
     error,
     clearError,
-    setMessages,
     regenerate,
   } = useChat<DesignAgentUIMessage>({
     transport,
@@ -112,31 +110,8 @@ export function DesignChat() {
     );
   };
 
-  const startNewDesign = async () => {
-    if (isWorking) {
-      await stop();
-    }
-
-    clearError();
-    setMessages([]);
-    saveKey.current = nanoid();
-  };
-
   return (
-    <main className="flex min-h-svh flex-1 flex-col overflow-hidden bg-background">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/80 px-3 backdrop-blur md:px-5">
-        <SidebarTrigger />
-
-        <Button
-          variant="outline"
-          className="rounded-full"
-          onClick={() => void startNewDesign()}
-        >
-          <Plus />
-          <span className="hidden sm:inline">New design</span>
-        </Button>
-      </header>
-
+    <main className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
       <section
         role="region"
         aria-label="Design conversation"
