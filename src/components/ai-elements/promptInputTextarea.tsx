@@ -3,7 +3,6 @@
 import { InputGroupTextarea } from '@/components/ui/inputGroup';
 import { cn } from '@/lib/utils';
 import {
-  type ChangeEvent,
   type ClipboardEventHandler,
   type ComponentProps,
   type KeyboardEventHandler,
@@ -11,22 +10,20 @@ import {
   useState,
 } from 'react';
 
-import {
-  usePromptInputAttachments,
-  usePromptInputController,
-} from './promptInputContext';
+import { type PromptInputAttachments } from './promptInput';
 
-type PromptInputTextareaProps = ComponentProps<typeof InputGroupTextarea>;
+type PromptInputTextareaProps = ComponentProps<typeof InputGroupTextarea> & {
+  attachments: Pick<PromptInputAttachments, 'add' | 'files' | 'remove'>;
+};
 
 export function PromptInputTextarea({
+  attachments,
   onChange,
   onKeyDown,
   className,
   placeholder = 'What would you like to know?',
   ...props
 }: PromptInputTextareaProps) {
-  const controller = usePromptInputController();
-  const attachments = usePromptInputAttachments();
   const [isComposing, setIsComposing] = useState(false);
 
   const handleKeyDown: KeyboardEventHandler<HTMLTextAreaElement> = useCallback(
@@ -85,17 +82,13 @@ export function PromptInputTextarea({
     <InputGroupTextarea
       className={cn('field-sizing-content max-h-48 min-h-16', className)}
       name="message"
-      onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-        controller.textInput.setInput(event.currentTarget.value);
-        onChange?.(event);
-      }}
+      onChange={onChange}
       onCompositionEnd={() => setIsComposing(false)}
       onCompositionStart={() => setIsComposing(true)}
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
       placeholder={placeholder}
       {...props}
-      value={controller.textInput.value}
     />
   );
 }

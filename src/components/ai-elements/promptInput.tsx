@@ -3,43 +3,43 @@
 import { InputGroup } from '@/components/ui/inputGroup';
 import { cn } from '@/lib/utils';
 import { type FileUIPart } from 'ai';
+import { nanoid } from 'nanoid';
 import {
   type ChangeEventHandler,
-  type FormEvent,
   type FormEventHandler,
   type HTMLAttributes,
+  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
   useRef,
 } from 'react';
 
-import {
-  PromptInputAttachmentsContext,
-  usePromptInputController,
-} from './promptInputContext';
-
 type PromptInputErrorCode = 'max_files' | 'max_file_size' | 'accept';
 
-export interface PromptInputMessage {
-  text: string;
-  files: FileUIPart[];
+export type PromptInputAttachment = FileUIPart & { id: string };
+
+export interface PromptInputAttachments {
+  files: PromptInputAttachment[];
+  add: (files: File[] | FileList) => void;
+  remove: (id: string) => void;
+  openFileDialog: () => void;
 }
 
 export type PromptInputProps = Omit<
   HTMLAttributes<HTMLFormElement>,
-  'onSubmit' | 'onError'
+  'children' | 'onSubmit' | 'onError'
 > & {
   accept?: string;
   multiple?: boolean;
   globalDrop?: boolean;
   maxFiles?: number;
   maxFileSize?: number;
+  files: PromptInputAttachment[];
+  onFilesChange: (files: PromptInputAttachment[]) => void;
   onError?: (error: { code: PromptInputErrorCode; message: string }) => void;
-  onSubmit: (
-    message: PromptInputMessage,
-    event: FormEvent<HTMLFormElement>,
-  ) => void | Promise<void>;
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  children: ReactNode | ((attachments: PromptInputAttachments) => ReactNode);
 };
 
 async function convertBlobUrlToDataUrl(url: string) {
@@ -58,6 +58,19 @@ async function convertBlobUrlToDataUrl(url: string) {
   });
 }
 
+export async function preparePromptInputFiles(
+  files: PromptInputAttachment[],
+): Promise<FileUIPart[]> {
+  return Promise.all(
+    files.map(async ({ id: _id, ...file }) => ({
+      ...file,
+      url: file.url.startsWith('blob:')
+        ? await convertBlobUrlToDataUrl(file.url)
+        : file.url,
+    })),
+  );
+}
+
 export function PromptInput({
   className,
   accept,
@@ -65,15 +78,73 @@ export function PromptInput({
   globalDrop = false,
   maxFiles,
   maxFileSize,
+  files,
+  onFilesChange,
   onError,
   onSubmit,
   children,
   ...props
 }: PromptInputProps) {
-  const controller = usePromptInputController();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
-  const { attachments } = controller;
+  const ownedBlobUrlsRef = useRef(new Set<string>());
+
+  useEffect(() => {
+    const activeUrls = new Set(files.map((file) => file.url));
+
+    for (const url of ownedBlobUrlsRef.current) {
+      if (!activeUrls.has(url)) {
+        URL.revokeObjectURL(url);
+        ownedBlobUrlsRef.current.delete(url);
+      }
+    }
+  }, [files]);
+
+  useEffect(
+    () => () => {
+      for (const url of ownedBlobUrlsRef.current) {
+        URL.revokeObjectURL(url);
+      }
+    },
+    [],
+  );
+
+  const addFiles = useCallback(
+    (incoming: File[] | FileList) => {
+      const addedFiles = [...incoming].map((file) => {
+        const url = URL.createObjectURL(file);
+        ownedBlobUrlsRef.current.add(url);
+
+        return {
+          filename: file.name,
+          id: nanoid(),
+          mediaType: file.type,
+          type: 'file' as const,
+          url,
+        };
+      });
+
+      onFilesChange([...files, ...addedFiles]);
+    },
+    [files, onFilesChange],
+  );
+
+  const removeFile = useCallback(
+    (id: string) => {
+      onFilesChange(files.filter((file) => file.id !== id));
+    },
+    [files, onFilesChange],
+  );
+
+  const attachments = useMemo<PromptInputAttachments>(
+    () => ({
+      add: addFiles,
+      files,
+      openFileDialog: () => inputRef.current?.click(),
+      remove: removeFile,
+    }),
+    [addFiles, files, removeFile],
+  );
 
   const add = useCallback(
     (fileList: File[] | FileList) => {
@@ -111,7 +182,7 @@ export function PromptInput({
 
       const capacity =
         typeof maxFiles === 'number'
-          ? Math.max(0, maxFiles - attachments.files.length)
+          ? Math.max(0, maxFiles - files.length)
           : withinSize.length;
       const filesToAdd = withinSize.slice(0, capacity);
 
@@ -123,16 +194,11 @@ export function PromptInput({
       }
 
       if (filesToAdd.length > 0) {
-        attachments.add(filesToAdd);
+        addFiles(filesToAdd);
       }
     },
-    [accept, attachments, maxFileSize, maxFiles, onError],
+    [accept, addFiles, files.length, maxFileSize, maxFiles, onError],
   );
-
-  useEffect(() => {
-    controller.registerFileInput(inputRef.current);
-    return () => controller.registerFileInput(null);
-  }, [controller.registerFileInput]);
 
   useEffect(() => {
     const target = globalDrop ? document : formRef.current;
@@ -180,37 +246,20 @@ export function PromptInput({
     () => ({
       ...attachments,
       add,
-      fileInputRef: inputRef,
     }),
     [add, attachments],
   );
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(
-    async (event) => {
+    (event) => {
       event.preventDefault();
-
-      try {
-        const files = await Promise.all(
-          attachments.files.map(async ({ id: _id, ...file }) => ({
-            ...file,
-            url: file.url.startsWith('blob:')
-              ? await convertBlobUrlToDataUrl(file.url)
-              : file.url,
-          })),
-        );
-
-        await onSubmit({ files, text: controller.textInput.value }, event);
-        attachments.clear();
-        controller.textInput.clear();
-      } catch {
-        // Preserve the draft and attachments so the user can retry.
-      }
+      onSubmit(event);
     },
-    [attachments, controller.textInput, onSubmit],
+    [onSubmit],
   );
 
   return (
-    <PromptInputAttachmentsContext.Provider value={validatedAttachments}>
+    <>
       <input
         accept={accept}
         aria-label="Upload files"
@@ -227,17 +276,16 @@ export function PromptInput({
         ref={formRef}
         {...props}
       >
-        <InputGroup className="overflow-hidden">{children}</InputGroup>
+        <InputGroup className="overflow-hidden">
+          {typeof children === 'function'
+            ? children(validatedAttachments)
+            : children}
+        </InputGroup>
       </form>
-    </PromptInputAttachmentsContext.Provider>
+    </>
   );
 }
 
-export {
-  PromptInputProvider,
-  usePromptInputAttachments,
-  usePromptInputController,
-} from './promptInputContext';
 export {
   PromptInputButton,
   PromptInputFooter,
