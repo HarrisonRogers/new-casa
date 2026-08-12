@@ -5,6 +5,7 @@ import {
   changeFlexibilityValidator,
   countryValidator,
 } from '../../schema/users';
+import { getUserByTokenIdentifier } from '../functions/getUserByTokenIdentifier';
 import { requireUserIdentity } from '../functions/requireUserIdentity';
 
 export const get = query({
@@ -26,12 +27,10 @@ export const get = query({
   ),
   handler: async (ctx) => {
     const identity = await requireUserIdentity(ctx);
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_tokenIdentifier', (index) =>
-        index.eq('tokenIdentifier', identity.tokenIdentifier),
-      )
-      .unique();
+    const user = await getUserByTokenIdentifier(
+      ctx,
+      identity.tokenIdentifier,
+    );
 
     if (!user) {
       return null;

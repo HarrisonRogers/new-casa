@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 
 import { mutation } from '../../_generated/server';
+import { getUserByTokenIdentifier } from '../functions/getUserByTokenIdentifier';
 import { requireUserIdentity } from '../functions/requireUserIdentity';
 
 export const sync = mutation({
@@ -12,12 +13,10 @@ export const sync = mutation({
   returns: v.id('users'),
   handler: async (ctx, args) => {
     const identity = await requireUserIdentity(ctx);
-    const existingUser = await ctx.db
-      .query('users')
-      .withIndex('by_tokenIdentifier', (query) =>
-        query.eq('tokenIdentifier', identity.tokenIdentifier),
-      )
-      .unique();
+    const existingUser = await getUserByTokenIdentifier(
+      ctx,
+      identity.tokenIdentifier,
+    );
 
     const now = Date.now();
     const profile = {

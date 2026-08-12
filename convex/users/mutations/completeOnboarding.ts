@@ -5,6 +5,7 @@ import {
   changeFlexibilityValidator,
   countryValidator,
 } from '../../schema/users';
+import { getUserByTokenIdentifier } from '../functions/getUserByTokenIdentifier';
 import { requireUserIdentity } from '../functions/requireUserIdentity';
 
 const minimumAverageRoomBudget = 100;
@@ -19,12 +20,10 @@ export const complete = mutation({
   returns: v.id('users'),
   handler: async (ctx, args) => {
     const identity = await requireUserIdentity(ctx);
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_tokenIdentifier', (query) =>
-        query.eq('tokenIdentifier', identity.tokenIdentifier),
-      )
-      .unique();
+    const user = await getUserByTokenIdentifier(
+      ctx,
+      identity.tokenIdentifier,
+    );
 
     if (!user) {
       throw new Error(
