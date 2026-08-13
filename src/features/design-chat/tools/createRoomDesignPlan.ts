@@ -2,13 +2,16 @@ import { openai } from '@ai-sdk/openai';
 import { generateText, Output, tool } from 'ai';
 import { z } from 'zod';
 
-import { type TextRequestPacer } from '@/features/design-chat/rateLimit/createTextRequestPacer';
+import { type TextRequestPacer } from '../rateLimit/createTextRequestPacer';
 import {
+  type DesignRequestContext,
+  type Product,
+  type RoomAnalysis,
   designPlanSchema,
   designRequestContextSchema,
   productSchema,
   roomAnalysisSchema,
-} from '@/features/design-chat/schemas/designSchemas';
+} from '../schemas/designSchemas';
 
 export const createRoomDesignPlanTool = (textRequestPacer: TextRequestPacer) =>
   tool({
@@ -20,25 +23,41 @@ export const createRoomDesignPlanTool = (textRequestPacer: TextRequestPacer) =>
     }),
     outputSchema: designPlanSchema,
     contextSchema: designRequestContextSchema,
-    execute: async ({ analysis, products }, { context, abortSignal }) => {
-      if (products.length === 0) {
-        throw new Error(
-          'No affordable retailer products could be verified, so the room plan was not generated.',
-        );
-      }
+    execute: async ({ analysis, products }, { context, abortSignal }) =>
+      await createRoomDesignPlan(
+        analysis,
+        products,
+        context,
+        textRequestPacer,
+        abortSignal,
+      ),
+  });
 
-      const result = await textRequestPacer.run(() =>
-        generateText({
-          model: openai('gpt-5.6-luna'),
-          maxOutputTokens: 8_000,
-          maxRetries: 0,
-          output: Output.object({
-            name: 'dormRoomDesignPlan',
-            description:
-              'A product-grounded layout and rendering plan for the uploaded room.',
-            schema: designPlanSchema,
-          }),
-          prompt: `Create a realistic dorm-bedroom redesign plan.
+export async function createRoomDesignPlan(
+  analysis: RoomAnalysis,
+  products: Product[],
+  context: DesignRequestContext,
+  textRequestPacer: TextRequestPacer,
+  abortSignal?: AbortSignal,
+) {
+  if (products.length === 0) {
+    throw new Error(
+      'No affordable retailer products could be verified, so the room plan was not generated.',
+    );
+  }
+
+  const result = await textRequestPacer.run(() =>
+    generateText({
+      model: openai('gpt-5.6-luna'),
+      maxOutputTokens: 8_000,
+      maxRetries: 0,
+      output: Output.object({
+        name: 'dormRoomDesignPlan',
+        description:
+          'A product-grounded layout and rendering plan for the uploaded room.',
+        schema: designPlanSchema,
+      }),
+      prompt: `Create a realistic dorm-bedroom redesign plan.
 
 User brief: ${context.brief}
 Style: ${context.styleName ?? analysis.styleDirection.join(', ')}
@@ -49,10 +68,9 @@ Verified product catalogue: ${JSON.stringify(products)}
 Use only the products in the verified catalogue. Preserve the photographed architecture, camera position, windows, doors, built-ins, and any items marked to keep. Maintain clear circulation and a believable scale. Avoid permanent structural work or drilling unless the brief explicitly requires it.
 
 The renderPrompt must explicitly map every selected product ID to its placement and tell the image model not to introduce unlisted furniture.`,
-          abortSignal,
-        }),
-      );
+      abortSignal,
+    }),
+  );
 
-      return result.output;
-    },
-  });
+  return result.output;
+}

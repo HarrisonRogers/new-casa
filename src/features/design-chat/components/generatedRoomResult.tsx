@@ -8,14 +8,17 @@ import {
 
 export function GeneratedRoomResult({
   result,
+  imageUrl,
   originalImageUrl,
   products,
 }: {
-  result: RenderedDesign;
+  result: Omit<RenderedDesign, 'base64'> & { base64?: string };
+  imageUrl?: string;
   originalImageUrl?: string;
   products: Product[];
 }) {
-  const generatedImageUrl = `data:${result.mediaType};base64,${result.base64}`;
+  const generatedImageUrl =
+    imageUrl ?? `data:${result.mediaType};base64,${result.base64 ?? ''}`;
   const downloadExtension =
     result.mediaType === 'image/png'
       ? 'png'

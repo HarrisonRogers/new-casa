@@ -20,6 +20,7 @@ export const users = defineTable({
   country: v.optional(countryValidator),
   averageRoomBudget: v.optional(v.number()),
   changeFlexibility: v.optional(changeFlexibilityValidator),
+  activeDesignJobId: v.optional(v.id('designJobs')),
   onboardingCompletedAt: v.optional(v.number()),
   updatedAt: v.number(),
 }).index('by_tokenIdentifier', ['tokenIdentifier']);

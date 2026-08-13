@@ -27,6 +27,8 @@ export const designProductSnapshotValidator = v.object({
 
 export const designs = defineTable({
   userId: v.id('users'),
+  designChatId: v.optional(v.id('designChats')),
+  designJobId: v.optional(v.id('designJobs')),
   title: v.string(),
   concept: v.string(),
   summary: v.string(),
@@ -44,4 +46,6 @@ export const designs = defineTable({
   updatedAt: v.number(),
 })
   .index('by_userId_and_updatedAt', ['userId', 'updatedAt'])
-  .index('by_userId_and_saveKey', ['userId', 'saveKey']);
+  .index('by_userId_and_saveKey', ['userId', 'saveKey'])
+  .index('by_designChatId', ['designChatId'])
+  .index('by_designJobId', ['designJobId']);

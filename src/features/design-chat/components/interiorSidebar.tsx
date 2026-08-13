@@ -1,16 +1,21 @@
 import { UserButton, useUser } from '@clerk/tanstack-react-start';
 import { Link, useRouterState } from '@tanstack/react-router';
+import { useQuery } from 'convex/react';
 import {
   Armchair,
   CircleHelp,
   House,
   Images,
+  MessageSquare,
   MoreHorizontal,
   Palette,
   Search,
   Settings,
   WandSparkles,
 } from 'lucide-react';
+
+import { api } from '../../../../convex/_generated/api';
+import { type Doc } from '../../../../convex/_generated/dataModel';
 
 import {
   Sidebar,
@@ -35,6 +40,8 @@ export function InteriorSidebar() {
   });
   const displayName =
     user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? 'Account';
+  const recentChats = useQuery(api.designChats.queries.listDesignChats.list) as
+    Array<Doc<'designChats'>> | undefined;
 
   return (
     <Sidebar collapsible="icon">
@@ -73,6 +80,23 @@ export function InteriorSidebar() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            {recentChats?.slice(0, 5).map((chat) => (
+              <SidebarMenuItem key={chat._id}>
+                <SidebarMenuButton
+                  isActive={pathname === `/dashboard/designs/${chat._id}`}
+                  tooltip={chat.title}
+                  asChild
+                >
+                  <Link
+                    to="/dashboard/designs/$designChatId"
+                    params={{ designChatId: chat._id }}
+                  >
+                    <MessageSquare />
+                    <span>{chat.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
             <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={pathname === '/dashboard/my-designs'}

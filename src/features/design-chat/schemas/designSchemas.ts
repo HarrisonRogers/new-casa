@@ -77,7 +77,13 @@ export const designPlanSchema = z.object({
 });
 
 export const designRequestContextSchema = z.object({
-  roomImageUrl: z.string().startsWith('data:image/'),
+  roomImageUrl: z
+    .string()
+    .refine(
+      (value) =>
+        value.startsWith('data:image/') || value.startsWith('https://'),
+      'Room image must be an inline image or secure storage URL',
+    ),
   roomImageMediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
   brief: z.string().trim().min(1).max(4000),
   region: z.enum(supportedCountries),

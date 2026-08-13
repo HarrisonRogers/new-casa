@@ -17,6 +17,7 @@ import appCss from '../styles.css?url';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ProtectedRouteGate } from '@/features/auth/components/protectedRouteGate';
+import { DesignNotificationListener } from '@/features/notifications/components/designNotificationListener';
 import { ThemeProvider } from '@/providers/themeProvider';
 
 const fetchClerkAuth = createServerFn({ method: 'GET' }).handler(async () => {
@@ -88,6 +89,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <ThemeProvider>
               <TooltipProvider>
                 <Toaster>
+                  {userId ? <DesignNotificationListener /> : null}
                   {routeContent}
                   <TanStackDevtools
                     config={{

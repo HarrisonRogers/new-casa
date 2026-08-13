@@ -5,16 +5,14 @@ import { createAgentUIStreamResponse } from 'ai';
 import { z } from 'zod';
 
 import { defaultCountry, supportedCountries } from '../../../shared/countries';
+import {
+  allowedRoomImageMediaTypes,
+  maxRoomImageBytes,
+} from '../../../shared/roomImages';
 
-const maxRoomImageBytes = 12 * 1024 * 1024;
 const maxRoomImageDataUrlLength = Math.ceil((maxRoomImageBytes * 4) / 3) + 512;
 const maxRequestBytes = 20 * 1024 * 1024;
 const designSaveTokenLifetimeSeconds = 10 * 60;
-const allowedRoomImageMediaTypes = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-] as const;
 
 const designChatRequestSchema = z.object({
   messages: z.array(z.unknown()).min(1).max(100),

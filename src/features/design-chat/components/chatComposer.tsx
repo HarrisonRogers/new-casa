@@ -3,6 +3,8 @@ import { useForm } from '@tanstack/react-form-start';
 import { DollarSign, ImagePlus, MapPin, X } from 'lucide-react';
 import { type ChatStatus, type FileUIPart } from 'ai';
 
+import { maxRoomImageBytes } from '../../../../shared/roomImages';
+
 import {
   PromptInput,
   PromptInputButton,
@@ -178,7 +180,7 @@ export function ChatComposer({
             <PromptInput
               accept="image/png,image/jpeg,image/webp"
               maxFiles={1}
-              maxFileSize={12 * 1024 * 1024}
+              maxFileSize={maxRoomImageBytes}
               files={filesField.state.value}
               globalDrop
               onError={(error) =>

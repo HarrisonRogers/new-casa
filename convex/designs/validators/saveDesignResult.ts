@@ -25,6 +25,8 @@ export const saveDesignProductValidator = v.object({
 });
 
 export const saveDesignResultArgsValidator = v.object({
+  designChatId: v.optional(v.id('designChats')),
+  designJobId: v.optional(v.id('designJobs')),
   title: v.string(),
   concept: v.string(),
   summary: v.string(),

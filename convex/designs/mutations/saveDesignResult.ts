@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 
 import { requireBoundedText } from '../../../shared/boundedText';
 import { type Doc, type Id } from '../../_generated/dataModel';
-import { internalMutation } from '../../_generated/server';
+import { internalMutation, type MutationCtx } from '../../_generated/server';
 import { requireDesignOwner } from '../functions/requireDesignOwner';
 import {
   saveDesignResultArgsValidator,
@@ -22,105 +22,115 @@ export const save = internalMutation({
     replacedImageStorageId: v.union(v.id('_storage'), v.null()),
   }),
   handler: async (ctx, args) => {
-    validateDesignResult(args);
-
-    const normalizedProducts = args.products.map(normalizeVerifiedProduct);
-    const temporaryIds = new Set(
-      normalizedProducts.map(({ product }) => product.temporaryId),
-    );
-    const identityKeys = new Set(
-      normalizedProducts.map(({ identity }) => identity.identityKey),
-    );
-
-    if (
-      temporaryIds.size !== normalizedProducts.length ||
-      identityKeys.size !== normalizedProducts.length
-    ) {
-      throw new Error('Saved designs require unique verified products');
-    }
-
     const owner = await requireDesignOwner(ctx);
-    const now = Date.now();
-    const productIds: Array<Id<'products'>> = [];
-    const productSnapshots: Doc<'designs'>['productSnapshots'] = [];
-
-    for (const normalizedProduct of normalizedProducts) {
-      const { product, identity } = normalizedProduct;
-      const productId = await upsertVerifiedProduct(
-        ctx,
-        normalizedProduct,
-        args.region,
-        now,
-      );
-
-      productIds.push(productId);
-      productSnapshots.push({
-        productId,
-        name: product.name,
-        category: product.category,
-        retailer: product.retailer,
-        price: product.price,
-        currency: product.currency,
-        availability: product.availability,
-        canonicalUrl: identity.canonicalUrl,
-        imageUrl: product.imageUrl,
-        dimensions: product.dimensions,
-        lastVerifiedAt: product.lastVerifiedAt,
-        placement: product.placement,
-        purpose: product.purpose,
-        whyItFits: product.whyItFits,
-      });
-    }
-
-    const estimatedTotal = Number(
-      productSnapshots
-        .reduce((total, snapshot) => total + snapshot.price, 0)
-        .toFixed(2),
-    );
-    const currency = productSnapshots[0].currency;
-    const existingDesign = await ctx.db
-      .query('designs')
-      .withIndex('by_userId_and_saveKey', (query) =>
-        query.eq('userId', owner._id).eq('saveKey', args.saveKey),
-      )
-      .unique();
-    const designResult = {
-      userId: owner._id,
-      title: args.title,
-      concept: args.concept,
-      summary: args.summary,
-      region: args.region,
-      styleName: args.styleName,
-      finalImageStorageId: args.finalImageStorageId,
-      finalImageMediaType: args.finalImageMediaType,
-      imageAlt: args.imageAlt,
-      estimatedTotal,
-      currency,
-      productIds,
-      productSnapshots,
-      warnings: args.warnings,
-      saveKey: args.saveKey,
-      updatedAt: now,
-    };
-
-    if (existingDesign) {
-      await ctx.db.patch(existingDesign._id, designResult);
-
-      return {
-        designId: existingDesign._id,
-        replacedImageStorageId:
-          existingDesign.finalImageStorageId === args.finalImageStorageId
-            ? null
-            : existingDesign.finalImageStorageId,
-      };
-    }
-
-    return {
-      designId: await ctx.db.insert('designs', designResult),
-      replacedImageStorageId: null,
-    };
+    return await saveDesignForUser(ctx, owner._id, args);
   },
 });
+
+export async function saveDesignForUser(
+  ctx: MutationCtx,
+  userId: Id<'users'>,
+  args: SaveDesignResultArgs,
+) {
+  validateDesignResult(args);
+
+  const normalizedProducts = args.products.map(normalizeVerifiedProduct);
+  const temporaryIds = new Set(
+    normalizedProducts.map(({ product }) => product.temporaryId),
+  );
+  const identityKeys = new Set(
+    normalizedProducts.map(({ identity }) => identity.identityKey),
+  );
+
+  if (
+    temporaryIds.size !== normalizedProducts.length ||
+    identityKeys.size !== normalizedProducts.length
+  ) {
+    throw new Error('Saved designs require unique verified products');
+  }
+
+  const now = Date.now();
+  const productIds: Array<Id<'products'>> = [];
+  const productSnapshots: Doc<'designs'>['productSnapshots'] = [];
+
+  for (const normalizedProduct of normalizedProducts) {
+    const { product, identity } = normalizedProduct;
+    const productId = await upsertVerifiedProduct(
+      ctx,
+      normalizedProduct,
+      args.region,
+      now,
+    );
+
+    productIds.push(productId);
+    productSnapshots.push({
+      productId,
+      name: product.name,
+      category: product.category,
+      retailer: product.retailer,
+      price: product.price,
+      currency: product.currency,
+      availability: product.availability,
+      canonicalUrl: identity.canonicalUrl,
+      imageUrl: product.imageUrl,
+      dimensions: product.dimensions,
+      lastVerifiedAt: product.lastVerifiedAt,
+      placement: product.placement,
+      purpose: product.purpose,
+      whyItFits: product.whyItFits,
+    });
+  }
+
+  const estimatedTotal = Number(
+    productSnapshots
+      .reduce((total, snapshot) => total + snapshot.price, 0)
+      .toFixed(2),
+  );
+  const currency = productSnapshots[0].currency;
+  const existingDesign = await ctx.db
+    .query('designs')
+    .withIndex('by_userId_and_saveKey', (query) =>
+      query.eq('userId', userId).eq('saveKey', args.saveKey),
+    )
+    .unique();
+  const designResult = {
+    userId,
+    designChatId: args.designChatId,
+    designJobId: args.designJobId,
+    title: args.title,
+    concept: args.concept,
+    summary: args.summary,
+    region: args.region,
+    styleName: args.styleName,
+    finalImageStorageId: args.finalImageStorageId,
+    finalImageMediaType: args.finalImageMediaType,
+    imageAlt: args.imageAlt,
+    estimatedTotal,
+    currency,
+    productIds,
+    productSnapshots,
+    warnings: args.warnings,
+    saveKey: args.saveKey,
+    updatedAt: now,
+  };
+
+  if (existingDesign) {
+    await ctx.db.patch(existingDesign._id, designResult);
+
+    return {
+      designId: existingDesign._id,
+      replacedImageStorageId:
+        existingDesign.finalImageStorageId === args.finalImageStorageId
+          ? null
+          : existingDesign.finalImageStorageId,
+    };
+  }
+
+  return {
+    designId: await ctx.db.insert('designs', designResult),
+    replacedImageStorageId: null,
+  };
+}
 
 function validateDesignResult(args: SaveDesignResultArgs) {
   if (args.products.length < 1 || args.products.length > maxProducts) {

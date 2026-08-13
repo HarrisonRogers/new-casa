@@ -17,7 +17,6 @@ import {
 import {
   Attachment,
   AttachmentContent,
-  AttachmentDescription,
   AttachmentMedia,
   AttachmentTitle,
 } from '@/components/ui/attachment';

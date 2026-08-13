@@ -1,4 +1,4 @@
-import { type Product } from '@/features/design-chat/schemas/designSchemas';
+import { type Product } from './schemas/designSchemas';
 
 interface CatalogueSelectionOptions {
   products: Product[];

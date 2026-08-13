@@ -15,6 +15,7 @@ import { Route as ApiDesignChatRouteImport } from './routes/api/design-chat'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardMyDesignsRouteImport } from './routes/dashboard/my-designs'
 import { Route as DashboardNewDesignRouteImport } from './routes/dashboard/new-design'
+import { Route as DashboardDesignsDesignChatIdRouteImport } from './routes/dashboard/designs.$designChatId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,12 @@ const DashboardNewDesignRoute = DashboardNewDesignRouteImport.update({
   path: '/new-design',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardDesignsDesignChatIdRoute =
+  DashboardDesignsDesignChatIdRouteImport.update({
+    id: '/designs/$designChatId',
+    path: '/designs/$designChatId',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/my-designs': typeof DashboardMyDesignsRoute
   '/dashboard/new-design': typeof DashboardNewDesignRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/designs/$designChatId': typeof DashboardDesignsDesignChatIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,6 +69,7 @@ export interface FileRoutesByTo {
   '/dashboard/my-designs': typeof DashboardMyDesignsRoute
   '/dashboard/new-design': typeof DashboardNewDesignRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/dashboard/designs/$designChatId': typeof DashboardDesignsDesignChatIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -70,6 +79,7 @@ export interface FileRoutesById {
   '/dashboard/my-designs': typeof DashboardMyDesignsRoute
   '/dashboard/new-design': typeof DashboardNewDesignRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/designs/$designChatId': typeof DashboardDesignsDesignChatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -80,6 +90,7 @@ export interface FileRouteTypes {
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
     | '/dashboard/'
+    | '/dashboard/designs/$designChatId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -87,6 +98,7 @@ export interface FileRouteTypes {
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
     | '/dashboard'
+    | '/dashboard/designs/$designChatId'
   id:
     | '__root__'
     | '/'
@@ -95,6 +107,7 @@ export interface FileRouteTypes {
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
     | '/dashboard/'
+    | '/dashboard/designs/$designChatId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -147,6 +160,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardNewDesignRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/designs/$designChatId': {
+      id: '/dashboard/designs/$designChatId'
+      path: '/designs/$designChatId'
+      fullPath: '/dashboard/designs/$designChatId'
+      preLoaderRoute: typeof DashboardDesignsDesignChatIdRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
   }
 }
 
@@ -154,12 +174,14 @@ interface DashboardRouteRouteChildren {
   DashboardMyDesignsRoute: typeof DashboardMyDesignsRoute
   DashboardNewDesignRoute: typeof DashboardNewDesignRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardDesignsDesignChatIdRoute: typeof DashboardDesignsDesignChatIdRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardMyDesignsRoute: DashboardMyDesignsRoute,
   DashboardNewDesignRoute: DashboardNewDesignRoute,
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardDesignsDesignChatIdRoute: DashboardDesignsDesignChatIdRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(

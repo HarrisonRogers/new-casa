@@ -3,12 +3,16 @@ import { generateImage, tool, type DataContent } from 'ai';
 import { z } from 'zod';
 
 import {
+  type DesignPlan,
+  type DesignRequestContext,
+  type Product,
+  type RoomAnalysis,
   designPlanSchema,
   designRequestContextSchema,
   productSchema,
   renderedDesignSchema,
   roomAnalysisSchema,
-} from '@/features/design-chat/schemas/designSchemas';
+} from '../schemas/designSchemas';
 
 type GptImage2EditOptions = Omit<OpenAIImageModelEditOptions, 'inputFidelity'>;
 
@@ -28,45 +32,64 @@ export const renderRoomDesignTool = tool({
   }),
   outputSchema: renderedDesignSchema,
   contextSchema: designRequestContextSchema,
-  execute: async ({ analysis, products, plan }, { context, abortSignal }) => {
-    const plannedProductIds = new Set(
-      plan.productPlacements.map((placement) => placement.productId),
+  execute: async ({ analysis, products, plan }, { context, abortSignal }) =>
+    await renderRoomDesign(analysis, products, plan, context, abortSignal),
+  toModelOutput: ({ output }) => ({
+    type: 'text',
+    value: JSON.stringify({
+      imageGenerated: true,
+      mediaType: output.mediaType,
+      productIds: output.productIds,
+      warnings: output.warnings,
+    }),
+  }),
+});
+
+export async function renderRoomDesign(
+  analysis: RoomAnalysis,
+  products: Product[],
+  plan: DesignPlan,
+  context: DesignRequestContext,
+  abortSignal?: AbortSignal,
+) {
+  const plannedProductIds = new Set(
+    plan.productPlacements.map((placement) => placement.productId),
+  );
+  const selectedProducts = products.filter(
+    (product) =>
+      plannedProductIds.has(product.id) &&
+      product.availability !== 'unavailable',
+  );
+
+  if (selectedProducts.length === 0) {
+    throw new Error(
+      'The design plan did not contain any verified catalogue products, so a product-grounded room render was not created.',
     );
-    const selectedProducts = products.filter(
-      (product) =>
-        plannedProductIds.has(product.id) &&
-        product.availability !== 'unavailable',
-    );
+  }
 
-    if (selectedProducts.length === 0) {
-      throw new Error(
-        'The design plan did not contain any verified catalogue products, so a product-grounded room render was not created.',
-      );
-    }
+  const productReferenceCandidates = selectedProducts.filter(
+    (product) => product.imageUrl !== null,
+  );
+  const downloadedProductReferences = (
+    await Promise.all(
+      productReferenceCandidates.map(async (product) => {
+        const image = await downloadProductReference(
+          product.imageUrl!,
+          abortSignal,
+        );
 
-    const productReferenceCandidates = selectedProducts.filter(
-      (product) => product.imageUrl !== null,
-    );
-    const downloadedProductReferences = (
-      await Promise.all(
-        productReferenceCandidates.map(async (product) => {
-          const image = await downloadProductReference(
-            product.imageUrl!,
-            abortSignal,
-          );
+        return image ? { product, image } : null;
+      }),
+    )
+  ).filter((reference) => reference !== null);
+  const productReferenceLegend = downloadedProductReferences
+    .map(
+      ({ product }, index) =>
+        `Reference image ${index + 2}: ${product.id} — ${product.name} from ${product.retailer}`,
+    )
+    .join('\n');
 
-          return image ? { product, image } : null;
-        }),
-      )
-    ).filter((reference) => reference !== null);
-    const productReferenceLegend = downloadedProductReferences
-      .map(
-        ({ product }, index) =>
-          `Reference image ${index + 2}: ${product.id} — ${product.name} from ${product.retailer}`,
-      )
-      .join('\n');
-
-    const prompt = `Edit reference image 1, which is the user's actual dorm bedroom.
+  const prompt = `Edit reference image 1, which is the user's actual dorm bedroom.
 
 ${plan.renderPrompt}
 
@@ -90,54 +113,44 @@ ${selectedProducts
   )
   .join('\n')}`;
 
-    const renderWarnings =
-      downloadedProductReferences.length < productReferenceCandidates.length
-        ? [
-            'One or more verified retailer image URLs could not be downloaded. The render used their verified product names, dimensions, and room-plan descriptions instead.',
-          ]
-        : [];
-    const images: DataContent[] = [
-      context.roomImageUrl,
-      ...downloadedProductReferences.map((reference) => reference.image),
-    ];
-    const result = await generateImage({
-      model: openai.image('gpt-image-2'),
-      prompt: {
-        text: prompt,
-        images,
-      },
-      size: '1536x1024',
-      providerOptions: {
-        openai: gptImage2EditOptions,
-      },
-      abortSignal,
-    });
-    return {
-      base64: result.image.base64,
-      mediaType: result.image.mediaType,
-      alt: `Redesigned dorm bedroom in a ${plan.concept} direction`,
-      prompt,
-      productIds: selectedProducts.map((product) => product.id),
-      warnings: [
-        ...renderWarnings,
-        ...result.warnings.map((warning) =>
-          warning.type === 'unsupported'
-            ? `${warning.feature}: ${warning.details ?? 'not supported'}`
-            : warning.type,
-        ),
-      ],
-    };
-  },
-  toModelOutput: ({ output }) => ({
-    type: 'text',
-    value: JSON.stringify({
-      imageGenerated: true,
-      mediaType: output.mediaType,
-      productIds: output.productIds,
-      warnings: output.warnings,
-    }),
-  }),
-});
+  const renderWarnings =
+    downloadedProductReferences.length < productReferenceCandidates.length
+      ? [
+          'One or more verified retailer image URLs could not be downloaded. The render used their verified product names, dimensions, and room-plan descriptions instead.',
+        ]
+      : [];
+  const images: DataContent[] = [
+    context.roomImageUrl,
+    ...downloadedProductReferences.map((reference) => reference.image),
+  ];
+  const result = await generateImage({
+    model: openai.image('gpt-image-2'),
+    prompt: {
+      text: prompt,
+      images,
+    },
+    size: '1536x1024',
+    providerOptions: {
+      openai: gptImage2EditOptions,
+    },
+    abortSignal,
+  });
+  return {
+    base64: result.image.base64,
+    mediaType: result.image.mediaType,
+    alt: `Redesigned dorm bedroom in a ${plan.concept} direction`,
+    prompt,
+    productIds: selectedProducts.map((product) => product.id),
+    warnings: [
+      ...renderWarnings,
+      ...result.warnings.map((warning) =>
+        warning.type === 'unsupported'
+          ? `${warning.feature}: ${warning.details ?? 'not supported'}`
+          : warning.type,
+      ),
+    ],
+  };
+}
 
 async function downloadProductReference(
   imageUrl: string,
