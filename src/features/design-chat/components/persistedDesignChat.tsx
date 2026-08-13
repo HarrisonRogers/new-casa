@@ -12,7 +12,7 @@ import {
 import { type ChatStatus, type FileUIPart } from 'ai';
 
 import { api } from '../../../../convex/_generated/api';
-import { type Doc, type Id } from '../../../../convex/_generated/dataModel';
+import type { Doc, Id } from '../../../../convex/_generated/dataModel';
 import { defaultCountry } from '../../../../shared/countries';
 import {
   allowedRoomImageMediaTypes,
