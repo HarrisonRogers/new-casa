@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import CardNav from '@/components/CardNav';
 import LineWaves from '@/components/lineWaves';
 import BlurText from '@/components/blurText';
+import { brandColors } from '@/lib/brandColors';
 
 export const Route = createFileRoute('/')({ component: Home });
 
@@ -44,9 +45,9 @@ function Home() {
         <LineWaves
           enableMouseInteraction
           brightness={0.35}
-          color1="#5ee9b5"
-          color2="#00bc7d"
-          color3="#007a55"
+          color1={brandColors.light}
+          color2={brandColors.primary}
+          color3={brandColors.dark}
         />
       </div>
 
