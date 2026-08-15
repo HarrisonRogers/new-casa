@@ -1,5 +1,6 @@
 import {
   Children,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -259,20 +260,49 @@ function StepContentWrapper({
   className,
 }: StepContentWrapperProps) {
   const [parentHeight, setParentHeight] = useState(0);
+  const [hasCompletedInitialMeasure, setHasCompletedInitialMeasure] =
+    useState(false);
+  const hasMeasuredRef = useRef(false);
+  const frameRef = useRef<number | null>(null);
+
+  const handleHeightReady = useCallback((height: number) => {
+    setParentHeight(height);
+
+    if (hasMeasuredRef.current) return;
+
+    hasMeasuredRef.current = true;
+    frameRef.current = window.requestAnimationFrame(() => {
+      setHasCompletedInitialMeasure(true);
+      frameRef.current = null;
+    });
+  }, []);
+
+  useLayoutEffect(
+    () => () => {
+      if (frameRef.current !== null) {
+        window.cancelAnimationFrame(frameRef.current);
+      }
+    },
+    [],
+  );
 
   return (
     <motion.div
       animate={{ height: isCompleted ? 0 : parentHeight }}
       className={className}
       style={{ position: 'relative', overflow: 'hidden' }}
-      transition={{ type: 'spring', duration: 0.4 }}
+      transition={
+        hasCompletedInitialMeasure
+          ? { type: 'spring', duration: 0.4 }
+          : { duration: 0 }
+      }
     >
       <AnimatePresence initial={false} mode="sync" custom={direction}>
         {!isCompleted ? (
           <SlideTransition
             key={currentStep}
             direction={direction}
-            onHeightReady={setParentHeight}
+            onHeightReady={handleHeightReady}
           >
             {children}
           </SlideTransition>

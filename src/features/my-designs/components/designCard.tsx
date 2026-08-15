@@ -1,6 +1,7 @@
 import { ImageOff, PackageCheck } from 'lucide-react';
 
 import { type DesignListItem } from '../../../../convex/designs/validators/designListItem';
+import { formatCurrency } from '@/lib/formatNumber';
 import { cn } from '@/lib/utils';
 import { type DesignView } from '../myDesignsTypes';
 
@@ -17,12 +18,6 @@ const dateFormatter = new Intl.DateTimeFormat('en-NZ', {
 });
 
 export function DesignCard({ design, view }: DesignCardProps) {
-  const currencyFormatter = new Intl.NumberFormat('en-NZ', {
-    style: 'currency',
-    currency: design.currency,
-    maximumFractionDigits: 0,
-  });
-
   return (
     <article
       className={cn(
@@ -66,7 +61,10 @@ export function DesignCard({ design, view }: DesignCardProps) {
               </p>
             </div>
             <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-              {currencyFormatter.format(design.estimatedTotal)}
+              {formatCurrency(design.estimatedTotal, design.currency, {
+                locale: 'en-NZ',
+                maximumFractionDigits: 0,
+              })}
             </span>
           </div>
 
