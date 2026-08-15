@@ -4,16 +4,13 @@ import {
   getCurrencySymbol,
   type Country,
 } from '@/features/onboarding/onboardingOptions';
+import { formatWholeNumber, parseWholeNumberInput } from '@/lib/formatNumber';
 
 type BudgetQuestionProps = {
   country: Country;
   value: number | null;
   onChange: (value: number | null) => void;
 };
-
-const budgetInputFormatter = new Intl.NumberFormat('en-US', {
-  maximumFractionDigits: 0,
-});
 
 export function BudgetQuestion({
   country,
@@ -48,15 +45,12 @@ export function BudgetQuestion({
             className="h-12 rounded-xl pl-16 text-base font-semibold md:text-base"
             id="average-room-budget"
             inputMode="numeric"
-            onChange={(event) => {
-              const digits = event.currentTarget.value.replace(/\D/g, '');
-              const parsedValue = Number(digits);
-
-              onChange(digits === '' ? null : parsedValue);
-            }}
+            onChange={(event) =>
+              onChange(parseWholeNumberInput(event.currentTarget.value))
+            }
             placeholder="1,000"
             type="text"
-            value={value === null ? '' : budgetInputFormatter.format(value)}
+            value={value === null ? '' : formatWholeNumber(value)}
           />
         </div>
         <p

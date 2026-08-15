@@ -1,4 +1,5 @@
 import { countryOptions, type Country } from '../../../shared/countries';
+import { formatCurrency } from '@/lib/formatNumber';
 
 export { countryOptions, type Country } from '../../../shared/countries';
 
@@ -35,11 +36,10 @@ export function formatBudget(country: Country, amount: number) {
     return amount.toLocaleString();
   }
 
-  return new Intl.NumberFormat(countryOption.locale, {
-    style: 'currency',
-    currency: countryOption.currency,
+  return formatCurrency(amount, countryOption.currency, {
+    locale: countryOption.locale,
     maximumFractionDigits: 0,
-  }).format(amount);
+  });
 }
 
 export function getCurrencySymbol(country: Country) {

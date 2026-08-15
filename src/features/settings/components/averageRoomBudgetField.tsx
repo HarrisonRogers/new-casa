@@ -4,10 +4,7 @@ import {
   getCurrencySymbol,
   type Country,
 } from '@/features/onboarding/onboardingOptions';
-
-const budgetInputFormatter = new Intl.NumberFormat('en-US', {
-  maximumFractionDigits: 0,
-});
+import { formatWholeNumber, parseWholeNumberInput } from '@/lib/formatNumber';
 
 type AverageRoomBudgetFieldProps = {
   country: Country | null;
@@ -42,13 +39,12 @@ export function AverageRoomBudgetField({
           className="h-10 rounded-lg pl-14 text-sm font-medium md:text-sm"
           id="settings-average-room-budget"
           inputMode="numeric"
-          onChange={(event) => {
-            const digits = event.currentTarget.value.replace(/\D/g, '');
-            onChange(digits === '' ? null : Number(digits));
-          }}
+          onChange={(event) =>
+            onChange(parseWholeNumberInput(event.currentTarget.value))
+          }
           placeholder="1,000"
           type="text"
-          value={value === null ? '' : budgetInputFormatter.format(value)}
+          value={value === null ? '' : formatWholeNumber(value)}
         />
       </div>
       {error ? (

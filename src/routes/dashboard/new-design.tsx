@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { DesignChat } from '@/features/design-chat/components/designChat';
+import { DesignFlow } from '@/features/designFlow/components/designFlow';
 
 export const Route = createFileRoute('/dashboard/new-design')({
   component: NewDesign,
 });
 
 function NewDesign() {
-  return <DesignChat />;
+  return <DesignFlow />;
 }
