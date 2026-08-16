@@ -15,8 +15,6 @@ import type * as designs_queries_listCurrentUserDesigns from "../designs/queries
 import type * as designs_validators_designListItem from "../designs/validators/designListItem.js";
 import type * as designs_validators_saveDesignResult from "../designs/validators/saveDesignResult.js";
 import type * as http from "../http.js";
-import type * as products_functions_normalizeProductIdentity from "../products/functions/normalizeProductIdentity.js";
-import type * as products_functions_upsertVerifiedProduct from "../products/functions/upsertVerifiedProduct.js";
 import type * as schema_designs from "../schema/designs.js";
 import type * as schema_products from "../schema/products.js";
 import type * as schema_shared from "../schema/shared.js";
@@ -42,8 +40,6 @@ declare const fullApi: ApiFromModules<{
   "designs/validators/designListItem": typeof designs_validators_designListItem;
   "designs/validators/saveDesignResult": typeof designs_validators_saveDesignResult;
   http: typeof http;
-  "products/functions/normalizeProductIdentity": typeof products_functions_normalizeProductIdentity;
-  "products/functions/upsertVerifiedProduct": typeof products_functions_upsertVerifiedProduct;
   "schema/designs": typeof schema_designs;
   "schema/products": typeof schema_products;
   "schema/shared": typeof schema_shared;

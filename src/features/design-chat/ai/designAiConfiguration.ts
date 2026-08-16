@@ -48,42 +48,6 @@ export const designAiConfiguration = {
     'AI_GATEWAY_COORDINATOR_FALLBACK_MODELS',
     ['google/gemini-3.1-flash-lite'],
   ),
-  roomAnalysis: gatewayTask(
-    'AI_GATEWAY_ROOM_ANALYSIS_MODEL',
-    'google/gemini-3.7-flash',
-    'AI_GATEWAY_ROOM_ANALYSIS_FALLBACK_MODELS',
-    ['openai/gpt-5.6-luna'],
-  ),
-  productSearch: gatewayTask(
-    'AI_GATEWAY_PRODUCT_SEARCH_MODEL',
-    'openai/gpt-5.6-luna',
-    'AI_GATEWAY_PRODUCT_SEARCH_FALLBACK_MODELS',
-    ['google/gemini-3.1-flash-lite'],
-  ),
-  productExtraction: gatewayTask(
-    'AI_GATEWAY_PRODUCT_EXTRACTION_MODEL',
-    'google/gemini-3.1-flash-lite',
-    'AI_GATEWAY_PRODUCT_EXTRACTION_FALLBACK_MODELS',
-    ['openai/gpt-5.6-luna'],
-  ),
-  productVerification: gatewayTask(
-    'AI_GATEWAY_PRODUCT_VERIFICATION_MODEL',
-    'perplexity/sonar',
-    'AI_GATEWAY_PRODUCT_VERIFICATION_FALLBACK_MODELS',
-    ['perplexity/sonar-pro'],
-  ),
-  productVerificationExtraction: gatewayTask(
-    'AI_GATEWAY_PRODUCT_VERIFICATION_EXTRACTION_MODEL',
-    'google/gemini-3.1-flash-lite',
-    'AI_GATEWAY_PRODUCT_VERIFICATION_EXTRACTION_FALLBACK_MODELS',
-    ['openai/gpt-5.6-luna'],
-  ),
-  roomPlanning: gatewayTask(
-    'AI_GATEWAY_ROOM_PLANNING_MODEL',
-    'openai/gpt-5.6-luna',
-    'AI_GATEWAY_ROOM_PLANNING_FALLBACK_MODELS',
-    ['google/gemini-3.7-flash'],
-  ),
   roomRenderingModel: configuredModel(
     'AI_GATEWAY_ROOM_RENDERING_MODEL',
     'openai/gpt-image-2',

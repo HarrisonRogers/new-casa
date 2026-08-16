@@ -41,7 +41,7 @@ export function CountryPreferenceField({
         Country
       </label>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
-        Used for local retailers, product availability, and currency.
+        Used to save designs against the right region and currency.
       </p>
       <Select
         items={countrySelectItems}

@@ -6,10 +6,10 @@ import MagicRings from '@/components/magicRings';
 import { Button } from '@/components/ui/button';
 
 const rotatingLoadingMessages = [
-  'Matching real products to your room and budget…',
-  'Balancing the layout, lighting, and storage…',
-  'Making sure the finished room is achievable…',
-  'Bringing the new design to life…',
+  'Reading the room photo and your request…',
+  'Keeping the original layout and lighting…',
+  'Painting in the new furniture and finishes…',
+  'Bringing the redesigned room to life…',
 ];
 
 interface DesignGenerationStateProps {
@@ -146,8 +146,8 @@ export function DesignGenerationState({
           </div>
         ) : (
           <p className="mt-12 max-w-md text-xs leading-5 text-muted-foreground sm:text-sm">
-            We’re analysing the photo, finding verified products, and rendering
-            one complete design. This can take a few minutes.
+            We’re generating one redesigned room from your photo and brief.
+            This can take a minute or two.
           </p>
         )}
       </div>

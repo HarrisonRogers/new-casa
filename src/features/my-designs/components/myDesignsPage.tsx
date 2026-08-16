@@ -61,8 +61,7 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
               My designs
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Revisit your generated rooms and the real products selected to
-              bring each design home.
+              Revisit the room images generated from your photos and briefs.
             </p>
           </div>
 
@@ -130,8 +129,8 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
                 Your first room starts here
               </EmptyTitle>
               <EmptyDescription className="max-w-md text-sm leading-6">
-                Create a product-grounded room design and it will appear here
-                with its generated image and shoppable product total.
+                Create a room design from a photo and a short brief, and the
+                generated image will appear here.
               </EmptyDescription>
             </EmptyHeader>
             <ButtonLink to="/dashboard/new-design" className="rounded-full">

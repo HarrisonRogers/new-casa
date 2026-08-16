@@ -24,8 +24,7 @@ export function CountryQuestion({ value, onChange }: CountryQuestionProps) {
           Where are you designing from?
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          We&apos;ll use this to show products, prices, and retailers that are
-          available to you.
+          We&apos;ll use this to keep your saved designs in the right region.
         </p>
       </div>
 

@@ -1,13 +1,11 @@
 import { UserButton, useUser } from '@clerk/tanstack-react-start';
 import { Link, useRouterState } from '@tanstack/react-router';
 import {
-  Armchair,
   CircleHelp,
   House,
   Images,
   MoreHorizontal,
   Palette,
-  Search,
   Settings,
   WandSparkles,
 } from 'lucide-react';
@@ -107,12 +105,6 @@ export function InteriorSidebar() {
           <SidebarGroupLabel>Discover</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Products">
-                <Armchair />
-                <span>Products</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
               <SidebarMenuButton tooltip="Moodboards">
                 <Palette />
                 <span>Moodboards</span>
@@ -121,12 +113,6 @@ export function InteriorSidebar() {
                 <MoreHorizontal />
                 <span className="sr-only">Moodboard actions</span>
               </SidebarMenuAction>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Search catalogue">
-                <Search />
-                <span>Search catalogue</span>
-              </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>

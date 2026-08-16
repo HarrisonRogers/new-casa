@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { useForm } from '@tanstack/react-form-start';
-import { useMutation, useQuery } from 'convex/react';
+import { useQuery } from 'convex/react';
 import { DefaultChatTransport } from 'ai';
 import { WandSparkles } from 'lucide-react';
 import { nanoid } from 'nanoid';
@@ -20,8 +20,7 @@ import {
   getGenerationError,
   getGenerationStatus,
 } from '@/features/designFlow/designFlowMessages';
-import { createSubmitErrorMap, getSubmitErrorMessage } from '@/lib/formError';
-import { DesignDetailsStep } from './designDetailsStep';
+import { getSubmitErrorMessage } from '@/lib/formError';
 import { DesignGenerationState } from './designGenerationState';
 import { DesignResultView } from './designResultView';
 import { RoomPhotoStep } from './roomPhotoStep';
@@ -31,18 +30,13 @@ type FlowPhase = 'wizard' | 'generating' | 'complete';
 
 export function DesignFlow() {
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
-  const updateDesignPreferences = useMutation(
-    api.users.mutations.updateDesignPreferences.update,
-  );
   const saveKey = useRef(nanoid());
   const [phase, setPhase] = useState<FlowPhase>('wizard');
   const [step, setStep] = useState(1);
   const latestRequestOptions = useRef<{
-    budget: number;
     region: Country;
     styleName?: string;
   }>({
-    budget: 1200,
     region: defaultCountry,
     styleName: undefined,
   });
@@ -85,33 +79,11 @@ export function DesignFlow() {
     validators: {
       onSubmit: designFlowSchema,
     },
-    onSubmit: async ({ value, formApi }) => {
+    onSubmit: async ({ value }) => {
       const request = designFlowSchema.parse(value);
       const region = currentUser?.country ?? defaultCountry;
 
-      try {
-        if (
-          currentUser?.changeFlexibility &&
-          currentUser.averageRoomBudget !== request.budget
-        ) {
-          await updateDesignPreferences({
-            country: region,
-            averageRoomBudget: request.budget,
-            changeFlexibility: currentUser.changeFlexibility,
-          });
-        }
-      } catch (caughtError) {
-        formApi.setErrorMap(
-          createSubmitErrorMap(
-            caughtError,
-            'We could not save your profile preferences. Please try again.',
-          ),
-        );
-        throw caughtError;
-      }
-
       latestRequestOptions.current = {
-        budget: request.budget,
         region,
         styleName: request.styleName,
       };
@@ -140,17 +112,6 @@ export function DesignFlow() {
     getGenerationError(messages, status, completedDesign !== undefined);
 
   useEffect(() => {
-    if (!currentUser) return;
-
-    if (!form.getFieldMeta('budget')?.isDirty) {
-      form.setFieldValue('budget', currentUser.averageRoomBudget ?? 1200, {
-        dontUpdateMeta: true,
-        dontValidate: true,
-      });
-    }
-  }, [currentUser, form]);
-
-  useEffect(() => {
     if (phase === 'generating' && status === 'ready' && completedDesign) {
       setPhase('complete');
     }
@@ -161,7 +122,7 @@ export function DesignFlow() {
     setMessages([]);
     saveKey.current = nanoid();
     setPhase('wizard');
-    setStep(3);
+    setStep(2);
   };
 
   const startOver = () => {
@@ -172,10 +133,7 @@ export function DesignFlow() {
     clearError();
     setMessages([]);
     saveKey.current = nanoid();
-    form.reset({
-      ...designFlowDefaultValues,
-      budget: currentUser?.averageRoomBudget ?? 1200,
-    });
+    form.reset(designFlowDefaultValues);
     setStep(1);
     setPhase('wizard');
   };
@@ -186,7 +144,6 @@ export function DesignFlow() {
     return (
       <DesignResultView
         originalImageUrl={submittedPhoto.url}
-        products={completedDesign.products}
         result={completedDesign.result}
         onStartOver={startOver}
       />
@@ -219,7 +176,7 @@ export function DesignFlow() {
             <div>
               <p className="text-sm font-semibold">Create a design</p>
               <p className="text-xs text-muted-foreground">
-                Three quick steps, then we’ll build your room
+                Add a photo and describe the room, then we’ll generate it
               </p>
             </div>
           </div>
@@ -231,19 +188,17 @@ export function DesignFlow() {
               state.values.photo,
               state.values.brief,
               state.values.styleName,
-              state.values.budget,
               state.isSubmitting,
               getSubmitErrorMessage(state.errorMap.onSubmit),
             ] as const
           }
         >
-          {([photo, brief, styleName, budget, isSubmitting, submitError]) => (
+          {([photo, brief, styleName, isSubmitting, submitError]) => (
             <Stepper
               backButtonProps={{ className: 'rounded-full' }}
               canContinue={(currentStep) =>
                 (currentStep === 1 && photo !== null) ||
-                (currentStep === 2 && brief.trim().length > 0) ||
-                (currentStep === 3 && isValidBudget(budget))
+                (currentStep === 2 && brief.trim().length > 0)
               }
               className="justify-start"
               completeButtonText="Generate design"
@@ -287,15 +242,6 @@ export function DesignFlow() {
                     form.setFieldValue('brief', style.prompt);
                   }}
                 />
-              </Step>
-              <Step>
-                <DesignDetailsStep
-                  budget={budget}
-                  country={currentUser?.country ?? defaultCountry}
-                  onBudgetChange={(nextBudget) =>
-                    form.setFieldValue('budget', nextBudget)
-                  }
-                />
                 {submitError ? (
                   <p
                     className="mt-5 rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive"
@@ -311,8 +257,4 @@ export function DesignFlow() {
       </div>
     </main>
   );
-}
-
-function isValidBudget(budget: number | null) {
-  return designFlowSchema.shape.budget.safeParse(budget).success;
 }

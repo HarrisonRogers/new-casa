@@ -1,7 +1,6 @@
-import { ImageOff, PackageCheck } from 'lucide-react';
+import { ImageOff } from 'lucide-react';
 
 import { type DesignListItem } from '../../../../convex/designs/validators/designListItem';
-import { formatCurrency } from '@/lib/formatNumber';
 import { cn } from '@/lib/utils';
 import { type DesignView } from '../myDesignsTypes';
 
@@ -43,10 +42,6 @@ export function DesignCard({ design, view }: DesignCardProps) {
             <span className="text-xs">Image unavailable</span>
           </div>
         )}
-
-        <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/65 px-2.5 py-1 text-[0.6875rem] font-medium text-white backdrop-blur-sm">
-          Ready to shop
-        </span>
       </div>
 
       <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-5">
@@ -60,12 +55,6 @@ export function DesignCard({ design, view }: DesignCardProps) {
                 {design.styleName ?? 'Personal design'}
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-              {formatCurrency(design.estimatedTotal, design.currency, {
-                locale: 'en-NZ',
-                maximumFractionDigits: 0,
-              })}
-            </span>
           </div>
 
           <p
@@ -78,12 +67,7 @@ export function DesignCard({ design, view }: DesignCardProps) {
           </p>
         </div>
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <PackageCheck className="size-4" />
-            {design.productCount}{' '}
-            {design.productCount === 1 ? 'product' : 'products'}
-          </span>
+        <div className="mt-auto flex flex-wrap items-center justify-end gap-3 border-t border-border/70 pt-4 text-xs text-muted-foreground">
           <time dateTime={new Date(design.updatedAt).toISOString()}>
             Updated {dateFormatter.format(design.updatedAt)}
           </time>

@@ -18,7 +18,6 @@ const allowedRoomImageMediaTypes = [
 
 const designChatRequestSchema = z.object({
   messages: z.array(z.unknown()).min(1).max(100),
-  budget: z.number().positive().max(1_000_000).optional(),
   region: z.enum(supportedCountries).optional(),
   styleName: z.string().trim().min(1).max(100).optional(),
   saveKey: z.string().trim().min(1).max(128),
@@ -117,7 +116,6 @@ export const Route = createFileRoute('/api/design-chat')({
 
         const {
           messages: untrustedMessages,
-          budget,
           region,
           styleName,
           saveKey,
@@ -174,6 +172,7 @@ export const Route = createFileRoute('/api/design-chat')({
             await saveCompletedDesign({
               ...result,
               authToken,
+              brief: latestBrief,
               region: selectedRegion,
               saveKey,
               styleName: styleName ?? null,
@@ -188,8 +187,6 @@ export const Route = createFileRoute('/api/design-chat')({
             roomImageUrl: latestRoomImage.url,
             roomImageMediaType: latestRoomImage.mediaType,
             brief: latestBrief,
-            region: selectedRegion,
-            budget: budget ?? 1200,
             styleName: styleName ?? null,
           },
           abortSignal: request.signal,

@@ -79,8 +79,8 @@ export function DesignPreferencesForm({
             Design preferences
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-            Keep product recommendations realistic for your location, budget,
-            and living situation.
+            Keep future designs aligned with your location, budget, and living
+            situation.
           </p>
         </div>
 

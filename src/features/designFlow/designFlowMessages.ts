@@ -2,32 +2,19 @@ import { type ChatStatus } from 'ai';
 
 import { type DesignAgentUIMessage } from '@/features/design-chat/agents/designAgentTypes';
 
-const designToolTypes = [
-  'tool-analyzeRoom',
-  'tool-searchAffordableProducts',
-  'tool-verifyProductListings',
-  'tool-createRoomDesignPlan',
-  'tool-renderRoomDesign',
-] as const;
-
 export function findCompletedDesign(messages: DesignAgentUIMessage[]) {
-  const reversedParts = getAssistantParts(messages).reverse();
-  const renderPart = reversedParts.find(
-    (part) =>
-      part.type === 'tool-renderRoomDesign' &&
-      part.state === 'output-available',
-  );
-  const productsPart = reversedParts.find(
-    (part) =>
-      part.type === 'tool-verifyProductListings' &&
-      part.state === 'output-available',
-  );
+  const renderPart = getAssistantParts(messages)
+    .reverse()
+    .find(
+      (part) =>
+        part.type === 'tool-renderRoomDesign' &&
+        part.state === 'output-available',
+    );
 
-  if (!renderPart || !productsPart) return undefined;
+  if (!renderPart) return undefined;
 
   return {
     result: renderPart.output,
-    products: productsPart.output.products,
   };
 }
 
@@ -40,18 +27,12 @@ export function getGenerationError(
     .reverse()
     .find(
       (part) =>
-        designToolTypes.some((toolType) => toolType === part.type) &&
+        part.type === 'tool-renderRoomDesign' &&
         'state' in part &&
         (part.state === 'output-error' || part.state === 'output-denied'),
     );
 
-  if (
-    failedPart?.type === 'tool-analyzeRoom' ||
-    failedPart?.type === 'tool-searchAffordableProducts' ||
-    failedPart?.type === 'tool-verifyProductListings' ||
-    failedPart?.type === 'tool-createRoomDesignPlan' ||
-    failedPart?.type === 'tool-renderRoomDesign'
-  ) {
+  if (failedPart?.type === 'tool-renderRoomDesign') {
     if (failedPart.state === 'output-error') {
       return new Error(failedPart.errorText);
     }
@@ -69,37 +50,19 @@ export function getGenerationError(
 }
 
 export function getGenerationStatus(messages: DesignAgentUIMessage[]) {
-  const parts = getAssistantParts(messages);
+  const hasRendered = getAssistantParts(messages).some(
+    (part) =>
+      part.type === 'tool-renderRoomDesign' &&
+      part.state === 'output-available',
+  );
 
-  if (hasCompletedTool(parts, 'tool-renderRoomDesign')) {
-    return 'Saving your finished design…';
-  }
-  if (hasCompletedTool(parts, 'tool-createRoomDesignPlan')) {
-    return 'Rendering the new room around your selected products…';
-  }
-  if (hasCompletedTool(parts, 'tool-verifyProductListings')) {
-    return 'Planning where every product will go…';
-  }
-  if (hasCompletedTool(parts, 'tool-searchAffordableProducts')) {
-    return 'Checking current prices and product availability…';
-  }
-  if (hasCompletedTool(parts, 'tool-analyzeRoom')) {
-    return 'Finding real products that suit your room and budget…';
-  }
-
-  return 'Analysing the room, light, layout, and existing furniture…';
+  return hasRendered
+    ? 'Saving your finished design…'
+    : 'Rendering your redesigned room…';
 }
 
 function getAssistantParts(messages: DesignAgentUIMessage[]) {
   return messages
     .filter((message) => message.role === 'assistant')
     .flatMap((message) => message.parts);
-}
-function hasCompletedTool(
-  parts: ReturnType<typeof getAssistantParts>,
-  toolType: (typeof designToolTypes)[number],
-) {
-  return parts.some(
-    (part) => part.type === toolType && part.state === 'output-available',
-  );
 }

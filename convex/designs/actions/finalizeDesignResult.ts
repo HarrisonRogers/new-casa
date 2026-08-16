@@ -9,39 +9,7 @@ const maxRequestBytes = 20 * 1024 * 1024;
 const finalizerSecretHeader = 'x-design-finalizer-secret';
 
 const regionSchema = z.enum(supportedCountries);
-const currencySchema = z.enum(['NZD', 'USD', 'GBP', 'EUR']);
-const availabilitySchema = z.enum([
-  'inStock',
-  'limited',
-  'unknown',
-  'unavailable',
-]);
 const imageMediaTypeSchema = z.enum(['image/jpeg', 'image/png', 'image/webp']);
-const httpsUrlSchema = z
-  .url()
-  .max(4_000)
-  .refine((value) => {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password;
-  });
-const designProductSchema = z
-  .object({
-    temporaryId: z.string().trim().min(1).max(200),
-    category: z.string().trim().min(1).max(200),
-    name: z.string().trim().min(1).max(500),
-    retailer: z.string().trim().min(1).max(200),
-    price: z.number().nonnegative(),
-    currency: currencySchema,
-    canonicalUrl: httpsUrlSchema,
-    imageUrl: httpsUrlSchema.nullable(),
-    dimensions: z.string().trim().min(1).max(500).nullable(),
-    availability: availabilitySchema.exclude(['unavailable']),
-    lastVerifiedAt: z.number().positive(),
-    placement: z.string().trim().min(1).max(1_000),
-    purpose: z.string().trim().min(1).max(1_000),
-    whyItFits: z.string().trim().min(1).max(2_000),
-  })
-  .strict();
 const finalizerPayloadSchema = z
   .object({
     title: z.string().trim().min(1).max(160),
@@ -56,7 +24,6 @@ const finalizerPayloadSchema = z
       .regex(/^[A-Za-z0-9+/]+={0,2}$/),
     imageMediaType: imageMediaTypeSchema,
     imageAlt: z.string().trim().min(1).max(500),
-    products: z.array(designProductSchema).min(4).max(8),
     warnings: z.array(z.string().trim().min(1).max(1_000)).max(20),
     saveKey: z.string().trim().min(1).max(128),
   })
@@ -131,11 +98,6 @@ export const finalize = httpAction(async (ctx, request) => {
         finalImageStorageId: imageStorageId,
         finalImageMediaType: payload.imageMediaType,
         imageAlt: payload.imageAlt,
-        products: payload.products.map((product) => ({
-          ...product,
-          imageUrl: product.imageUrl ?? undefined,
-          dimensions: product.dimensions ?? undefined,
-        })),
         warnings: payload.warnings,
         saveKey: payload.saveKey,
       },

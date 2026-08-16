@@ -22,8 +22,8 @@ export function AuthGate({ children, isAuthenticated }: AuthGateProps) {
             Design a room you can bring home
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Sign in to save rooms, generate designs, and keep your product
-            recommendations together.
+            Sign in to save rooms and generate redesigned images from your
+            photos.
           </p>
           <div className="mt-7 flex justify-center gap-3">
             <SignInButton mode="modal">
