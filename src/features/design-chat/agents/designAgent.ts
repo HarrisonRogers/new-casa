@@ -1,9 +1,9 @@
 import '@tanstack/react-start/server-only';
 
-import { openai } from '@ai-sdk/openai';
 import { isLoopFinished, ToolLoopAgent } from 'ai';
 
 import { defaultCountry } from '../../../../shared/countries';
+import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
 import {
   designRequestContextSchema,
   type CompletedDesignResult,
@@ -49,14 +49,15 @@ export function createDesignAgent(
 
   return new ToolLoopAgent({
     id: 'dorm-room-designer',
-    model: openai('gpt-5.6-luna'),
+    model: designAiConfiguration.coordinator.model,
+    providerOptions: designAiConfiguration.coordinator.providerOptions,
     maxOutputTokens: 12_000,
     callOptionsSchema: designRequestContextSchema,
     instructions: `You are Interior AI's dorm-bedroom design coordinator.
 
 Follow the required tool sequence exactly. Carry the complete typed result from each tool into the next tool. Do not shop before analysing the room, do not plan with products that were not verified into the request catalogue, and do not render before the plan exists.
 
-The user's photographed room and prompt are the source of truth. Keep the design affordable, dorm-safe, region-appropriate, and reproducible with the verified catalogue products. Never silently substitute a more expensive reasoning model. If a tool fails, do not continue the design sequence; briefly explain which stage stopped and suggest a useful change. After the render tool completes, briefly tell the user the result is ready, mention the estimated product total, and invite a specific revision.`,
+The user's photographed room and prompt are the source of truth. Make purposeful use of most of the user's product budget instead of optimising for the cheapest possible result, while keeping the design dorm-safe, region-appropriate, and reproducible with the verified catalogue products. Never add filler or exceed the budget just to increase spend. Never silently substitute a more expensive reasoning model. If a tool fails, do not continue the design sequence; briefly explain which stage stopped and suggest a useful change. After the render tool completes, briefly tell the user the result is ready, mention the estimated product total, and invite a specific revision.`,
     tools: designTools,
     toolsContext: {
       analyzeDormRoom: emptyDesignContext,

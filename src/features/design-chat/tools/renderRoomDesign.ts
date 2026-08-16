@@ -1,7 +1,7 @@
-import { openai, type OpenAIImageModelEditOptions } from '@ai-sdk/openai';
 import { generateImage, tool, type DataContent } from 'ai';
 import { z } from 'zod';
 
+import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
 import {
   designPlanSchema,
   designRequestContextSchema,
@@ -10,13 +10,11 @@ import {
   roomAnalysisSchema,
 } from '@/features/design-chat/schemas/designSchemas';
 
-type GptImage2EditOptions = Omit<OpenAIImageModelEditOptions, 'inputFidelity'>;
-
 const gptImage2EditOptions = {
   quality: 'medium',
   outputFormat: 'jpeg',
   outputCompression: 88,
-} satisfies GptImage2EditOptions;
+} as const;
 
 export const renderRoomDesignTool = tool({
   description:
@@ -101,7 +99,7 @@ ${selectedProducts
       ...downloadedProductReferences.map((reference) => reference.image),
     ];
     const result = await generateImage({
-      model: openai.image('gpt-image-2'),
+      model: designAiConfiguration.roomRenderingModel,
       prompt: {
         text: prompt,
         images,

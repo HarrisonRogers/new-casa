@@ -1,7 +1,8 @@
-import { openai } from '@ai-sdk/openai';
 import { generateText, Output, tool } from 'ai';
 import { z } from 'zod';
 
+import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
+import { getBudgetUsageTargets } from '@/features/design-chat/budgetUsage';
 import { type TextRequestPacer } from '@/features/design-chat/rateLimit/createTextRequestPacer';
 import {
   designPlanSchema,
@@ -27,26 +28,38 @@ export const createRoomDesignPlanTool = (textRequestPacer: TextRequestPacer) =>
         );
       }
 
+      const budgetTargets = getBudgetUsageTargets(context.budget);
+      const catalogueTotal = Number(
+        products
+          .reduce((total, product) => total + product.price, 0)
+          .toFixed(2),
+      );
       const result = await textRequestPacer.run(() =>
         generateText({
-          model: openai('gpt-5.6-luna'),
+          model: designAiConfiguration.roomPlanning.model,
+          providerOptions: designAiConfiguration.roomPlanning.providerOptions,
           maxOutputTokens: 8_000,
           maxRetries: 0,
           output: Output.object({
-            name: 'dormRoomDesignPlan',
+            name: 'roomDesignPlan',
             description:
               'A product-grounded layout and rendering plan for the uploaded room.',
             schema: designPlanSchema,
           }),
-          prompt: `Create a realistic dorm-bedroom redesign plan.
+          prompt: `Create a realistic room redesign plan.
 
 User brief: ${context.brief}
 Style: ${context.styleName ?? analysis.styleDirection.join(', ')}
-Budget: ${context.budget}
+Total budget (hard maximum): ${context.budget}
+Preferred placed-product total: about ${budgetTargets.preferred}
+Normal minimum placed-product total: ${budgetTargets.minimum}
+Verified catalogue total: ${catalogueTotal}
 Room analysis: ${JSON.stringify(analysis)}
 Verified product catalogue: ${JSON.stringify(products)}
 
 Use only the products in the verified catalogue. Preserve the photographed architecture, camera position, windows, doors, built-ins, and any items marked to keep. Maintain clear circulation and a believable scale. Avoid permanent structural work or drilling unless the brief explicitly requires it.
+
+Use every verified product that safely and meaningfully fits the plan so the finished design uses most of the available budget. Include each used product exactly once in productPlacements. Normally the placed products should total at least ${budgetTargets.minimum}, ideally around ${budgetTargets.preferred}, without exceeding ${context.budget}. If the verified catalogue total is below that range, use all suitable catalogue products rather than inventing additions. Never force a product into an unsafe, impractical, or physically implausible placement merely to spend more.
 
 The renderPrompt must explicitly map every selected product ID to its placement and tell the image model not to introduce unlisted furniture.`,
           abortSignal,

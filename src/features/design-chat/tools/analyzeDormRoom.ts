@@ -1,7 +1,7 @@
-import { openai } from '@ai-sdk/openai';
 import { generateText, Output, tool } from 'ai';
 import { z } from 'zod';
 
+import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
 import { type TextRequestPacer } from '@/features/design-chat/rateLimit/createTextRequestPacer';
 import {
   designRequestContextSchema,
@@ -18,7 +18,8 @@ export const createAnalyzeDormRoomTool = (textRequestPacer: TextRequestPacer) =>
     execute: async (_input, { context, abortSignal }) => {
       const result = await textRequestPacer.run(() =>
         generateText({
-          model: openai('gpt-5.6-luna'),
+          model: designAiConfiguration.roomAnalysis.model,
+          providerOptions: designAiConfiguration.roomAnalysis.providerOptions,
           maxOutputTokens: 4_000,
           maxRetries: 0,
           output: Output.object({
