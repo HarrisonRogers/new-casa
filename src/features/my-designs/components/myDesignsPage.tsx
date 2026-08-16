@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { DesignCard } from './designCard';
 import { DesignsPagination } from './designsPagination';
 import { DesignsToolbar } from './designsToolbar';
+import { MyDesignsHeader } from './myDesignsHeader';
 import {
   designsPageSize,
   type DesignSort,
@@ -68,29 +69,7 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex w-full max-w-[104rem] flex-col gap-7 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              Your spaces
-            </p>
-            <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              My designs
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Revisit the room images generated from your photos and briefs.
-            </p>
-          </div>
-
-          {designs.length > 0 ? (
-            <ButtonLink
-              to="/dashboard/new-design"
-              className="w-fit rounded-full"
-            >
-              <WandSparkles />
-              Create another design
-            </ButtonLink>
-          ) : null}
-        </div>
+        <MyDesignsHeader showCreateAction={designs.length > 0} />
 
         {designs.length > 0 ? (
           <>
