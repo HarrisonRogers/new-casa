@@ -4,6 +4,26 @@ import { supportedCountries } from '../../../../shared/countries';
 
 const confidenceSchema = z.enum(['low', 'medium', 'high']);
 
+export const roomTypeSchema = z.enum([
+  'livingRoom',
+  'bedroom',
+  'bathroom',
+  'kitchen',
+  'diningRoom',
+  'homeOffice',
+  'nursery',
+  'entryway',
+  'hallway',
+  'laundryRoom',
+  'playroom',
+  'homeGym',
+  'garage',
+  'outdoorRoom',
+  'studio',
+  'multiPurposeRoom',
+  'other',
+]);
+
 // OpenAI structured outputs reject JSON Schema's `uri` format. Keep the
 // model-facing schema to supported string constraints; catalogue validation
 // still parses and canonicalises every URL before accepting a product.
@@ -11,7 +31,9 @@ const httpsUrlSchema = z.string().regex(/^https:\/\/\S+$/);
 
 export const roomAnalysisSchema = z.object({
   summary: z.string(),
-  roomType: z.literal('dormBedroom'),
+  roomType: roomTypeSchema,
+  roomTypeReasoning: z.string(),
+  roomTypeConfidence: confidenceSchema,
   existingItems: z.array(z.string()),
   fixedFeatures: z.array(z.string()),
   itemsToKeep: z.array(z.string()),
@@ -48,7 +70,7 @@ export const productSchema = z.object({
 export const productSearchResultSchema = z.object({
   querySummary: z.string(),
   currency: z.string().regex(/^[A-Z]{3}$/),
-  products: z.array(productSchema).max(10),
+  products: z.array(productSchema).min(4).max(10),
   estimatedTotal: z.number().nonnegative(),
   sourceUrls: z.array(httpsUrlSchema),
 });
@@ -56,22 +78,26 @@ export const productSearchResultSchema = z.object({
 export const productVerificationResultSchema = z.object({
   summary: z.string(),
   currency: z.string().regex(/^[A-Z]{3}$/),
-  products: z.array(productSchema).max(8),
+  products: z.array(productSchema).min(4).max(8),
   estimatedTotal: z.number().nonnegative(),
   sourceUrls: z.array(httpsUrlSchema),
 });
 
 export const designPlanSchema = z.object({
+  roomType: roomTypeSchema,
   concept: z.string(),
   layoutChanges: z.array(z.string()),
   palette: z.array(z.string()),
-  productPlacements: z.array(
-    z.object({
-      productId: z.string(),
-      placement: z.string(),
-      purpose: z.string(),
-    }),
-  ),
+  productPlacements: z
+    .array(
+      z.object({
+        productId: z.string(),
+        placement: z.string(),
+        purpose: z.string(),
+      }),
+    )
+    .min(4)
+    .max(8),
   preservedElements: z.array(z.string()),
   renderPrompt: z.string(),
 });
@@ -90,7 +116,7 @@ export const renderedDesignSchema = z.object({
   mediaType: z.string(),
   alt: z.string(),
   prompt: z.string(),
-  productIds: z.array(z.string()),
+  productIds: z.array(z.string()).min(4).max(8),
   warnings: z.array(z.string()),
 });
 

@@ -69,9 +69,9 @@ export const Route = createFileRoute('/api/design-chat')({
           return errorResponse('Authentication is required.', 401);
         }
 
-        if (!process.env.OPENAI_API_KEY) {
+        if (!process.env.AI_GATEWAY_API_KEY && process.env.VERCEL !== '1') {
           return errorResponse(
-            'OPENAI_API_KEY is missing. Add it to your local environment before using the design tools.',
+            'AI_GATEWAY_API_KEY is missing. Add it to your local environment before using the design tools; Vercel deployments may use OIDC instead.',
             500,
           );
         }
@@ -146,7 +146,7 @@ export const Route = createFileRoute('/api/design-chat')({
 
         if (!latestBrief || latestBrief.length > 4000 || !latestRoomImage) {
           return errorResponse(
-            'A valid dorm-room image and a written design brief are required.',
+            'A valid room image and a written design brief are required.',
             400,
           );
         }

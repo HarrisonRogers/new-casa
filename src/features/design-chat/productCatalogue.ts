@@ -7,6 +7,16 @@ interface CatalogueSelectionOptions {
   currency: string;
   maxProducts: number;
   candidates?: Product[];
+  enforceBudget?: boolean;
+  minimumProducts?: number;
+  minimumCategories?: number;
+}
+
+interface EligibleProduct {
+  product: Product;
+  canonicalUrl: string;
+  evidenceUrl: string;
+  imageUrl: string | null;
 }
 
 export function createVerifiedProductCatalogue({
@@ -16,6 +26,9 @@ export function createVerifiedProductCatalogue({
   currency,
   maxProducts,
   candidates,
+  enforceBudget = true,
+  minimumProducts = 0,
+  minimumCategories = 0,
 }: CatalogueSelectionOptions) {
   const evidenceByListingUrl = new Map<string, string>();
 
@@ -36,11 +49,9 @@ export function createVerifiedProductCatalogue({
         }),
       )
     : undefined;
-  const selectedProducts: Product[] = [];
-  const selectedIds = new Set<string>();
-  const selectedUrls = new Set<string>();
-  const selectedSourceUrls = new Set<string>();
-  let estimatedTotal = 0;
+  const eligibleProducts: EligibleProduct[] = [];
+  const eligibleIds = new Set<string>();
+  const eligibleUrls = new Set<string>();
 
   for (const product of products) {
     const canonicalUrl = canonicalListingUrl(product.url);
@@ -57,31 +68,48 @@ export function createVerifiedProductCatalogue({
       !evidenceUrl ||
       (candidatesByListingUrl && !candidate) ||
       !productId ||
-      selectedIds.has(productId) ||
-      selectedUrls.has(canonicalUrl) ||
+      eligibleIds.has(productId) ||
+      eligibleUrls.has(canonicalUrl) ||
       product.availability === 'unavailable' ||
-      product.currency !== currency ||
-      estimatedTotal + product.price > budget ||
-      selectedProducts.length >= maxProducts
+      product.currency !== currency
     ) {
       continue;
     }
 
-    const imageUrl =
-      product.imageUrl &&
-      evidenceByListingUrl.has(canonicalListingUrl(product.imageUrl) ?? '')
-        ? cleanHttpsUrl(product.imageUrl)
-        : null;
+    // Product image URLs usually point to retailer CDNs and are not emitted as
+    // separate search citations. Keep valid HTTPS candidates here; the render
+    // pipeline downloads and validates the actual image bytes before use.
+    const imageUrl = product.imageUrl ? cleanHttpsUrl(product.imageUrl) : null;
 
-    selectedProducts.push({
-      ...product,
-      id: productId,
-      url: evidenceUrl,
+    eligibleProducts.push({
+      product: {
+        ...product,
+        id: productId,
+        url: evidenceUrl,
+        imageUrl,
+        lastChecked: new Date().toISOString().slice(0, 10),
+      },
+      canonicalUrl,
+      evidenceUrl,
       imageUrl,
-      lastChecked: new Date().toISOString().slice(0, 10),
     });
-    selectedIds.add(productId);
-    selectedUrls.add(canonicalUrl);
+    eligibleIds.add(productId);
+    eligibleUrls.add(canonicalUrl);
+  }
+
+  const selectedEntries = enforceBudget
+    ? selectBestProductCombination({
+        products: eligibleProducts,
+        budget,
+        maxProducts,
+        minimumProducts,
+        minimumCategories,
+      })
+    : eligibleProducts.slice(0, maxProducts);
+  const selectedSourceUrls = new Set<string>();
+  let estimatedTotal = 0;
+
+  for (const { product, evidenceUrl, imageUrl } of selectedEntries) {
     selectedSourceUrls.add(evidenceUrl);
 
     if (imageUrl) {
@@ -92,10 +120,63 @@ export function createVerifiedProductCatalogue({
   }
 
   return {
-    products: selectedProducts,
+    products: selectedEntries.map((entry) => entry.product),
     estimatedTotal: Number(estimatedTotal.toFixed(2)),
     sourceUrls: [...selectedSourceUrls],
   };
+}
+
+function selectBestProductCombination({
+  products,
+  budget,
+  maxProducts,
+  minimumProducts,
+  minimumCategories,
+}: {
+  products: EligibleProduct[];
+  budget: number;
+  maxProducts: number;
+  minimumProducts: number;
+  minimumCategories: number;
+}) {
+  let best: EligibleProduct[] = [];
+  let bestTotal = 0;
+  let bestMeetsMinimums = false;
+
+  for (let mask = 1; mask < 1 << products.length; mask += 1) {
+    const combination = products.filter((_, index) => mask & (1 << index));
+
+    if (combination.length > maxProducts) continue;
+
+    const total = combination.reduce(
+      (sum, entry) => sum + entry.product.price,
+      0,
+    );
+
+    if (total > budget) continue;
+
+    const categoryCount = new Set(
+      combination.map((entry) => entry.product.category.trim().toLowerCase()),
+    ).size;
+    const meetsMinimums =
+      combination.length >= minimumProducts &&
+      categoryCount >= minimumCategories;
+
+    if (
+      (meetsMinimums && !bestMeetsMinimums) ||
+      (meetsMinimums === bestMeetsMinimums && total > bestTotal) ||
+      (!bestMeetsMinimums &&
+        !meetsMinimums &&
+        total === bestTotal &&
+        combination.length > best.length)
+    ) {
+      best = combination;
+      bestTotal = total;
+      bestMeetsMinimums = meetsMinimums;
+    }
+  }
+
+  return best;
 }
 
 function canonicalListingUrl(value: string) {

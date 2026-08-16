@@ -1,23 +1,23 @@
 import '@tanstack/react-start/server-only';
 
-import { openai } from '@ai-sdk/openai';
 import { isLoopFinished, ToolLoopAgent } from 'ai';
 
 import { defaultCountry } from '../../../../shared/countries';
+import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
 import {
   designRequestContextSchema,
   type CompletedDesignResult,
   type DesignRequestContext,
 } from '@/features/design-chat/schemas/designSchemas';
 import { createTextRequestPacer } from '@/features/design-chat/rateLimit/createTextRequestPacer';
-import { createAnalyzeDormRoomTool } from '@/features/design-chat/tools/analyzeDormRoom';
+import { createAnalyzeRoomTool } from '@/features/design-chat/tools/analyzeRoom';
 import { createRoomDesignPlanTool } from '@/features/design-chat/tools/createRoomDesignPlan';
 import { renderRoomDesignTool } from '@/features/design-chat/tools/renderRoomDesign';
 import { createSearchAffordableProductsTool } from '@/features/design-chat/tools/searchAffordableProducts';
 import { createVerifyProductListingsTool } from '@/features/design-chat/tools/verifyProductListings';
 
 const toolSequence = [
-  'analyzeDormRoom',
+  'analyzeRoom',
   'searchAffordableProducts',
   'verifyProductListings',
   'createRoomDesignPlan',
@@ -27,7 +27,7 @@ const toolSequence = [
 const emptyDesignContext = {
   roomImageUrl: 'data:image/jpeg;base64,',
   roomImageMediaType: 'image/jpeg',
-  brief: 'Dorm room redesign',
+  brief: 'Room redesign',
   region: defaultCountry,
   budget: 1,
   styleName: null,
@@ -39,7 +39,7 @@ export function createDesignAgent(
 ) {
   const textRequestPacer = createTextRequestPacer(abortSignal);
   const designTools = {
-    analyzeDormRoom: createAnalyzeDormRoomTool(textRequestPacer),
+    analyzeRoom: createAnalyzeRoomTool(textRequestPacer),
     searchAffordableProducts:
       createSearchAffordableProductsTool(textRequestPacer),
     verifyProductListings: createVerifyProductListingsTool(textRequestPacer),
@@ -48,18 +48,19 @@ export function createDesignAgent(
   };
 
   return new ToolLoopAgent({
-    id: 'dorm-room-designer',
-    model: openai('gpt-5.6-luna'),
+    id: 'room-designer',
+    model: designAiConfiguration.coordinator.model,
+    providerOptions: designAiConfiguration.coordinator.providerOptions,
     maxOutputTokens: 12_000,
     callOptionsSchema: designRequestContextSchema,
-    instructions: `You are Interior AI's dorm-bedroom design coordinator.
+    instructions: `You are Interior AI's general room design coordinator.
 
 Follow the required tool sequence exactly. Carry the complete typed result from each tool into the next tool. Do not shop before analysing the room, do not plan with products that were not verified into the request catalogue, and do not render before the plan exists.
 
-The user's photographed room and prompt are the source of truth. Keep the design affordable, dorm-safe, region-appropriate, and reproducible with the verified catalogue products. Never silently substitute a more expensive reasoning model. If a tool fails, do not continue the design sequence; briefly explain which stage stopped and suggest a useful change. After the render tool completes, briefly tell the user the result is ready, mention the estimated product total, and invite a specific revision.`,
+The user's photographed room and prompt are the source of truth. The analysis tool must identify the room type before product research begins, and that classification must guide the room-specific functional, safety, layout, and product decisions in every later tool. IMPORTANT: aim for a verified product total of at least 85% of the user's budget and do not exceed the budget. Cheap pillows and accents are fine; larger furniture should carry most of the spend. Never add filler just to increase spend. Never silently substitute a more expensive reasoning model. If a tool fails, do not continue the design sequence; briefly explain which stage stopped and suggest a useful change. After the render tool completes, briefly tell the user the result is ready, mention the estimated product total, and invite a specific revision.`,
     tools: designTools,
     toolsContext: {
-      analyzeDormRoom: emptyDesignContext,
+      analyzeRoom: emptyDesignContext,
       searchAffordableProducts: emptyDesignContext,
       verifyProductListings: emptyDesignContext,
       createRoomDesignPlan: emptyDesignContext,
@@ -72,7 +73,7 @@ The user's photographed room and prompt are the source of truth. Keep the design
     prepareCall: ({ options, ...settings }) => ({
       ...settings,
       toolsContext: {
-        analyzeDormRoom: options,
+        analyzeRoom: options,
         searchAffordableProducts: options,
         verifyProductListings: options,
         createRoomDesignPlan: options,

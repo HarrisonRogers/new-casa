@@ -3,7 +3,6 @@ import '@tanstack/react-start/server-only';
 import { setTimeout as wait } from 'node:timers/promises';
 import { APICallError } from 'ai';
 
-const textRequestIntervalMs = 20_000;
 const retryBufferMs = 500;
 const maxAttempts = 3;
 
@@ -25,7 +24,7 @@ export function createTextRequestPacer(
       await wait(waitMs, undefined, { signal: abortSignal });
     }
 
-    nextRequestStartAt = Date.now() + textRequestIntervalMs;
+    nextRequestStartAt = Date.now();
   };
 
   const run: TextRequestPacer['run'] = async (request) => {

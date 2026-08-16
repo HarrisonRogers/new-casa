@@ -2,6 +2,7 @@ import '@tanstack/react-start/server-only';
 
 import { type Country } from '../../../../shared/countries';
 import { boundedText } from '../../../../shared/boundedText';
+import { minimumDesignProductCount } from '@/features/design-chat/budgetUsage';
 import { type CompletedDesignResult } from '@/features/design-chat/schemas/designSchemas';
 
 interface SaveCompletedDesignOptions extends CompletedDesignResult {
@@ -46,11 +47,11 @@ export async function saveCompletedDesign({
 
   if (
     usedProductIds.size !== render.productIds.length ||
-    usedProductIds.size < 1 ||
+    usedProductIds.size < minimumDesignProductCount ||
     usedProductIds.size > 8
   ) {
     throw new Error(
-      'The completed render did not contain 1–8 unique verified products.',
+      `The completed render did not contain ${minimumDesignProductCount}–8 unique verified products.`,
     );
   }
 
@@ -93,7 +94,9 @@ export async function saveCompletedDesign({
     },
     body: JSON.stringify({
       title: boundedText(
-        styleName ? `${styleName} dorm bedroom` : plan.concept,
+        styleName
+          ? `${styleName} ${formatRoomType(plan.roomType)}`
+          : plan.concept,
         160,
       ),
       concept: boundedText(plan.concept, 2_000),
@@ -129,4 +132,8 @@ export async function saveCompletedDesign({
   }
 
   return result.designId;
+}
+
+function formatRoomType(roomType: CompletedDesignResult['plan']['roomType']) {
+  return roomType.replace(/([A-Z])/g, ' $1').toLowerCase();
 }

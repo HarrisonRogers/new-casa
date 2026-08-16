@@ -3,7 +3,7 @@ import { type ChatStatus } from 'ai';
 import { type DesignAgentUIMessage } from '@/features/design-chat/agents/designAgentTypes';
 
 const designToolTypes = [
-  'tool-analyzeDormRoom',
+  'tool-analyzeRoom',
   'tool-searchAffordableProducts',
   'tool-verifyProductListings',
   'tool-createRoomDesignPlan',
@@ -46,7 +46,7 @@ export function getGenerationError(
     );
 
   if (
-    failedPart?.type === 'tool-analyzeDormRoom' ||
+    failedPart?.type === 'tool-analyzeRoom' ||
     failedPart?.type === 'tool-searchAffordableProducts' ||
     failedPart?.type === 'tool-verifyProductListings' ||
     failedPart?.type === 'tool-createRoomDesignPlan' ||
@@ -83,7 +83,7 @@ export function getGenerationStatus(messages: DesignAgentUIMessage[]) {
   if (hasCompletedTool(parts, 'tool-searchAffordableProducts')) {
     return 'Checking current prices and product availability…';
   }
-  if (hasCompletedTool(parts, 'tool-analyzeDormRoom')) {
+  if (hasCompletedTool(parts, 'tool-analyzeRoom')) {
     return 'Finding real products that suit your room and budget…';
   }
 
@@ -95,7 +95,6 @@ function getAssistantParts(messages: DesignAgentUIMessage[]) {
     .filter((message) => message.role === 'assistant')
     .flatMap((message) => message.parts);
 }
-
 function hasCompletedTool(
   parts: ReturnType<typeof getAssistantParts>,
   toolType: (typeof designToolTypes)[number],

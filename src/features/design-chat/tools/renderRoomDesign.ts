@@ -1,22 +1,25 @@
-import { openai, type OpenAIImageModelEditOptions } from '@ai-sdk/openai';
 import { generateImage, tool, type DataContent } from 'ai';
 import { z } from 'zod';
 
+import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
+import {
+  minimumDesignProductReferenceCount,
+  requireCompleteProductSet,
+} from '@/features/design-chat/budgetUsage';
 import {
   designPlanSchema,
   designRequestContextSchema,
   productSchema,
   renderedDesignSchema,
   roomAnalysisSchema,
+  type RoomAnalysis,
 } from '@/features/design-chat/schemas/designSchemas';
-
-type GptImage2EditOptions = Omit<OpenAIImageModelEditOptions, 'inputFidelity'>;
 
 const gptImage2EditOptions = {
   quality: 'medium',
   outputFormat: 'jpeg',
   outputCompression: 88,
-} satisfies GptImage2EditOptions;
+} as const;
 
 export const renderRoomDesignTool = tool({
   description:
@@ -44,6 +47,12 @@ export const renderRoomDesignTool = tool({
       );
     }
 
+    requireCompleteProductSet({
+      products: selectedProducts,
+      budget: context.budget,
+      stage: 'Room rendering',
+    });
+
     const productReferenceCandidates = selectedProducts.filter(
       (product) => product.imageUrl !== null,
     );
@@ -66,7 +75,15 @@ export const renderRoomDesignTool = tool({
       )
       .join('\n');
 
-    const prompt = `Edit reference image 1, which is the user's actual dorm bedroom.
+    if (
+      downloadedProductReferences.length < minimumDesignProductReferenceCount
+    ) {
+      console.warn(
+        `Room render continuing with ${downloadedProductReferences.length} product reference images; ${minimumDesignProductReferenceCount} is the usual target.`,
+      );
+    }
+
+    const prompt = `Edit reference image 1, which is the user's actual ${formatRoomType(plan.roomType)}.
 
 ${plan.renderPrompt}
 
@@ -78,8 +95,9 @@ Hard requirements:
 - Keep all elements listed here: ${analysis.itemsToKeep.join(', ') || 'none specified'}.
 - Add only products from the verified product catalogue.
 - Match the product reference images closely in silhouette, material, colour, and scale.
+- Keep the result recognisable and functional as a ${formatRoomType(plan.roomType)}, following room-appropriate practical and safety constraints.
 - Do not add luxury furniture, imaginary joinery, structural alterations, extra windows, or an enlarged room.
-- Make the result photorealistic, lived-in but tidy, affordable, and achievable by a student.
+- Make the result photorealistic, lived-in but tidy, affordable, and realistically achievable.
 - Do not add text labels, arrows, price tags, watermarks, or a moodboard layout.
 
 Verified product catalogue:
@@ -101,7 +119,7 @@ ${selectedProducts
       ...downloadedProductReferences.map((reference) => reference.image),
     ];
     const result = await generateImage({
-      model: openai.image('gpt-image-2'),
+      model: designAiConfiguration.roomRenderingModel,
       prompt: {
         text: prompt,
         images,
@@ -115,7 +133,7 @@ ${selectedProducts
     return {
       base64: result.image.base64,
       mediaType: result.image.mediaType,
-      alt: `Redesigned dorm bedroom in a ${plan.concept} direction`,
+      alt: `Redesigned ${formatRoomType(plan.roomType)} in a ${plan.concept} direction`,
       prompt,
       productIds: selectedProducts.map((product) => product.id),
       warnings: [
@@ -138,6 +156,10 @@ ${selectedProducts
     }),
   }),
 });
+
+function formatRoomType(roomType: RoomAnalysis['roomType']) {
+  return roomType.replace(/([A-Z])/g, ' $1').toLowerCase();
+}
 
 async function downloadProductReference(
   imageUrl: string,
