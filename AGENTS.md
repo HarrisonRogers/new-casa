@@ -16,6 +16,12 @@ The generated room design must be grounded in real, known products from our cata
 - Keep route files focused on route composition, loading, and orchestration. Move substantial UI and business logic into dedicated modules.
 - Avoid tightly coupling the image-generation pipeline to a particular retailer. Normalize retailer products into shared application types.
 
+## Forms
+
+- Use TanStack Form (`@tanstack/react-form-start`) for every form, including multi-step flows and settings screens. Do not introduce another form library or manage form state with ad hoc `useState`.
+- Validate forms with Zod. Keep schemas and default values in a dedicated schema module next to the feature, then pass the schema to TanStack Form `validators`.
+- Parse submitted values with the same Zod schema before sending them to Convex or other APIs.
+
 ## Naming conventions
 
 - Use `camelCase` for every React component filename (for example, `designChat.tsx` and `interiorSidebar.tsx`).

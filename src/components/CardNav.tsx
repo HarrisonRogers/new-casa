@@ -249,7 +249,7 @@ const CardNav: React.FC<CardNavProps> = ({
           </Show>
           <Show when="signed-in">
             <ButtonLink
-              to="/dashboard"
+              to="/dashboard/my-designs"
               className="card-nav-cta-button hidden md:inline-flex h-full rounded-xl px-4 no-underline"
               style={{
                 backgroundColor: resolvedButtonBgColor,

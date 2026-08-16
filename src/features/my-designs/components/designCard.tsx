@@ -3,6 +3,7 @@ import { ImageOff } from 'lucide-react';
 import { type DesignListItem } from '../../../../convex/designs/validators/designListItem';
 import { cn } from '@/lib/utils';
 import { type DesignView } from '../myDesignsTypes';
+import { DesignDeleteDialog } from './designDeleteDialog';
 
 type DesignCardProps = {
   design: DesignListItem;
@@ -71,6 +72,10 @@ export function DesignCard({ design, view }: DesignCardProps) {
           <time dateTime={new Date(design.updatedAt).toISOString()}>
             Updated {dateFormatter.format(design.updatedAt)}
           </time>
+          <DesignDeleteDialog
+            designId={design._id}
+            designTitle={design.title}
+          />
         </div>
       </div>
     </article>
