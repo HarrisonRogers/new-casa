@@ -14,6 +14,7 @@ import {
 } from '../../products/functions/upsertVerifiedProduct';
 
 const maxProducts = 8;
+const minProducts = 4;
 
 export const save = internalMutation({
   args: saveDesignResultArgsValidator.fields,
@@ -123,8 +124,13 @@ export const save = internalMutation({
 });
 
 function validateDesignResult(args: SaveDesignResultArgs) {
-  if (args.products.length < 1 || args.products.length > maxProducts) {
-    throw new Error('A saved design must contain between 1 and 8 products');
+  if (
+    args.products.length < minProducts ||
+    args.products.length > maxProducts
+  ) {
+    throw new Error(
+      `A saved design must contain between ${minProducts} and ${maxProducts} products`,
+    );
   }
 
   requireBoundedText(args.saveKey, 'save key', 1, 128);

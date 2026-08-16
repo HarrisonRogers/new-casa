@@ -67,11 +67,10 @@ export function createVerifiedProductCatalogue({
       continue;
     }
 
-    const imageUrl =
-      product.imageUrl &&
-      evidenceByListingUrl.has(canonicalListingUrl(product.imageUrl) ?? '')
-        ? cleanHttpsUrl(product.imageUrl)
-        : null;
+    // Product image URLs usually point to retailer CDNs and are not emitted as
+    // separate search citations. Keep valid HTTPS candidates here; the render
+    // pipeline downloads and validates the actual image bytes before use.
+    const imageUrl = product.imageUrl ? cleanHttpsUrl(product.imageUrl) : null;
 
     selectedProducts.push({
       ...product,

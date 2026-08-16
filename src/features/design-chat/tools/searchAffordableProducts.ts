@@ -2,7 +2,10 @@ import { generateText, Output, tool } from 'ai';
 import { z } from 'zod';
 
 import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
-import { getBudgetUsageTargets } from '@/features/design-chat/budgetUsage';
+import {
+  getBudgetUsageTargets,
+  requireCompleteProductSet,
+} from '@/features/design-chat/budgetUsage';
 import { type TextRequestPacer } from '@/features/design-chat/rateLimit/createTextRequestPacer';
 import { createVerifiedProductCatalogue } from '@/features/design-chat/productCatalogue';
 import {
@@ -98,6 +101,11 @@ Use the current date for lastChecked. Preserve direct retailer URLs from the res
         budget: context.budget,
         currency: result.output.currency,
         maxProducts: 10,
+      });
+      requireCompleteProductSet({
+        products: catalogue.products,
+        budget: context.budget,
+        stage: 'Product research',
       });
 
       return {

@@ -2,7 +2,10 @@ import { generateText, Output, tool } from 'ai';
 import { z } from 'zod';
 
 import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
-import { getBudgetUsageTargets } from '@/features/design-chat/budgetUsage';
+import {
+  getBudgetUsageTargets,
+  requireCompleteProductSet,
+} from '@/features/design-chat/budgetUsage';
 import { createVerifiedProductCatalogue } from '@/features/design-chat/productCatalogue';
 import { type TextRequestPacer } from '@/features/design-chat/rateLimit/createTextRequestPacer';
 import {
@@ -105,6 +108,11 @@ Return only candidates whose direct product URL is present in the opened retaile
         currency: result.output.currency,
         maxProducts: 8,
         candidates: products,
+      });
+      requireCompleteProductSet({
+        products: catalogue.products,
+        budget: context.budget,
+        stage: 'Product verification',
       });
 
       return {

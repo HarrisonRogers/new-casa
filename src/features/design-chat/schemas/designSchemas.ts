@@ -48,7 +48,7 @@ export const productSchema = z.object({
 export const productSearchResultSchema = z.object({
   querySummary: z.string(),
   currency: z.string().regex(/^[A-Z]{3}$/),
-  products: z.array(productSchema).max(10),
+  products: z.array(productSchema).min(4).max(10),
   estimatedTotal: z.number().nonnegative(),
   sourceUrls: z.array(httpsUrlSchema),
 });
@@ -56,7 +56,7 @@ export const productSearchResultSchema = z.object({
 export const productVerificationResultSchema = z.object({
   summary: z.string(),
   currency: z.string().regex(/^[A-Z]{3}$/),
-  products: z.array(productSchema).max(8),
+  products: z.array(productSchema).min(4).max(8),
   estimatedTotal: z.number().nonnegative(),
   sourceUrls: z.array(httpsUrlSchema),
 });
@@ -65,13 +65,16 @@ export const designPlanSchema = z.object({
   concept: z.string(),
   layoutChanges: z.array(z.string()),
   palette: z.array(z.string()),
-  productPlacements: z.array(
-    z.object({
-      productId: z.string(),
-      placement: z.string(),
-      purpose: z.string(),
-    }),
-  ),
+  productPlacements: z
+    .array(
+      z.object({
+        productId: z.string(),
+        placement: z.string(),
+        purpose: z.string(),
+      }),
+    )
+    .min(4)
+    .max(8),
   preservedElements: z.array(z.string()),
   renderPrompt: z.string(),
 });
@@ -90,7 +93,7 @@ export const renderedDesignSchema = z.object({
   mediaType: z.string(),
   alt: z.string(),
   prompt: z.string(),
-  productIds: z.array(z.string()),
+  productIds: z.array(z.string()).min(4).max(8),
   warnings: z.array(z.string()),
 });
 

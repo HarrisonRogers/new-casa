@@ -56,7 +56,7 @@ const finalizerPayloadSchema = z
       .regex(/^[A-Za-z0-9+/]+={0,2}$/),
     imageMediaType: imageMediaTypeSchema,
     imageAlt: z.string().trim().min(1).max(500),
-    products: z.array(designProductSchema).min(1).max(8),
+    products: z.array(designProductSchema).min(4).max(8),
     warnings: z.array(z.string().trim().min(1).max(1_000)).max(20),
     saveKey: z.string().trim().min(1).max(128),
   })

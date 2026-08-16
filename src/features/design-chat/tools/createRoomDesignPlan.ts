@@ -2,7 +2,10 @@ import { generateText, Output, tool } from 'ai';
 import { z } from 'zod';
 
 import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
-import { getBudgetUsageTargets } from '@/features/design-chat/budgetUsage';
+import {
+  getBudgetUsageTargets,
+  requireCompleteProductSet,
+} from '@/features/design-chat/budgetUsage';
 import { type TextRequestPacer } from '@/features/design-chat/rateLimit/createTextRequestPacer';
 import {
   designPlanSchema,
@@ -27,6 +30,12 @@ export const createRoomDesignPlanTool = (textRequestPacer: TextRequestPacer) =>
           'No affordable retailer products could be verified, so the room plan was not generated.',
         );
       }
+
+      requireCompleteProductSet({
+        products,
+        budget: context.budget,
+        stage: 'Room planning',
+      });
 
       const budgetTargets = getBudgetUsageTargets(context.budget);
       const catalogueTotal = Number(
@@ -65,6 +74,24 @@ The renderPrompt must explicitly map every selected product ID to its placement 
           abortSignal,
         }),
       );
+
+      const plannedProductIds = result.output.productPlacements.map(
+        (placement) => placement.productId,
+      );
+      const uniquePlannedProductIds = new Set(plannedProductIds);
+      const verifiedProductIds = new Set(products.map((product) => product.id));
+
+      if (
+        uniquePlannedProductIds.size !== plannedProductIds.length ||
+        uniquePlannedProductIds.size !== verifiedProductIds.size ||
+        [...uniquePlannedProductIds].some(
+          (productId) => !verifiedProductIds.has(productId),
+        )
+      ) {
+        throw new Error(
+          'The room plan did not place every verified product exactly once, so rendering was stopped.',
+        );
+      }
 
       return result.output;
     },

@@ -3,6 +3,10 @@ import { z } from 'zod';
 
 import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
 import {
+  minimumDesignProductReferenceCount,
+  requireCompleteProductSet,
+} from '@/features/design-chat/budgetUsage';
+import {
   designPlanSchema,
   designRequestContextSchema,
   productSchema,
@@ -42,6 +46,12 @@ export const renderRoomDesignTool = tool({
       );
     }
 
+    requireCompleteProductSet({
+      products: selectedProducts,
+      budget: context.budget,
+      stage: 'Room rendering',
+    });
+
     const productReferenceCandidates = selectedProducts.filter(
       (product) => product.imageUrl !== null,
     );
@@ -63,6 +73,14 @@ export const renderRoomDesignTool = tool({
           `Reference image ${index + 2}: ${product.id} — ${product.name} from ${product.retailer}`,
       )
       .join('\n');
+
+    if (
+      downloadedProductReferences.length < minimumDesignProductReferenceCount
+    ) {
+      throw new Error(
+        `Only ${downloadedProductReferences.length} verified product images could be downloaded; at least ${minimumDesignProductReferenceCount} are required for a product-grounded room render.`,
+      );
+    }
 
     const prompt = `Edit reference image 1, which is the user's actual dorm bedroom.
 
