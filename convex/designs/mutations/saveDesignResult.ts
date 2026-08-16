@@ -14,6 +14,7 @@ export const save = internalMutation({
   returns: v.object({
     designId: v.id('designs'),
     replacedImageStorageId: v.union(v.id('_storage'), v.null()),
+    replacedOriginalImageId: v.union(v.id('_storage'), v.null()),
   }),
   handler: async (ctx, args) => {
     validateDesignResult(args);
@@ -33,6 +34,7 @@ export const save = internalMutation({
       summary: args.summary,
       region: args.region,
       styleName: args.styleName,
+      originalImageId: args.originalImageId,
       finalImageStorageId: args.finalImageStorageId,
       finalImageMediaType: args.finalImageMediaType,
       imageAlt: args.imageAlt,
@@ -54,12 +56,17 @@ export const save = internalMutation({
           existingDesign.finalImageStorageId === args.finalImageStorageId
             ? null
             : existingDesign.finalImageStorageId,
+        replacedOriginalImageId:
+          existingDesign.originalImageId === args.originalImageId
+            ? null
+            : (existingDesign.originalImageId ?? null),
       };
     }
 
     return {
       designId: await ctx.db.insert('designs', designResult),
       replacedImageStorageId: null,
+      replacedOriginalImageId: null,
     };
   },
 });

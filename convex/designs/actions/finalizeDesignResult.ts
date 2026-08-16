@@ -2,14 +2,26 @@ import { z } from 'zod';
 
 import { supportedCountries } from '../../../shared/countries';
 import { internal } from '../../_generated/api';
-import { httpAction } from '../../_generated/server';
+import { type Id } from '../../_generated/dataModel';
+import { type ActionCtx, httpAction } from '../../_generated/server';
 
 const maxGeneratedImageBytes = 12 * 1024 * 1024;
+const maxOriginalImageBytes = 12 * 1024 * 1024;
 const maxRequestBytes = 20 * 1024 * 1024;
 const finalizerSecretHeader = 'x-design-finalizer-secret';
 
 const regionSchema = z.enum(supportedCountries);
 const imageMediaTypeSchema = z.enum(['image/jpeg', 'image/png', 'image/webp']);
+const originalImagePayloadSchema = z
+  .object({
+    imageBase64: z
+      .string()
+      .min(1)
+      .max(Math.ceil((maxOriginalImageBytes * 4) / 3) + 512)
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+    imageMediaType: imageMediaTypeSchema,
+  })
+  .strict();
 const finalizerPayloadSchema = z
   .object({
     title: z.string().trim().min(1).max(160),
@@ -17,6 +29,7 @@ const finalizerPayloadSchema = z
     summary: z.string().trim().min(1).max(4_000),
     region: regionSchema,
     styleName: z.string().trim().min(1).max(100).nullable(),
+    originalImageId: z.string().min(1).max(128),
     imageBase64: z
       .string()
       .min(1)
@@ -29,6 +42,79 @@ const finalizerPayloadSchema = z
   })
   .strict();
 
+export const storeOriginalImage = httpAction(async (ctx, request) => {
+  const identity = await ctx.auth.getUserIdentity();
+
+  if (!identity) {
+    return jsonResponse({ error: 'Authentication is required.' }, 401);
+  }
+
+  if (!(await hasValidFinalizerSecret(request))) {
+    return jsonResponse(
+      { error: 'The image uploader is not authorized.' },
+      403,
+    );
+  }
+
+  const contentLengthError = validateContentLength(request);
+
+  if (contentLengthError) {
+    return contentLengthError;
+  }
+
+  let untrustedPayload: unknown;
+
+  try {
+    untrustedPayload = await request.json();
+  } catch {
+    return jsonResponse(
+      { error: 'The original image payload is invalid.' },
+      400,
+    );
+  }
+
+  const parsedPayload = originalImagePayloadSchema.safeParse(untrustedPayload);
+
+  if (!parsedPayload.success) {
+    return jsonResponse(
+      { error: 'The original image payload is invalid.' },
+      400,
+    );
+  }
+
+  let imageBytes: Uint8Array;
+
+  try {
+    imageBytes = decodeBase64Image(parsedPayload.data.imageBase64);
+  } catch {
+    return jsonResponse({ error: 'The original image is invalid.' }, 400);
+  }
+
+  if (
+    imageBytes.byteLength === 0 ||
+    imageBytes.byteLength > maxOriginalImageBytes ||
+    !matchesImageMediaType(imageBytes, parsedPayload.data.imageMediaType)
+  ) {
+    return jsonResponse({ error: 'The original image is invalid.' }, 400);
+  }
+
+  try {
+    const originalImageId = await storeImage(
+      ctx,
+      imageBytes,
+      parsedPayload.data.imageMediaType,
+    );
+
+    return jsonResponse({ originalImageId }, 200);
+  } catch (error) {
+    console.error('Failed to store an original room image', error);
+    return jsonResponse(
+      { error: 'The original image could not be saved.' },
+      500,
+    );
+  }
+});
+
 export const finalize = httpAction(async (ctx, request) => {
   const identity = await ctx.auth.getUserIdentity();
 
@@ -40,13 +126,10 @@ export const finalize = httpAction(async (ctx, request) => {
     return jsonResponse({ error: 'The finalizer is not authorized.' }, 403);
   }
 
-  const contentLength = Number(request.headers.get('content-length'));
+  const contentLengthError = validateContentLength(request);
 
-  if (
-    Number.isFinite(contentLength) &&
-    (contentLength < 0 || contentLength > maxRequestBytes)
-  ) {
-    return jsonResponse({ error: 'The finalizer payload is too large.' }, 413);
+  if (contentLengthError) {
+    return contentLengthError;
   }
 
   let untrustedPayload: unknown;
@@ -79,14 +162,23 @@ export const finalize = httpAction(async (ctx, request) => {
     return jsonResponse({ error: 'The generated image is invalid.' }, 400);
   }
 
-  const imageBuffer = new ArrayBuffer(imageBytes.byteLength);
-  new Uint8Array(imageBuffer).set(imageBytes);
-  const imageStorageId = await ctx.storage.store(
-    new Blob([imageBuffer], { type: parsedPayload.data.imageMediaType }),
-  );
+  let imageStorageId: Id<'_storage'> | undefined;
+  const originalImageId = parsedPayload.data.originalImageId as Id<'_storage'>;
 
   try {
     const payload = parsedPayload.data;
+    const originalImage = await ctx.storage.get(originalImageId);
+
+    if (
+      !originalImage ||
+      originalImage.size === 0 ||
+      originalImage.size > maxOriginalImageBytes ||
+      !imageMediaTypeSchema.safeParse(originalImage.type).success
+    ) {
+      return jsonResponse({ error: 'The original image is invalid.' }, 400);
+    }
+
+    imageStorageId = await storeImage(ctx, imageBytes, payload.imageMediaType);
     const result = await ctx.runMutation(
       internal.designs.mutations.saveDesignResult.save,
       {
@@ -95,6 +187,7 @@ export const finalize = httpAction(async (ctx, request) => {
         summary: payload.summary,
         region: payload.region,
         styleName: payload.styleName ?? undefined,
+        originalImageId,
         finalImageStorageId: imageStorageId,
         finalImageMediaType: payload.imageMediaType,
         imageAlt: payload.imageAlt,
@@ -111,12 +204,27 @@ export const finalize = httpAction(async (ctx, request) => {
       }
     }
 
+    if (result.replacedOriginalImageId) {
+      try {
+        await ctx.storage.delete(result.replacedOriginalImageId);
+      } catch (error) {
+        console.error('Failed to remove a superseded original image', error);
+      }
+    }
+
     return jsonResponse({ designId: result.designId }, 200);
   } catch (error) {
-    try {
-      await ctx.storage.delete(imageStorageId);
-    } catch (cleanupError) {
-      console.error('Failed to remove an orphaned design image', cleanupError);
+    for (const storageId of [imageStorageId, originalImageId]) {
+      if (!storageId) continue;
+
+      try {
+        await ctx.storage.delete(storageId);
+      } catch (cleanupError) {
+        console.error(
+          'Failed to remove an orphaned design image',
+          cleanupError,
+        );
+      }
     }
 
     console.error('Failed to save a completed room design', error);
@@ -126,6 +234,30 @@ export const finalize = httpAction(async (ctx, request) => {
     );
   }
 });
+
+async function storeImage(
+  ctx: ActionCtx,
+  bytes: Uint8Array,
+  mediaType: z.infer<typeof imageMediaTypeSchema>,
+) {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+
+  return await ctx.storage.store(new Blob([buffer], { type: mediaType }));
+}
+
+function validateContentLength(request: Request) {
+  const contentLength = Number(request.headers.get('content-length'));
+
+  if (
+    Number.isFinite(contentLength) &&
+    (contentLength < 0 || contentLength > maxRequestBytes)
+  ) {
+    return jsonResponse({ error: 'The image payload is too large.' }, 413);
+  }
+
+  return null;
+}
 
 async function hasValidFinalizerSecret(request: Request) {
   const expectedSecret = process.env.DESIGN_FINALIZER_SECRET;

@@ -1,9 +1,6 @@
 import { v, type Infer } from 'convex/values';
 
-import {
-  countryValidator,
-  imageMediaTypeValidator,
-} from '../../schema/shared';
+import { countryValidator, imageMediaTypeValidator } from '../../schema/shared';
 
 export const saveDesignResultArgsValidator = v.object({
   title: v.string(),
@@ -11,6 +8,7 @@ export const saveDesignResultArgsValidator = v.object({
   summary: v.string(),
   region: countryValidator,
   styleName: v.optional(v.string()),
+  originalImageId: v.id('_storage'),
   finalImageStorageId: v.id('_storage'),
   finalImageMediaType: imageMediaTypeValidator,
   imageAlt: v.string(),

@@ -7,6 +7,8 @@ import { type CompletedDesignResult } from '@/features/design-chat/schemas/desig
 interface SaveCompletedDesignOptions extends CompletedDesignResult {
   authToken: string;
   brief: string;
+  originalImageBase64: string;
+  originalImageMediaType: 'image/jpeg' | 'image/png' | 'image/webp';
   region: Country;
   saveKey: string;
   styleName: string | null;
@@ -15,6 +17,8 @@ interface SaveCompletedDesignOptions extends CompletedDesignResult {
 export async function saveCompletedDesign({
   authToken,
   brief,
+  originalImageBase64,
+  originalImageMediaType,
   region,
   saveKey,
   styleName,
@@ -33,6 +37,13 @@ export async function saveCompletedDesign({
     );
   }
 
+  const originalImageId = await storeOriginalImage({
+    authToken,
+    convexSiteUrl,
+    finalizerSecret,
+    imageBase64: originalImageBase64,
+    imageMediaType: originalImageMediaType,
+  });
   const response = await fetch(new URL('/designs/finalize', convexSiteUrl), {
     method: 'POST',
     headers: {
@@ -46,6 +57,7 @@ export async function saveCompletedDesign({
       summary: boundedText(render.summary, 4_000),
       region,
       styleName,
+      originalImageId,
       imageBase64: render.base64,
       imageMediaType: render.mediaType,
       imageAlt: boundedText(render.alt, 500),
@@ -74,4 +86,54 @@ export async function saveCompletedDesign({
   }
 
   return result.designId;
+}
+
+interface StoreOriginalImageOptions {
+  authToken: string;
+  convexSiteUrl: string;
+  finalizerSecret: string;
+  imageBase64: string;
+  imageMediaType: 'image/jpeg' | 'image/png' | 'image/webp';
+}
+
+async function storeOriginalImage({
+  authToken,
+  convexSiteUrl,
+  finalizerSecret,
+  imageBase64,
+  imageMediaType,
+}: StoreOriginalImageOptions) {
+  const response = await fetch(
+    new URL('/designs/original-image', convexSiteUrl),
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${authToken}`,
+        'Content-Type': 'application/json',
+        'x-design-finalizer-secret': finalizerSecret,
+      },
+      body: JSON.stringify({ imageBase64, imageMediaType }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `The original image could not be saved (${response.status}).`,
+    );
+  }
+
+  const result: unknown = await response.json();
+
+  if (
+    typeof result !== 'object' ||
+    result === null ||
+    !('originalImageId' in result) ||
+    typeof result.originalImageId !== 'string'
+  ) {
+    throw new Error(
+      'The original image uploader returned an invalid response.',
+    );
+  }
+
+  return result.originalImageId;
 }

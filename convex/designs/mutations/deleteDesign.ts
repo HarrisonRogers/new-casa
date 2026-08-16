@@ -18,6 +18,11 @@ export const remove = mutation({
     }
 
     await ctx.storage.delete(design.finalImageStorageId);
+
+    if (design.originalImageId) {
+      await ctx.storage.delete(design.originalImageId);
+    }
+
     await ctx.db.delete('designs', design._id);
 
     return null;

@@ -182,6 +182,8 @@ export const Route = createFileRoute('/api/design-chat')({
               ...result,
               authToken,
               brief: latestBrief,
+              originalImageBase64: getImageBase64(latestRoomImage),
+              originalImageMediaType: latestRoomImage.mediaType,
               region: selectedRegion,
               saveKey,
               styleName: styleName ?? null,
@@ -275,6 +277,10 @@ function isAllowedRoomImagePart(value: unknown): value is ImagePartLike {
     value.url.startsWith(`data:${mediaType};base64,`) &&
     value.url.length <= maxRoomImageDataUrlLength
   );
+}
+
+function getImageBase64(image: ImagePartLike) {
+  return image.url.slice(`data:${image.mediaType};base64,`.length);
 }
 
 function errorResponse(message: string, status: number) {

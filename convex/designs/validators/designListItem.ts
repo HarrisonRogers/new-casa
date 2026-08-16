@@ -7,6 +7,7 @@ export const designListItemValidator = v.object({
   title: v.string(),
   concept: v.string(),
   styleName: v.optional(v.string()),
+  originalImageUrl: v.union(v.string(), v.null()),
   imageUrl: v.union(v.string(), v.null()),
   imageAlt: v.string(),
   estimatedTotal: v.number(),
