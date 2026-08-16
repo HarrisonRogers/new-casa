@@ -6,7 +6,7 @@ export const designSortOptions = [
 
 export type DesignSort = (typeof designSortOptions)[number]['value'];
 
-export const designViewOptions = ['grid', 'list'] as const;
+const designViewOptions = ['grid', 'list'] as const;
 
 export type DesignView = (typeof designViewOptions)[number];
 
