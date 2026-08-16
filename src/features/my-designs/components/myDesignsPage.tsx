@@ -12,8 +12,13 @@ import {
 } from '@/components/ui/empty';
 import { cn } from '@/lib/utils';
 import { DesignCard } from './designCard';
+import { DesignsPagination } from './designsPagination';
 import { DesignsToolbar } from './designsToolbar';
-import { type DesignSort, type DesignView } from '../myDesignsTypes';
+import {
+  designsPageSize,
+  type DesignSort,
+  type DesignView,
+} from '../myDesignsTypes';
 
 type MyDesignsPageProps = {
   designs: Array<DesignListItem>;
@@ -23,6 +28,7 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<DesignSort>('recent');
   const [view, setView] = useState<DesignView>('grid');
+  const [page, setPage] = useState(1);
 
   const visibleDesigns = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase();
@@ -48,6 +54,16 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
       return second.updatedAt - first.updatedAt;
     });
   }, [designs, search, sort]);
+
+  const pageCount = Math.max(
+    1,
+    Math.ceil(visibleDesigns.length / designsPageSize),
+  );
+  const currentPage = Math.min(page, pageCount);
+  const pagedDesigns = visibleDesigns.slice(
+    (currentPage - 1) * designsPageSize,
+    currentPage * designsPageSize,
+  );
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
@@ -83,25 +99,39 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
               search={search}
               sort={sort}
               view={view}
-              onSearchChange={setSearch}
-              onSortChange={setSort}
+              onSearchChange={(value) => {
+                setSearch(value);
+                setPage(1);
+              }}
+              onSortChange={(value) => {
+                setSort(value);
+                setPage(1);
+              }}
               onViewChange={setView}
             />
 
             {visibleDesigns.length > 0 ? (
-              <section
-                aria-label="Saved designs"
-                className={cn(
-                  'grid gap-5',
-                  view === 'grid'
-                    ? 'md:grid-cols-2 lg:grid-cols-3'
-                    : 'grid-cols-1',
-                )}
-              >
-                {visibleDesigns.map((design) => (
-                  <DesignCard key={design._id} design={design} view={view} />
-                ))}
-              </section>
+              <>
+                <section
+                  aria-label="Saved designs"
+                  className={cn(
+                    'grid gap-5',
+                    view === 'grid'
+                      ? 'md:grid-cols-2 lg:grid-cols-3'
+                      : 'grid-cols-1',
+                  )}
+                >
+                  {pagedDesigns.map((design) => (
+                    <DesignCard key={design._id} design={design} view={view} />
+                  ))}
+                </section>
+
+                <DesignsPagination
+                  page={currentPage}
+                  pageCount={pageCount}
+                  onPageChange={setPage}
+                />
+              </>
             ) : (
               <Empty className="min-h-80 rounded-2xl border border-border bg-card">
                 <EmptyHeader>

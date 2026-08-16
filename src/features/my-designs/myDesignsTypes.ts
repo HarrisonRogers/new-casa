@@ -1,3 +1,5 @@
+export const designsPageSize = 6;
+
 export const designSortOptions = [
   { value: 'recent', label: 'Recently updated' },
   { value: 'oldest', label: 'Oldest updated' },
