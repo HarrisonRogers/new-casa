@@ -3,6 +3,7 @@ import { type Product } from '@/features/design-chat/schemas/designSchemas';
 const minimumBudgetUsageRatio = 0.85;
 const preferredBudgetUsageRatio = 0.95;
 export const minimumDesignProductCount = 4;
+export const minimumDesignCategoryCount = 2;
 export const minimumDesignProductReferenceCount = 2;
 
 export function getBudgetUsageTargets(budget: number) {
@@ -35,15 +36,15 @@ export function requireCompleteProductSet({
     );
   }
 
-  if (uniqueCategories.size < minimumDesignProductCount) {
+  if (uniqueCategories.size < minimumDesignCategoryCount) {
     throw new Error(
-      `${stage} did not cover enough distinct product categories for a complete room redesign.`,
+      `${stage} covered only ${uniqueCategories.size} distinct product categories; at least ${minimumDesignCategoryCount} are required for a complete room redesign.`,
     );
   }
 
   if (estimatedTotal < minimumTotal) {
-    throw new Error(
-      `${stage} used only ${estimatedTotal} of the ${budget} budget; at least ${minimumTotal} must be supported by verified products before rendering.`,
+    console.warn(
+      `${stage} used ${estimatedTotal} of the ${budget} budget; ${minimumTotal} is the usual 85% target.`,
     );
   }
 

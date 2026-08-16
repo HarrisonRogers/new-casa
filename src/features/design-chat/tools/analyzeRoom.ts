@@ -8,10 +8,10 @@ import {
   roomAnalysisSchema,
 } from '@/features/design-chat/schemas/designSchemas';
 
-export const createAnalyzeDormRoomTool = (textRequestPacer: TextRequestPacer) =>
+export const createAnalyzeRoomTool = (textRequestPacer: TextRequestPacer) =>
   tool({
     description:
-      'Analyse the uploaded dorm bedroom before any shopping or design work. This must be the first design tool called.',
+      'Analyse the uploaded room and identify its room type before any shopping or design work. This must be the first design tool called.',
     inputSchema: z.object({}),
     outputSchema: roomAnalysisSchema,
     contextSchema: designRequestContextSchema,
@@ -23,9 +23,9 @@ export const createAnalyzeDormRoomTool = (textRequestPacer: TextRequestPacer) =>
           maxOutputTokens: 4_000,
           maxRetries: 0,
           output: Output.object({
-            name: 'dormRoomAnalysis',
+            name: 'roomAnalysis',
             description:
-              'A grounded visual analysis of the uploaded dorm bedroom.',
+              'A grounded visual analysis and room-type classification of the uploaded room.',
             schema: roomAnalysisSchema,
           }),
           messages: [
@@ -34,20 +34,22 @@ export const createAnalyzeDormRoomTool = (textRequestPacer: TextRequestPacer) =>
               content: [
                 {
                   type: 'text',
-                  text: `Analyse this uploaded dorm bedroom for a realistic, affordable redesign.
+                  text: `Analyse this uploaded room for a realistic, affordable redesign.
 
 User brief: ${context.brief}
 Style direction: ${context.styleName ?? 'No preset selected'}
 Shopping region: ${context.region}
 Total budget: ${context.budget}
 
-Describe only what can reasonably be inferred from the image. Treat measurements as estimates and assign confidence. Identify fixed architecture, furniture already present, circulation constraints, natural and artificial light, likely dorm restrictions, and which affordable product categories would have the greatest effect. Do not invent hidden room features.`,
+First identify the room type from the image and brief. Distinguish between living room, bedroom, bathroom, kitchen, dining room, home office, nursery, entryway, hallway, laundry room, playroom, home gym, garage, outdoor room, studio, multi-purpose room, or other. Use multiPurposeRoom when the visible room clearly serves multiple functions, and other when none of the named types fits. Explain the visual and contextual evidence for the classification and lower confidence when the evidence is ambiguous.
+
+Describe only what can reasonably be inferred from the image. Treat measurements as estimates and assign confidence. Identify fixed architecture, furniture already present, circulation constraints, natural and artificial light, room-specific safety or practical constraints, and which affordable product categories would have the greatest effect. Do not invent hidden room features.`,
                 },
                 {
                   type: 'file',
                   data: new URL(context.roomImageUrl),
                   mediaType: context.roomImageMediaType,
-                  filename: 'uploaded-dorm-room',
+                  filename: 'uploaded-room',
                 },
               ],
             },

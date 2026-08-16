@@ -55,9 +55,12 @@ export const createRoomDesignPlanTool = (textRequestPacer: TextRequestPacer) =>
               'A product-grounded layout and rendering plan for the uploaded room.',
             schema: designPlanSchema,
           }),
-          prompt: `Create a realistic room redesign plan.
+          prompt: `Create a realistic redesign plan for the detected room type.
 
 User brief: ${context.brief}
+Detected room type: ${analysis.roomType}
+Room-type evidence: ${analysis.roomTypeReasoning}
+Room-type confidence: ${analysis.roomTypeConfidence}
 Style: ${context.styleName ?? analysis.styleDirection.join(', ')}
 Total budget (hard maximum): ${context.budget}
 Preferred placed-product total: about ${budgetTargets.preferred}
@@ -65,6 +68,8 @@ Normal minimum placed-product total: ${budgetTargets.minimum}
 Verified catalogue total: ${catalogueTotal}
 Room analysis: ${JSON.stringify(analysis)}
 Verified product catalogue: ${JSON.stringify(products)}
+
+Set the plan's roomType to exactly ${analysis.roomType}. Use that room type to determine the appropriate functions, layout conventions, product choices, practical constraints, and safety requirements. If the type is multiPurposeRoom or the confidence is low, preserve the functions supported by the visible evidence and user brief instead of forcing a single-purpose layout.
 
 Use only the products in the verified catalogue. Preserve the photographed architecture, camera position, windows, doors, built-ins, and any items marked to keep. Maintain clear circulation and a believable scale. Avoid permanent structural work or drilling unless the brief explicitly requires it.
 
@@ -82,6 +87,7 @@ The renderPrompt must explicitly map every selected product ID to its placement 
       const verifiedProductIds = new Set(products.map((product) => product.id));
 
       if (
+        result.output.roomType !== analysis.roomType ||
         uniquePlannedProductIds.size !== plannedProductIds.length ||
         uniquePlannedProductIds.size !== verifiedProductIds.size ||
         [...uniquePlannedProductIds].some(
@@ -89,7 +95,7 @@ The renderPrompt must explicitly map every selected product ID to its placement 
         )
       ) {
         throw new Error(
-          'The room plan did not place every verified product exactly once, so rendering was stopped.',
+          'The room plan changed the detected room type or did not place every verified product exactly once, so rendering was stopped.',
         );
       }
 

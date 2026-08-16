@@ -10,7 +10,7 @@ import {
 } from '@/features/design-chat/schemas/designSchemas';
 
 type DesignAgentTools = {
-  analyzeDormRoom: {
+  analyzeRoom: {
     input: Record<string, never>;
     output: RoomAnalysis;
   };

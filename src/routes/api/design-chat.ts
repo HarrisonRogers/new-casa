@@ -146,7 +146,7 @@ export const Route = createFileRoute('/api/design-chat')({
 
         if (!latestBrief || latestBrief.length > 4000 || !latestRoomImage) {
           return errorResponse(
-            'A valid dorm-room image and a written design brief are required.',
+            'A valid room image and a written design brief are required.',
             400,
           );
         }

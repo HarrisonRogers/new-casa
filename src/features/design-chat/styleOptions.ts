@@ -4,28 +4,28 @@ export const styleOptions = [
     name: 'Warm minimal',
     description: 'Light wood, soft neutrals, and less visual clutter.',
     prompt:
-      'Make my dorm feel warm and minimal with light wood, soft neutral bedding, and smart hidden storage.',
+      'Make this room feel warm and minimal with light wood, soft neutral textures, and smart hidden storage that suits how the room is used.',
   },
   {
     id: 'japandi-calm',
     name: 'Japandi calm',
     description: 'Natural textures, clean lines, and a grounded palette.',
     prompt:
-      'Create a calm Japandi dorm room with natural textures, clean lines, warm lighting, and functional storage.',
+      'Create a calm Japandi room with natural textures, clean lines, warm lighting, and functional storage.',
   },
   {
     id: 'feng-shui-flow',
     name: 'Feng shui flow',
     description: 'A balanced layout with a clear, restful flow.',
     prompt:
-      'Rework my dorm using feng shui principles, with a balanced layout, a calm sleep area, and an uncluttered path through the room.',
+      'Rework this room using feng shui principles, with a balanced layout, clearly defined functional areas, and uncluttered paths through the room.',
   },
   {
     id: 'soft-industrial',
     name: 'Soft industrial',
     description: 'Dark accents softened with warm textiles and timber.',
     prompt:
-      'Give my dorm a soft industrial style with black accents, warm timber, cozy textiles, and practical study lighting.',
+      'Give this room a soft industrial style with black accents, warm timber, cozy textiles, and practical lighting for the room’s purpose.',
   },
 ] as const;
 

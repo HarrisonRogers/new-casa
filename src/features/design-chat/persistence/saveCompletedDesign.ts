@@ -94,7 +94,9 @@ export async function saveCompletedDesign({
     },
     body: JSON.stringify({
       title: boundedText(
-        styleName ? `${styleName} dorm bedroom` : plan.concept,
+        styleName
+          ? `${styleName} ${formatRoomType(plan.roomType)}`
+          : plan.concept,
         160,
       ),
       concept: boundedText(plan.concept, 2_000),
@@ -130,4 +132,8 @@ export async function saveCompletedDesign({
   }
 
   return result.designId;
+}
+
+function formatRoomType(roomType: CompletedDesignResult['plan']['roomType']) {
+  return roomType.replace(/([A-Z])/g, ' $1').toLowerCase();
 }

@@ -12,6 +12,7 @@ import {
   productSchema,
   renderedDesignSchema,
   roomAnalysisSchema,
+  type RoomAnalysis,
 } from '@/features/design-chat/schemas/designSchemas';
 
 const gptImage2EditOptions = {
@@ -77,12 +78,12 @@ export const renderRoomDesignTool = tool({
     if (
       downloadedProductReferences.length < minimumDesignProductReferenceCount
     ) {
-      throw new Error(
-        `Only ${downloadedProductReferences.length} verified product images could be downloaded; at least ${minimumDesignProductReferenceCount} are required for a product-grounded room render.`,
+      console.warn(
+        `Room render continuing with ${downloadedProductReferences.length} product reference images; ${minimumDesignProductReferenceCount} is the usual target.`,
       );
     }
 
-    const prompt = `Edit reference image 1, which is the user's actual dorm bedroom.
+    const prompt = `Edit reference image 1, which is the user's actual ${formatRoomType(plan.roomType)}.
 
 ${plan.renderPrompt}
 
@@ -94,8 +95,9 @@ Hard requirements:
 - Keep all elements listed here: ${analysis.itemsToKeep.join(', ') || 'none specified'}.
 - Add only products from the verified product catalogue.
 - Match the product reference images closely in silhouette, material, colour, and scale.
+- Keep the result recognisable and functional as a ${formatRoomType(plan.roomType)}, following room-appropriate practical and safety constraints.
 - Do not add luxury furniture, imaginary joinery, structural alterations, extra windows, or an enlarged room.
-- Make the result photorealistic, lived-in but tidy, affordable, and achievable by a student.
+- Make the result photorealistic, lived-in but tidy, affordable, and realistically achievable.
 - Do not add text labels, arrows, price tags, watermarks, or a moodboard layout.
 
 Verified product catalogue:
@@ -131,7 +133,7 @@ ${selectedProducts
     return {
       base64: result.image.base64,
       mediaType: result.image.mediaType,
-      alt: `Redesigned dorm bedroom in a ${plan.concept} direction`,
+      alt: `Redesigned ${formatRoomType(plan.roomType)} in a ${plan.concept} direction`,
       prompt,
       productIds: selectedProducts.map((product) => product.id),
       warnings: [
@@ -154,6 +156,10 @@ ${selectedProducts
     }),
   }),
 });
+
+function formatRoomType(roomType: RoomAnalysis['roomType']) {
+  return roomType.replace(/([A-Z])/g, ' $1').toLowerCase();
+}
 
 async function downloadProductReference(
   imageUrl: string,

@@ -4,6 +4,26 @@ import { supportedCountries } from '../../../../shared/countries';
 
 const confidenceSchema = z.enum(['low', 'medium', 'high']);
 
+export const roomTypeSchema = z.enum([
+  'livingRoom',
+  'bedroom',
+  'bathroom',
+  'kitchen',
+  'diningRoom',
+  'homeOffice',
+  'nursery',
+  'entryway',
+  'hallway',
+  'laundryRoom',
+  'playroom',
+  'homeGym',
+  'garage',
+  'outdoorRoom',
+  'studio',
+  'multiPurposeRoom',
+  'other',
+]);
+
 // OpenAI structured outputs reject JSON Schema's `uri` format. Keep the
 // model-facing schema to supported string constraints; catalogue validation
 // still parses and canonicalises every URL before accepting a product.
@@ -11,7 +31,9 @@ const httpsUrlSchema = z.string().regex(/^https:\/\/\S+$/);
 
 export const roomAnalysisSchema = z.object({
   summary: z.string(),
-  roomType: z.literal('dormBedroom'),
+  roomType: roomTypeSchema,
+  roomTypeReasoning: z.string(),
+  roomTypeConfidence: confidenceSchema,
   existingItems: z.array(z.string()),
   fixedFeatures: z.array(z.string()),
   itemsToKeep: z.array(z.string()),
@@ -62,6 +84,7 @@ export const productVerificationResultSchema = z.object({
 });
 
 export const designPlanSchema = z.object({
+  roomType: roomTypeSchema,
   concept: z.string(),
   layoutChanges: z.array(z.string()),
   palette: z.array(z.string()),
