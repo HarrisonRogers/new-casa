@@ -2,6 +2,7 @@ import '@tanstack/react-start/server-only';
 
 import { isLoopFinished, ToolLoopAgent } from 'ai';
 
+import { defaultCountry } from '../../../../shared/countries';
 import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
 import {
   designRequestContextSchema,
@@ -15,6 +16,8 @@ const emptyDesignContext = {
   roomImageUrl: 'data:image/jpeg;base64,',
   roomImageMediaType: 'image/jpeg',
   brief: 'Room redesign',
+  region: defaultCountry,
+  budget: 1200,
   styleName: null,
 } satisfies DesignRequestContext;
 
@@ -32,7 +35,7 @@ export function createDesignAgent(
     callOptionsSchema: designRequestContextSchema,
     instructions: `You are Interior AI's room design coordinator.
 
-Call renderRoomDesign immediately. The user's photographed room and written request are the only inputs. Do not ask follow-up questions, do not search for products, and do not invent extra design stages. After the render tool completes, briefly tell the user the redesigned room is ready and invite a specific revision.`,
+Call renderRoomDesign immediately. The user's photographed room, written request, and budget are the only inputs. Do not ask follow-up questions, do not search for products, and do not invent extra design stages. After the render tool completes, briefly tell the user the redesigned room is ready and invite a specific revision.`,
     tools: {
       renderRoomDesign: renderRoomDesignTool,
     },
@@ -77,6 +80,7 @@ Call renderRoomDesign immediately. The user's photographed room and written requ
       if (!onDesignComplete) return;
 
       const renderResult = result.staticToolResults.find(
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         (toolResult) => toolResult.toolName === 'renderRoomDesign',
       );
 

@@ -1,9 +1,20 @@
 import { z } from 'zod';
 
+import { supportedCountries } from '../../../../shared/countries';
+import {
+  maximumAverageRoomBudget,
+  minimumAverageRoomBudget,
+} from '@/features/onboarding/onboardingOptions';
+
 export const designRequestContextSchema = z.object({
   roomImageUrl: z.string().startsWith('data:image/'),
   roomImageMediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
   brief: z.string().trim().min(1).max(4000),
+  region: z.enum(supportedCountries),
+  budget: z
+    .number()
+    .min(minimumAverageRoomBudget)
+    .max(maximumAverageRoomBudget),
   styleName: z.string().trim().min(1).max(100).nullable(),
 });
 

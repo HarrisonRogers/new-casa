@@ -6,6 +6,7 @@ import {
   designRequestContextSchema,
   renderedDesignSchema,
 } from '@/features/design-chat/schemas/designSchemas';
+import { formatBudget } from '@/features/onboarding/onboardingOptions';
 
 const gptImage2EditOptions = {
   quality: 'medium',
@@ -15,7 +16,7 @@ const gptImage2EditOptions = {
 
 export const renderRoomDesignTool = tool({
   description:
-    'Generate a redesigned room image from the user’s photo and written request.',
+    'Generate a redesigned room image from the user’s photo, written request, and budget.',
   inputSchema: z.object({}),
   outputSchema: renderedDesignSchema,
   contextSchema: designRequestContextSchema,
@@ -23,12 +24,16 @@ export const renderRoomDesignTool = tool({
     const styleDirection = context.styleName
       ? `Style direction: ${context.styleName}.`
       : '';
+    const formattedBudget = formatBudget(context.region, context.budget);
     const prompt = `Edit the user's room photo to match their request.
 
 User request:
 ${context.brief}
 
 ${styleDirection}
+
+Budget: ${formattedBudget} total for this room redesign.
+Design the room so furniture, finishes, and accessories look realistically achievable at this spend. Match material quality, furniture completeness, and decorative density to the budget. A lower budget should look simpler and more affordable, not sparse or unfinished. A higher budget can look more refined. Do not add luxury pieces that would clearly exceed this budget, and do not make the room look more expensive than this amount can support.
 
 Hard requirements:
 - Preserve the original camera position, perspective, walls, ceiling, floor, doors, windows, built-ins, and natural lighting direction.

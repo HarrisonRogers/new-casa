@@ -5,6 +5,10 @@ import { createAgentUIStreamResponse } from 'ai';
 import { z } from 'zod';
 
 import { defaultCountry, supportedCountries } from '../../../shared/countries';
+import {
+  maximumAverageRoomBudget,
+  minimumAverageRoomBudget,
+} from '@/features/onboarding/onboardingOptions';
 
 const maxRoomImageBytes = 12 * 1024 * 1024;
 const maxRoomImageDataUrlLength = Math.ceil((maxRoomImageBytes * 4) / 3) + 512;
@@ -18,6 +22,10 @@ const allowedRoomImageMediaTypes = [
 
 const designChatRequestSchema = z.object({
   messages: z.array(z.unknown()).min(1).max(100),
+  budget: z
+    .number()
+    .min(minimumAverageRoomBudget)
+    .max(maximumAverageRoomBudget),
   region: z.enum(supportedCountries).optional(),
   styleName: z.string().trim().min(1).max(100).optional(),
   saveKey: z.string().trim().min(1).max(128),
@@ -116,6 +124,7 @@ export const Route = createFileRoute('/api/design-chat')({
 
         const {
           messages: untrustedMessages,
+          budget,
           region,
           styleName,
           saveKey,
@@ -187,6 +196,8 @@ export const Route = createFileRoute('/api/design-chat')({
             roomImageUrl: latestRoomImage.url,
             roomImageMediaType: latestRoomImage.mediaType,
             brief: latestBrief,
+            region: selectedRegion,
+            budget,
             styleName: styleName ?? null,
           },
           abortSignal: request.signal,
