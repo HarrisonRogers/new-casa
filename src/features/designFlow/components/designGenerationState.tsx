@@ -120,7 +120,7 @@ export function DesignGenerationState({
           </div>
         )}
 
-        {error ? (
+        {error && (
           <div className="pointer-events-auto mt-6 w-full rounded-2xl border border-destructive/25 bg-card/90 p-5 shadow-sm backdrop-blur-xl">
             <h1 className="font-heading text-xl font-semibold">
               The design could not be completed
@@ -144,11 +144,6 @@ export function DesignGenerationState({
               </Button>
             </div>
           </div>
-        ) : (
-          <p className="mt-12 max-w-md text-xs leading-5 text-muted-foreground sm:text-sm">
-            We’re generating one redesigned room from your photo and brief.
-            This can take a minute or two.
-          </p>
         )}
       </div>
     </main>

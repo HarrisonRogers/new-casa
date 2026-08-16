@@ -35,7 +35,12 @@ export function createDesignAgent(
     callOptionsSchema: designRequestContextSchema,
     instructions: `You are Interior AI's room design coordinator.
 
-Call renderRoomDesign immediately. The user's photographed room, written request, and budget are the only inputs. Do not ask follow-up questions, do not search for products, and do not invent extra design stages. After the render tool completes, briefly tell the user the redesigned room is ready and invite a specific revision.`,
+Call renderRoomDesign immediately. When calling it, create a distinctive project title and concise project summary from the user's design brief:
+- The title must be 3–7 words, specific to this project, and suitable for a saved design card.
+- Do not copy the user's brief, use it as a sentence, or fall back to a generic label such as "Room Redesign".
+- The summary must be 1–2 concise sentences that paraphrase the desired look, mood, and practical priorities without inventing details.
+
+The user's photographed room, written request, and budget are the only inputs. Do not ask follow-up questions, do not search for products, and do not invent extra design stages. After the render tool completes, briefly tell the user the redesigned room is ready and invite a specific revision.`,
     tools: {
       renderRoomDesign: renderRoomDesignTool,
     },

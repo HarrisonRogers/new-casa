@@ -1,8 +1,8 @@
 import { generateImage, tool } from 'ai';
-import { z } from 'zod';
 
 import { designAiConfiguration } from '@/features/design-chat/ai/designAiConfiguration';
 import {
+  designProjectMetadataSchema,
   designRequestContextSchema,
   renderedDesignSchema,
 } from '@/features/design-chat/schemas/designSchemas';
@@ -16,11 +16,11 @@ const gptImage2EditOptions = {
 
 export const renderRoomDesignTool = tool({
   description:
-    'Generate a redesigned room image from the user’s photo, written request, and budget.',
-  inputSchema: z.object({}),
+    'Generate a redesigned room image and attach a distinctive project title and summary derived from the user’s request.',
+  inputSchema: designProjectMetadataSchema,
   outputSchema: renderedDesignSchema,
   contextSchema: designRequestContextSchema,
-  execute: async (_input, { context, abortSignal }) => {
+  execute: async (metadata, { context, abortSignal }) => {
     const styleDirection = context.styleName
       ? `Style direction: ${context.styleName}.`
       : '';
@@ -55,6 +55,7 @@ Hard requirements:
     });
 
     return {
+      ...metadata,
       base64: result.image.base64,
       mediaType: result.image.mediaType,
       alt: context.styleName

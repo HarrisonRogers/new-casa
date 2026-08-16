@@ -33,7 +33,6 @@ export async function saveCompletedDesign({
     );
   }
 
-  const title = styleName ?? brief;
   const response = await fetch(new URL('/designs/finalize', convexSiteUrl), {
     method: 'POST',
     headers: {
@@ -42,9 +41,9 @@ export async function saveCompletedDesign({
       'x-design-finalizer-secret': finalizerSecret,
     },
     body: JSON.stringify({
-      title: boundedText(title, 160),
+      title: boundedText(render.title, 160),
       concept: boundedText(brief, 2_000),
-      summary: boundedText(brief, 4_000),
+      summary: boundedText(render.summary, 4_000),
       region,
       styleName,
       imageBase64: render.base64,
