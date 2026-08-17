@@ -1,4 +1,3 @@
-import { type WorkflowId } from '@convex-dev/workflow';
 import { v } from 'convex/values';
 
 import { internal } from '../../_generated/api';
@@ -6,7 +5,6 @@ import { mutation } from '../../_generated/server';
 import { countryValidator, imageMediaTypeValidator } from '../../schema/shared';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import { findActiveDesignJob } from '../functions/findActiveDesignJob';
-import { designWorkflowManager } from '../workflowManager';
 import { requireBoundedText } from '../../../shared/boundedText';
 
 const maximumOriginalImageBytes = 12 * 1024 * 1024;
@@ -22,10 +20,7 @@ export const start = mutation({
     originalImageStorageId: v.id('_storage'),
     originalImageMediaType: imageMediaTypeValidator,
   },
-  returns: v.object({
-    designJobId: v.id('designJobs'),
-    started: v.boolean(),
-  }),
+  returns: v.id('designJobs'),
   handler: async (ctx, args) => {
     const user = await requireCurrentUser(ctx);
     const activeJob = await findActiveDesignJob(ctx, user._id);
@@ -35,10 +30,7 @@ export const start = mutation({
         await ctx.storage.delete(args.originalImageStorageId);
       }
 
-      return {
-        designJobId: activeJob._id,
-        started: false,
-      };
+      return activeJob._id;
     }
 
     validateRequest(args);
@@ -60,33 +52,21 @@ export const start = mutation({
     const now = Date.now();
     const designJobId = await ctx.db.insert('designJobs', {
       userId: user._id,
-      status: 'queued',
-      progress: 'queued',
+      status: 'running',
       brief: args.brief.trim(),
       region: args.region,
       budget: args.budget,
       styleName: args.styleName?.trim(),
       originalImageStorageId: args.originalImageStorageId,
-      originalImageMediaType: args.originalImageMediaType,
       updatedAt: now,
     });
-    const workflowId: WorkflowId = await designWorkflowManager.start(
-      ctx,
-      internal.designJobs.workflow.generateDesign,
+    await ctx.scheduler.runAfter(
+      0,
+      internal.designJobs.actions.generateDesign.generate,
       { designJobId },
-      {
-        onComplete: internal.designJobs.mutations.handleWorkflowComplete.handle,
-        context: { designJobId },
-        startAsync: true,
-      },
     );
 
-    await ctx.db.patch(designJobId, { workflowId });
-
-    return {
-      designJobId,
-      started: true,
-    };
+    return designJobId;
   },
 });
 

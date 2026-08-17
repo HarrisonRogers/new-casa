@@ -64,7 +64,7 @@ export function DesignWizard() {
           uploadPreparation.uploadUrl,
           request.photo,
         );
-        const { designJobId } = await startDesignJob({
+        const designJobId = await startDesignJob({
           brief: request.brief,
           region,
           budget: request.budget,

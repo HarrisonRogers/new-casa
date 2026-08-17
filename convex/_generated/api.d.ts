@@ -8,26 +8,19 @@
  * @module
  */
 
-import type * as designJobs_actions_generateProjectMetadata from "../designJobs/actions/generateProjectMetadata.js";
-import type * as designJobs_actions_renderRoomImage from "../designJobs/actions/renderRoomImage.js";
+import type * as designJobs_actions_generateDesign from "../designJobs/actions/generateDesign.js";
 import type * as designJobs_functions_designAiConfiguration from "../designJobs/functions/designAiConfiguration.js";
 import type * as designJobs_functions_findActiveDesignJob from "../designJobs/functions/findActiveDesignJob.js";
 import type * as designJobs_functions_formatBudget from "../designJobs/functions/formatBudget.js";
 import type * as designJobs_mutations_discardFailedDesignJob from "../designJobs/mutations/discardFailedDesignJob.js";
-import type * as designJobs_mutations_handleWorkflowComplete from "../designJobs/mutations/handleWorkflowComplete.js";
+import type * as designJobs_mutations_finishDesignJob from "../designJobs/mutations/finishDesignJob.js";
 import type * as designJobs_mutations_prepareDesignUpload from "../designJobs/mutations/prepareDesignUpload.js";
-import type * as designJobs_mutations_recordProjectMetadata from "../designJobs/mutations/recordProjectMetadata.js";
-import type * as designJobs_mutations_recordRenderedImage from "../designJobs/mutations/recordRenderedImage.js";
 import type * as designJobs_mutations_retryDesignJob from "../designJobs/mutations/retryDesignJob.js";
-import type * as designJobs_mutations_saveCompletedDesign from "../designJobs/mutations/saveCompletedDesign.js";
-import type * as designJobs_mutations_setDesignJobProgress from "../designJobs/mutations/setDesignJobProgress.js";
 import type * as designJobs_mutations_startDesignJob from "../designJobs/mutations/startDesignJob.js";
 import type * as designJobs_queries_getActiveDesignJob from "../designJobs/queries/getActiveDesignJob.js";
 import type * as designJobs_queries_getDesignJob from "../designJobs/queries/getDesignJob.js";
 import type * as designJobs_queries_getGenerationInput from "../designJobs/queries/getGenerationInput.js";
 import type * as designJobs_validators_designJobView from "../designJobs/validators/designJobView.js";
-import type * as designJobs_workflow from "../designJobs/workflow.js";
-import type * as designJobs_workflowManager from "../designJobs/workflowManager.js";
 import type * as designs_functions_requireDesignOwner from "../designs/functions/requireDesignOwner.js";
 import type * as designs_mutations_deleteDesign from "../designs/mutations/deleteDesign.js";
 import type * as designs_queries_listCurrentUserDesigns from "../designs/queries/listCurrentUserDesigns.js";
@@ -52,26 +45,19 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  "designJobs/actions/generateProjectMetadata": typeof designJobs_actions_generateProjectMetadata;
-  "designJobs/actions/renderRoomImage": typeof designJobs_actions_renderRoomImage;
+  "designJobs/actions/generateDesign": typeof designJobs_actions_generateDesign;
   "designJobs/functions/designAiConfiguration": typeof designJobs_functions_designAiConfiguration;
   "designJobs/functions/findActiveDesignJob": typeof designJobs_functions_findActiveDesignJob;
   "designJobs/functions/formatBudget": typeof designJobs_functions_formatBudget;
   "designJobs/mutations/discardFailedDesignJob": typeof designJobs_mutations_discardFailedDesignJob;
-  "designJobs/mutations/handleWorkflowComplete": typeof designJobs_mutations_handleWorkflowComplete;
+  "designJobs/mutations/finishDesignJob": typeof designJobs_mutations_finishDesignJob;
   "designJobs/mutations/prepareDesignUpload": typeof designJobs_mutations_prepareDesignUpload;
-  "designJobs/mutations/recordProjectMetadata": typeof designJobs_mutations_recordProjectMetadata;
-  "designJobs/mutations/recordRenderedImage": typeof designJobs_mutations_recordRenderedImage;
   "designJobs/mutations/retryDesignJob": typeof designJobs_mutations_retryDesignJob;
-  "designJobs/mutations/saveCompletedDesign": typeof designJobs_mutations_saveCompletedDesign;
-  "designJobs/mutations/setDesignJobProgress": typeof designJobs_mutations_setDesignJobProgress;
   "designJobs/mutations/startDesignJob": typeof designJobs_mutations_startDesignJob;
   "designJobs/queries/getActiveDesignJob": typeof designJobs_queries_getActiveDesignJob;
   "designJobs/queries/getDesignJob": typeof designJobs_queries_getDesignJob;
   "designJobs/queries/getGenerationInput": typeof designJobs_queries_getGenerationInput;
   "designJobs/validators/designJobView": typeof designJobs_validators_designJobView;
-  "designJobs/workflow": typeof designJobs_workflow;
-  "designJobs/workflowManager": typeof designJobs_workflowManager;
   "designs/functions/requireDesignOwner": typeof designs_functions_requireDesignOwner;
   "designs/mutations/deleteDesign": typeof designs_mutations_deleteDesign;
   "designs/queries/listCurrentUserDesigns": typeof designs_queries_listCurrentUserDesigns;
@@ -116,6 +102,4 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {
-  workflow: import("@convex-dev/workflow/_generated/component.js").ComponentApi<"workflow">;
-};
+export declare const components: {};

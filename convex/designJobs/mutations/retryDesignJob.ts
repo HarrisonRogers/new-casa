@@ -1,7 +1,6 @@
-import { restart } from '@convex-dev/workflow';
 import { v } from 'convex/values';
 
-import { components } from '../../_generated/api';
+import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 
@@ -18,20 +17,20 @@ export const retry = mutation({
       throw new Error('Design job not found');
     }
 
-    if (job.status !== 'failed' || !job.workflowId) {
+    if (job.status !== 'failed') {
       throw new Error('Only a failed design can be retried');
     }
 
-    await restart(ctx, components.workflow, job.workflowId, {
-      from: 0,
-      startAsync: true,
-    });
     await ctx.db.patch(job._id, {
-      status: 'queued',
-      progress: 'queued',
+      status: 'running',
       errorMessage: undefined,
       updatedAt: Date.now(),
     });
+    await ctx.scheduler.runAfter(
+      0,
+      internal.designJobs.actions.generateDesign.generate,
+      { designJobId: job._id },
+    );
 
     return null;
   },

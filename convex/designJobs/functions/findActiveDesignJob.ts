@@ -5,21 +5,10 @@ export async function findActiveDesignJob(
   ctx: MutationCtx | QueryCtx,
   userId: Id<'users'>,
 ): Promise<Doc<'designJobs'> | null> {
-  const runningJob = await ctx.db
-    .query('designJobs')
-    .withIndex('by_userId_and_status', (index) =>
-      index.eq('userId', userId).eq('status', 'running'),
-    )
-    .first();
-
-  if (runningJob) {
-    return runningJob;
-  }
-
   return await ctx.db
     .query('designJobs')
     .withIndex('by_userId_and_status', (index) =>
-      index.eq('userId', userId).eq('status', 'queued'),
+      index.eq('userId', userId).eq('status', 'running'),
     )
     .first();
 }

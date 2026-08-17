@@ -17,9 +17,6 @@ importers:
       '@convex-dev/react-query':
         specifier: ^0.1.0
         version: 0.1.0(@tanstack/react-query@5.101.4(react@19.2.7))(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))
-      '@convex-dev/workflow':
-        specifier: ^0.4.5
-        version: 0.4.5(@convex-dev/workpool@0.4.9(convex-helpers@0.1.123(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(hono@4.12.31)(react@19.2.7)(zod@4.4.3))(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(react@19.2.7))(convex-helpers@0.1.123(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(hono@4.12.31)(react@19.2.7)(zod@4.4.3))(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))
       '@floating-ui/react':
         specifier: ^0.27.20
         version: 0.27.20(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -401,30 +398,11 @@ packages:
       react: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
       react-dom: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
 
-  '@convex-dev/batch-worker@0.2.0':
-    resolution: {integrity: sha512-dn0L/5jqufXHzgzAhWqjGBmDGXbwRA0S6YVV5Z66y4pMXZ+YL3M4aHCk9iBInPp5zOtEPgVbfo/BYMxhLxVP+w==}
-    peerDependencies:
-      convex: ^1.36.1
-      react: ^18.3.1 || ^19.0.0
-
   '@convex-dev/react-query@0.1.0':
     resolution: {integrity: sha512-ULmBZCtAQDUePdBhUv7hj1Yy4QiCelhi6uEIOtMpjW8db6W9CFKvQwLt9heLngccFyMFfAZdOfSrT+cP4AH0Jw==}
     peerDependencies:
       '@tanstack/react-query': ^5.0.0
       convex: ^1.29.3
-
-  '@convex-dev/workflow@0.4.5':
-    resolution: {integrity: sha512-1I4tiM74VHDsFdkpsb3zr0VNhNYjvZ+Pjbrp6cZqRtyFa2UjxLU73XPuHVuYpvHITVjQ5spA4+x9Qp2JjijjKQ==}
-    peerDependencies:
-      '@convex-dev/workpool': ^0.4.4
-      convex: ^1.36.1
-      convex-helpers: ^0.1.99
-
-  '@convex-dev/workpool@0.4.9':
-    resolution: {integrity: sha512-2EauCO+fXqhBE0qN3aC2G/CA8Udc1nDiSha2uwdJi5SaElz6HmuM3Rv60AeQ3snMZ8PdHugKKlVeEFvAhSaokQ==}
-    peerDependencies:
-      convex: ^1.36.1
-      convex-helpers: ^0.1.94
 
   '@csstools/color-helpers@6.1.0':
     resolution: {integrity: sha512-064IFJdjTfUqnjpCVpMOdbr8FLQBhinbZj6yRv2An2E41O/pLEXqfFRWqGq/SxlE5PEUYTlvWsG2r8MswAVvkg==}
@@ -2979,9 +2957,6 @@ packages:
     resolution: {integrity: sha512-6t10qk83GOG8p0vKmaCr8eiilZwO171AvbROMtvvNiwrTly62t+7XkA8RdIIVbpMhCASAsxgAzdRSwh6nw/5Dg==}
     engines: {node: '>=4'}
 
-  async-channel@0.2.0:
-    resolution: {integrity: sha512-BJyjI/sfKlyijaBt2hbOSxT28xGNtLR0QLzAKO1Hlnv5BULY7sAoYoTPW3lfr1ZIC7y+FxabxO9T8GXpyoofGg==}
-
   atomically@1.7.0:
     resolution: {integrity: sha512-Xcz9l0z7y9yQ9rdDaxlmaI4uJHf/T8g9hOEzJcsEqX2SjCj4J20uK7+ldkDHMbpJDK76wF7xEIgxc/vSlsfw5w==}
     engines: {node: '>=10.12.0'}
@@ -3129,28 +3104,6 @@ packages:
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
-
-  convex-helpers@0.1.123:
-    resolution: {integrity: sha512-E9W4tscZy6ZtNnwPDdL5UhMc7Rj9aUYlzjdYiKsfVIAwdarABWqvPB8+St3Q6IwS83r+QIGSO1lTidTamDdyPQ==}
-    hasBin: true
-    peerDependencies:
-      '@standard-schema/spec': ^1.0.0
-      convex: ^1.43.0
-      hono: ^4.0.5
-      react: ^17.0.2 || ^18.0.0 || ^19.0.0
-      typescript: ^5.5 || ^6.0.0 || ^7.0.0
-      zod: ^3.25.0 || ^4.0.0
-    peerDependenciesMeta:
-      '@standard-schema/spec':
-        optional: true
-      hono:
-        optional: true
-      react:
-        optional: true
-      typescript:
-        optional: true
-      zod:
-        optional: true
 
   convex@1.43.0:
     resolution: {integrity: sha512-huZWEUZQYxIRG104o22ZI99HkviSEVltwezZRDi+pQDPrQbc5EoCPa4Y7pJDqUBQw9dc/iEEXj2/rLZg1j7Dww==}
@@ -5703,30 +5656,10 @@ snapshots:
       react-dom: 19.2.7(react@19.2.7)
       tslib: 2.8.1
 
-  '@convex-dev/batch-worker@0.2.0(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(react@19.2.7)':
-    dependencies:
-      convex: 1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
-      react: 19.2.7
-
   '@convex-dev/react-query@0.1.0(@tanstack/react-query@5.101.4(react@19.2.7))(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))':
     dependencies:
       '@tanstack/react-query': 5.101.4(react@19.2.7)
       convex: 1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
-
-  '@convex-dev/workflow@0.4.5(@convex-dev/workpool@0.4.9(convex-helpers@0.1.123(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(hono@4.12.31)(react@19.2.7)(zod@4.4.3))(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(react@19.2.7))(convex-helpers@0.1.123(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(hono@4.12.31)(react@19.2.7)(zod@4.4.3))(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))':
-    dependencies:
-      '@convex-dev/workpool': 0.4.9(convex-helpers@0.1.123(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(hono@4.12.31)(react@19.2.7)(zod@4.4.3))(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(react@19.2.7)
-      async-channel: 0.2.0
-      convex: 1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
-      convex-helpers: 0.1.123(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(hono@4.12.31)(react@19.2.7)(zod@4.4.3)
-
-  '@convex-dev/workpool@0.4.9(convex-helpers@0.1.123(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(hono@4.12.31)(react@19.2.7)(zod@4.4.3))(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(react@19.2.7)':
-    dependencies:
-      '@convex-dev/batch-worker': 0.2.0(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(react@19.2.7)
-      convex: 1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
-      convex-helpers: 0.1.123(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(hono@4.12.31)(react@19.2.7)(zod@4.4.3)
-    transitivePeerDependencies:
-      - react
 
   '@csstools/color-helpers@6.1.0': {}
 
@@ -8053,8 +7986,6 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  async-channel@0.2.0: {}
-
   atomically@1.7.0: {}
 
   babel-dead-code-elimination@1.0.12:
@@ -8200,16 +8131,6 @@ snapshots:
   content-type@2.0.0: {}
 
   convert-source-map@2.0.0: {}
-
-  convex-helpers@0.1.123(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7))(hono@4.12.31)(react@19.2.7)(zod@4.4.3):
-    dependencies:
-      convex: 1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
-    optionalDependencies:
-      '@standard-schema/spec': 1.1.0
-      hono: 4.12.31
-      react: 19.2.7
-      typescript: '@typescript/typescript6@6.0.2'
-      zod: 4.4.3
 
   convex@1.43.0(@clerk/react@6.12.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7):
     dependencies:

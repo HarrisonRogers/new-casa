@@ -1,16 +1,12 @@
 import { v, type Infer } from 'convex/values';
 
-import {
-  designJobProgressValidator,
-  designJobStatusValidator,
-} from '../../schema/designJobs';
+import { designJobStatusValidator } from '../../schema/designJobs';
 import { imageMediaTypeValidator } from '../../schema/shared';
 
 export const designJobViewValidator = v.object({
   _id: v.id('designJobs'),
   _creationTime: v.number(),
   status: designJobStatusValidator,
-  progress: designJobProgressValidator,
   errorMessage: v.optional(v.string()),
   originalImageUrl: v.union(v.string(), v.null()),
   design: v.union(

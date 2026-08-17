@@ -106,7 +106,7 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
       error={generationError}
       isImageReady={false}
       startedAt={job._creationTime}
-      statusText={progressMessages[job.progress]}
+      statusText="Generating your redesigned room…"
       secondaryActionLabel="Start over"
       onBack={() => {
         setActionError(undefined);
@@ -125,13 +125,6 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
     />
   );
 }
-
-const progressMessages = {
-  queued: 'Preparing your design…',
-  planning: 'Shaping the design direction…',
-  rendering: 'Rendering your redesigned room…',
-  saving: 'Saving your finished design…',
-} as const;
 
 function DesignJobPending() {
   return (
