@@ -17,10 +17,19 @@ export const remove = mutation({
       throw new Error('Design not found');
     }
 
+    const designJob = await ctx.db
+      .query('designJobs')
+      .withIndex('by_designId', (index) => index.eq('designId', design._id))
+      .unique();
+
     await ctx.storage.delete(design.finalImageStorageId);
 
     if (design.originalImageId) {
       await ctx.storage.delete(design.originalImageId);
+    }
+
+    if (designJob) {
+      await ctx.db.delete(designJob._id);
     }
 
     await ctx.db.delete('designs', design._id);

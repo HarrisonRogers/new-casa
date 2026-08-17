@@ -56,4 +56,8 @@ export const designFlowDefaultValues: z.input<typeof designFlowSchema> = {
   budget: 1200,
 };
 
+export const designUploadResponseSchema = z.object({
+  storageId: z.string().min(1),
+});
+
 export type RoomPhoto = z.infer<typeof roomPhotoSchema>;

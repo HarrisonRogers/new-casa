@@ -89,7 +89,7 @@ export function InteriorSidebar() {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
-                isActive={pathname === '/dashboard/new-design'}
+                isActive={pathname.startsWith('/dashboard/new-design')}
                 tooltip="New design"
                 asChild
               >

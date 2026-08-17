@@ -1,0 +1,43 @@
+import { v } from 'convex/values';
+
+import { query } from '../../_generated/server';
+import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
+import { designJobViewValidator } from '../validators/designJobView';
+
+export const get = query({
+  args: {
+    designJobId: v.id('designJobs'),
+  },
+  returns: v.union(designJobViewValidator, v.null()),
+  handler: async (ctx, args) => {
+    const user = await requireCurrentUser(ctx);
+    const job = await ctx.db.get('designJobs', args.designJobId);
+
+    if (!job || job.userId !== user._id) {
+      return null;
+    }
+
+    const design = job.designId
+      ? await ctx.db.get('designs', job.designId)
+      : null;
+
+    return {
+      _id: job._id,
+      _creationTime: job._creationTime,
+      status: job.status,
+      progress: job.progress,
+      errorMessage: job.errorMessage,
+      originalImageUrl: await ctx.storage.getUrl(job.originalImageStorageId),
+      design: design
+        ? {
+            _id: design._id,
+            title: design.title,
+            summary: design.summary,
+            imageUrl: await ctx.storage.getUrl(design.finalImageStorageId),
+            imageMediaType: design.finalImageMediaType,
+            imageAlt: design.imageAlt,
+          }
+        : null,
+    };
+  },
+});

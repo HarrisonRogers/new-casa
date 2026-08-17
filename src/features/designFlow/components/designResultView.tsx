@@ -2,27 +2,29 @@ import { useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { type RenderedDesign } from '@/features/design-chat/schemas/designSchemas';
 import { cn } from '@/lib/utils';
 
 interface DesignResultViewProps {
+  generatedImageMediaType: 'image/jpeg' | 'image/png' | 'image/webp';
+  generatedImageUrl: string;
+  imageAlt: string;
   originalImageUrl: string;
-  result: RenderedDesign;
   onStartOver: () => void;
 }
 
 export function DesignResultView({
+  generatedImageMediaType,
+  generatedImageUrl,
+  imageAlt,
   originalImageUrl,
-  result,
   onStartOver,
 }: DesignResultViewProps) {
   const [showOriginal, setShowOriginal] = useState(false);
-  const generatedImageUrl = `data:${result.mediaType};base64,${result.base64}`;
   const displayedImageUrl = showOriginal ? originalImageUrl : generatedImageUrl;
   const extension =
-    result.mediaType === 'image/png'
+    generatedImageMediaType === 'image/png'
       ? 'png'
-      : result.mediaType === 'image/webp'
+      : generatedImageMediaType === 'image/webp'
         ? 'webp'
         : 'jpg';
 
@@ -31,7 +33,7 @@ export function DesignResultView({
       <div className="absolute inset-0">
         <img
           src={displayedImageUrl}
-          alt={showOriginal ? 'Original uploaded room' : result.alt}
+          alt={showOriginal ? 'Original uploaded room' : imageAlt}
           className="size-full object-contain"
         />
         <div className="absolute inset-0 bg-linear-to-b from-black/55 via-transparent to-black/80" />

@@ -1,85 +1,37 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useChat } from '@ai-sdk/react';
+import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form-start';
+import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
-import { DefaultChatTransport } from 'ai';
 import { WandSparkles } from 'lucide-react';
-import { nanoid } from 'nanoid';
 
 import { api } from '../../../../convex/_generated/api';
+import { type Id } from '../../../../convex/_generated/dataModel';
 import { defaultCountry } from '../../../../shared/countries';
 import Stepper, { Step } from '@/components/stepper';
-import { type DesignAgentUIMessage } from '@/features/design-chat/agents/designAgentTypes';
-import { type Country } from '@/features/onboarding/onboardingOptions';
 import {
   designFlowDefaultValues,
   designFlowSchema,
+  designUploadResponseSchema,
+  type RoomPhoto,
 } from '@/features/designFlow/designFlowSchema';
-import {
-  findCompletedDesign,
-  getGenerationError,
-  getGenerationStatus,
-} from '@/features/designFlow/designFlowMessages';
 import { createSubmitErrorMap, getSubmitErrorMessage } from '@/lib/formError';
 import { DesignDetailsStep } from './designDetailsStep';
-import { DesignGenerationState } from './designGenerationState';
-import { DesignResultView } from './designResultView';
 import { RoomPhotoStep } from './roomPhotoStep';
 import { StyleBriefStep } from './styleBriefStep';
 
-type FlowPhase = 'wizard' | 'generating' | 'complete';
-
-export function DesignFlow() {
+export function DesignWizard() {
+  const navigate = useNavigate();
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
+  const prepareDesignUpload = useMutation(
+    api.designJobs.mutations.prepareDesignUpload.prepare,
+  );
+  const startDesignJob = useMutation(
+    api.designJobs.mutations.startDesignJob.start,
+  );
   const updateDesignPreferences = useMutation(
     api.users.mutations.updateDesignPreferences.update,
   );
-  const saveKey = useRef(nanoid());
-  const [phase, setPhase] = useState<FlowPhase>('wizard');
   const [step, setStep] = useState(1);
-  const latestRequestOptions = useRef<{
-    budget: number;
-    region: Country;
-    styleName?: string;
-  }>({
-    budget: 1200,
-    region: defaultCountry,
-    styleName: undefined,
-  });
-
-  const transport = useMemo(
-    () =>
-      new DefaultChatTransport<DesignAgentUIMessage>({
-        api: '/api/design-chat',
-        prepareSendMessagesRequest: ({
-          id,
-          messages,
-          body,
-          trigger,
-          messageId,
-        }) => ({
-          body: {
-            ...body,
-            id,
-            messages,
-            trigger,
-            messageId,
-            saveKey: saveKey.current,
-          },
-        }),
-      }),
-    [],
-  );
-  const {
-    messages,
-    sendMessage,
-    status,
-    stop,
-    error,
-    clearError,
-    regenerate,
-    setMessages,
-  } = useChat<DesignAgentUIMessage>({ transport, throttle: 50 });
   const form = useForm({
     defaultValues: designFlowDefaultValues,
     validators: {
@@ -100,44 +52,39 @@ export function DesignFlow() {
             changeFlexibility: currentUser.changeFlexibility,
           });
         }
+
+        const uploadPreparation = await prepareDesignUpload({});
+
+        if (uploadPreparation.kind === 'active') {
+          await navigateToDesignJob(navigate, uploadPreparation.designJobId);
+          return;
+        }
+
+        const originalImageStorageId = await uploadRoomPhoto(
+          uploadPreparation.uploadUrl,
+          request.photo,
+        );
+        const { designJobId } = await startDesignJob({
+          brief: request.brief,
+          region,
+          budget: request.budget,
+          styleName: request.styleName,
+          originalImageStorageId,
+          originalImageMediaType: request.photo.mediaType,
+        });
+
+        await navigateToDesignJob(navigate, designJobId);
       } catch (caughtError) {
         formApi.setErrorMap(
           createSubmitErrorMap(
             caughtError,
-            'We could not save your profile preferences. Please try again.',
+            'We could not start your design. Please try again.',
           ),
         );
         throw caughtError;
       }
-
-      latestRequestOptions.current = {
-        budget: request.budget,
-        region,
-        styleName: request.styleName,
-      };
-      clearError();
-      setPhase('generating');
-
-      await sendMessage(
-        {
-          text: request.brief,
-          files: [
-            {
-              filename: request.photo.filename,
-              mediaType: request.photo.mediaType,
-              type: 'file',
-              url: request.photo.url,
-            },
-          ],
-        },
-        { body: latestRequestOptions.current },
-      );
     },
   });
-  const completedDesign = findCompletedDesign(messages);
-  const generationError =
-    error ??
-    getGenerationError(messages, status, completedDesign !== undefined);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -149,63 +96,6 @@ export function DesignFlow() {
       });
     }
   }, [currentUser, form]);
-
-  useEffect(() => {
-    if (phase === 'generating' && status === 'ready' && completedDesign) {
-      setPhase('complete');
-    }
-  }, [completedDesign, phase, status]);
-
-  const reviewAfterError = () => {
-    clearError();
-    setMessages([]);
-    saveKey.current = nanoid();
-    setPhase('wizard');
-    setStep(3);
-  };
-
-  const startOver = () => {
-    if (status === 'submitted' || status === 'streaming') {
-      void stop();
-    }
-
-    clearError();
-    setMessages([]);
-    saveKey.current = nanoid();
-    form.reset({
-      ...designFlowDefaultValues,
-      budget: currentUser?.averageRoomBudget ?? 1200,
-    });
-    setStep(1);
-    setPhase('wizard');
-  };
-
-  const submittedPhoto = form.state.values.photo;
-
-  if (phase === 'complete' && completedDesign && submittedPhoto) {
-    return (
-      <DesignResultView
-        originalImageUrl={submittedPhoto.url}
-        result={completedDesign.result}
-        onStartOver={startOver}
-      />
-    );
-  }
-
-  if (phase === 'generating') {
-    return (
-      <DesignGenerationState
-        error={generationError}
-        isImageReady={completedDesign !== undefined}
-        statusText={getGenerationStatus(messages)}
-        onBack={reviewAfterError}
-        onRetry={() => {
-          clearError();
-          void regenerate({ body: latestRequestOptions.current });
-        }}
-      />
-    );
-  }
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-background">
@@ -310,6 +200,47 @@ export function DesignFlow() {
       </div>
     </main>
   );
+}
+
+async function uploadRoomPhoto(uploadUrl: string, photo: RoomPhoto) {
+  const photoResponse = await fetch(photo.url);
+
+  if (!photoResponse.ok) {
+    throw new Error('The selected room photo could not be read.');
+  }
+
+  const uploadResponse = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': photo.mediaType,
+    },
+    body: await photoResponse.blob(),
+  });
+
+  if (!uploadResponse.ok) {
+    throw new Error('The room photo could not be uploaded.');
+  }
+
+  const parsedResponse = designUploadResponseSchema.safeParse(
+    await uploadResponse.json(),
+  );
+
+  if (!parsedResponse.success) {
+    throw new Error('The room photo upload returned an invalid response.');
+  }
+
+  return parsedResponse.data.storageId as Id<'_storage'>;
+}
+
+function navigateToDesignJob(
+  navigate: ReturnType<typeof useNavigate>,
+  designJobId: Id<'designJobs'>,
+) {
+  return navigate({
+    to: '/dashboard/new-design/$designJobId',
+    params: { designJobId },
+    replace: true,
+  });
 }
 
 function isValidBudget(budget: number | null) {
