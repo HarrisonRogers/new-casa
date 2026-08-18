@@ -4,7 +4,7 @@ import { useMutation, useQuery } from 'convex/react';
 import { WandSparkles } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
-import { type Id } from '../../../../convex/_generated/dataModel';
+import type { Id } from '../../../../convex/_generated/dataModel';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { DesignGenerationState } from './designGenerationState';

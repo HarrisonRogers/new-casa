@@ -5,15 +5,15 @@ import { useMutation, useQuery } from 'convex/react';
 import { WandSparkles } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
-import { type Id } from '../../../../convex/_generated/dataModel';
+import type { Id } from '../../../../convex/_generated/dataModel';
 import { defaultCountry } from '../../../../shared/countries';
 import Stepper, { Step } from '@/components/stepper';
 import {
   designFlowDefaultValues,
   designFlowSchema,
   designUploadResponseSchema,
-  type RoomPhoto,
 } from '@/features/designFlow/designFlowSchema';
+import type { RoomPhoto } from '@/features/designFlow/designFlowSchema';
 import { createSubmitErrorMap, getSubmitErrorMessage } from '@/lib/formError';
 import { DesignDetailsStep } from './designDetailsStep';
 import { RoomPhotoStep } from './roomPhotoStep';
