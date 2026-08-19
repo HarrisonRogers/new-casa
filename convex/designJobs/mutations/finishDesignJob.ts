@@ -4,6 +4,7 @@ import { requireBoundedText } from '../../../shared/boundedText';
 import { countryOptions } from '../../../shared/countries';
 import { internalMutation } from '../../_generated/server';
 import { imageMediaTypeValidator } from '../../schema/shared';
+import { clearActiveDesignJob } from '../functions/findActiveDesignJob';
 
 const generationResultValidator = v.union(
   v.object({
@@ -43,6 +44,7 @@ export const finish = internalMutation({
       }
 
       if (job.status === 'completed') {
+        await clearActiveDesignJob(ctx, job.userId, job._id);
         return null;
       }
 
@@ -55,6 +57,7 @@ export const finish = internalMutation({
         errorMessage: args.result.errorMessage,
         updatedAt: Date.now(),
       });
+      await clearActiveDesignJob(ctx, job.userId, job._id);
 
       return null;
     }
@@ -67,6 +70,7 @@ export const finish = internalMutation({
     }
 
     if (job.status === 'completed') {
+      await clearActiveDesignJob(ctx, job.userId, job._id);
       const savedDesign = job.designId
         ? await ctx.db.get('designs', job.designId)
         : null;
@@ -128,6 +132,7 @@ export const finish = internalMutation({
       errorMessage: undefined,
       updatedAt: now,
     });
+    await clearActiveDesignJob(ctx, job.userId, job._id);
 
     return null;
   },

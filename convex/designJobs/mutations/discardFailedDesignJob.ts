@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 
 import { mutation } from '../../_generated/server';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
+import { clearActiveDesignJob } from '../functions/findActiveDesignJob';
 
 export const discard = mutation({
   args: {
@@ -20,6 +21,7 @@ export const discard = mutation({
       throw new Error('Only a failed design can be discarded');
     }
 
+    await clearActiveDesignJob(ctx, user._id, job._id);
     await ctx.storage.delete(job.originalImageStorageId);
     await ctx.db.delete(job._id);
 

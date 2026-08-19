@@ -53,7 +53,14 @@ export function DesignWizard() {
           });
         }
 
-        const uploadPreparation = await prepareDesignUpload({});
+        const uploadPreparation = await prepareDesignUpload({
+          brief: request.brief,
+          region,
+          budget: request.budget,
+          styleName: request.styleName,
+          originalImageBytes: request.photo.size,
+          originalImageMediaType: request.photo.mediaType,
+        });
 
         if (uploadPreparation.kind === 'active') {
           await navigateToDesignJob(navigate, uploadPreparation.designJobId);
@@ -70,6 +77,7 @@ export function DesignWizard() {
           budget: request.budget,
           styleName: request.styleName,
           originalImageStorageId,
+          originalImageBytes: request.photo.size,
           originalImageMediaType: request.photo.mediaType,
         });
 
@@ -209,12 +217,18 @@ async function uploadRoomPhoto(uploadUrl: string, photo: RoomPhoto) {
     throw new Error('The selected room photo could not be read.');
   }
 
+  const photoBlob = await photoResponse.blob();
+
+  if (photoBlob.size !== photo.size) {
+    throw new Error('The selected room photo changed before it was uploaded.');
+  }
+
   const uploadResponse = await fetch(uploadUrl, {
     method: 'POST',
     headers: {
       'Content-Type': photo.mediaType,
     },
-    body: await photoResponse.blob(),
+    body: photoBlob,
   });
 
   if (!uploadResponse.ok) {

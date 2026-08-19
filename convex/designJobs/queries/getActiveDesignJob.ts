@@ -9,7 +9,7 @@ export const get = query({
   returns: v.union(v.id('designJobs'), v.null()),
   handler: async (ctx) => {
     const user = await requireCurrentUser(ctx);
-    const activeJob = await findActiveDesignJob(ctx, user._id);
+    const activeJob = await findActiveDesignJob(ctx, user);
 
     return activeJob?._id ?? null;
   },

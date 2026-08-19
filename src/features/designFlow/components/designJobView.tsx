@@ -4,14 +4,13 @@ import { useMutation, useQuery } from 'convex/react';
 import { WandSparkles } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
-import type { Id } from '../../../../convex/_generated/dataModel';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { DesignGenerationState } from './designGenerationState';
 import { DesignResultView } from './designResultView';
 
 interface DesignJobViewProps {
-  designJobId: Id<'designJobs'>;
+  designJobId: string;
 }
 
 export function DesignJobView({ designJobId }: DesignJobViewProps) {
@@ -110,7 +109,7 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
       secondaryActionLabel="Start over"
       onBack={() => {
         setActionError(undefined);
-        void discardFailedDesignJob({ designJobId })
+        void discardFailedDesignJob({ designJobId: job._id })
           .then(() => navigate({ to: '/dashboard/new-design', replace: true }))
           .catch((error: unknown) => {
             setActionError(getErrorMessage(error));
@@ -118,9 +117,11 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
       }}
       onRetry={() => {
         setActionError(undefined);
-        void retryDesignJob({ designJobId }).catch((error: unknown) => {
-          setActionError(getErrorMessage(error));
-        });
+        void retryDesignJob({ designJobId: job._id }).catch(
+          (error: unknown) => {
+            setActionError(getErrorMessage(error));
+          },
+        );
       }}
     />
   );

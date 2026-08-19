@@ -3,11 +3,11 @@ import { ImagePlus, Upload, X } from 'lucide-react';
 import { nanoid } from 'nanoid';
 
 import { Button } from '@/components/ui/button';
-import { type RoomPhoto } from '@/features/designFlow/designFlowSchema';
+import type { RoomPhoto } from '@/features/designFlow/designFlowSchema';
 import { cn } from '@/lib/utils';
+import { maximumOriginalImageBytes } from '../../../../shared/designJobRequest';
 
 const acceptedImageTypes = ['image/jpeg', 'image/png', 'image/webp'] as const;
-const maximumImageBytes = 12 * 1024 * 1024;
 
 interface RoomPhotoStepProps {
   photo: RoomPhoto | null;
@@ -30,7 +30,7 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
         return;
       }
 
-      if (file.size > maximumImageBytes) {
+      if (file.size > maximumOriginalImageBytes) {
         setError('Choose an image smaller than 12 MB.');
         return;
       }
@@ -41,6 +41,7 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
           id: nanoid(),
           filename: file.name || 'Pasted room photo',
           mediaType: file.type,
+          size: file.size,
           type: 'file',
           url,
         });

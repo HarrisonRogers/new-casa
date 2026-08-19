@@ -6,12 +6,18 @@ import { designJobViewValidator } from '../validators/designJobView';
 
 export const get = query({
   args: {
-    designJobId: v.id('designJobs'),
+    designJobId: v.string(),
   },
   returns: v.union(designJobViewValidator, v.null()),
   handler: async (ctx, args) => {
     const user = await requireCurrentUser(ctx);
-    const job = await ctx.db.get('designJobs', args.designJobId);
+    const designJobId = ctx.db.normalizeId('designJobs', args.designJobId);
+
+    if (!designJobId) {
+      return null;
+    }
+
+    const job = await ctx.db.get('designJobs', designJobId);
 
     if (!job || job.userId !== user._id) {
       return null;
