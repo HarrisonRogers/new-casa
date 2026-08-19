@@ -1,4 +1,5 @@
-import { v, type Infer } from 'convex/values';
+import type { Infer } from 'convex/values';
+import { v } from 'convex/values';
 
 import { currencyValidator } from '../../schema/shared';
 
@@ -12,7 +13,6 @@ export const designListItemValidator = v.object({
   imageAlt: v.string(),
   estimatedTotal: v.number(),
   currency: currencyValidator,
-  productCount: v.number(),
   updatedAt: v.number(),
 });
 

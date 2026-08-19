@@ -5,25 +5,7 @@ import {
   countryValidator,
   currencyValidator,
   imageMediaTypeValidator,
-  productAvailabilityValidator,
 } from './shared';
-
-export const designProductSnapshotValidator = v.object({
-  productId: v.id('products'),
-  name: v.string(),
-  category: v.string(),
-  retailer: v.string(),
-  price: v.number(),
-  currency: currencyValidator,
-  availability: productAvailabilityValidator,
-  canonicalUrl: v.string(),
-  imageUrl: v.optional(v.string()),
-  dimensions: v.optional(v.string()),
-  lastVerifiedAt: v.number(),
-  placement: v.string(),
-  purpose: v.string(),
-  whyItFits: v.string(),
-});
 
 export const designs = defineTable({
   userId: v.id('users'),
@@ -38,8 +20,6 @@ export const designs = defineTable({
   imageAlt: v.string(),
   estimatedTotal: v.number(),
   currency: currencyValidator,
-  productIds: v.array(v.id('products')),
-  productSnapshots: v.array(designProductSnapshotValidator),
   warnings: v.array(v.string()),
   saveKey: v.string(),
   updatedAt: v.number(),

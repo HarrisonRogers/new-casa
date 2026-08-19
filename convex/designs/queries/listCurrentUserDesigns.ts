@@ -39,7 +39,6 @@ export const list = query({
         imageAlt: design.imageAlt,
         estimatedTotal: design.estimatedTotal,
         currency: design.currency,
-        productCount: design.productIds.length,
         updatedAt: design.updatedAt,
       })),
     );

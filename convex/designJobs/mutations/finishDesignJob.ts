@@ -105,8 +105,6 @@ export const finish = internalMutation({
       imageAlt: args.result.imageAlt,
       estimatedTotal: 0,
       currency: currencyForRegion(job.region),
-      productIds: [],
-      productSnapshots: [],
       warnings: args.result.warnings,
       saveKey,
       updatedAt: now,
