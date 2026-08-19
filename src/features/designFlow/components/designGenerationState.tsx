@@ -15,6 +15,8 @@ const rotatingLoadingMessages = [
 interface DesignGenerationStateProps {
   error?: Error;
   isImageReady: boolean;
+  secondaryActionLabel?: string;
+  startedAt?: number;
   statusText: string;
   onBack: () => void;
   onRetry: () => void;
@@ -23,13 +25,15 @@ interface DesignGenerationStateProps {
 export function DesignGenerationState({
   error,
   isImageReady,
+  secondaryActionLabel = 'Review details',
+  startedAt,
   statusText,
   onBack,
   onRetry,
 }: DesignGenerationStateProps) {
   const [messageIndex, setMessageIndex] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const startedAtRef = useRef(Date.now());
+  const startedAtRef = useRef(startedAt ?? Date.now());
   const loadingMessages = [statusText, ...rotatingLoadingMessages];
 
   useEffect(() => {
@@ -47,8 +51,10 @@ export function DesignGenerationState({
   useEffect(() => {
     if (error || isImageReady) return;
 
-    startedAtRef.current = Date.now();
-    setElapsedSeconds(0);
+    startedAtRef.current = startedAt ?? Date.now();
+    setElapsedSeconds(
+      Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1_000)),
+    );
     const interval = window.setInterval(() => {
       setElapsedSeconds(
         Math.floor((Date.now() - startedAtRef.current) / 1_000),
@@ -56,7 +62,7 @@ export function DesignGenerationState({
     }, 1_000);
 
     return () => window.clearInterval(interval);
-  }, [error, isImageReady]);
+  }, [error, isImageReady, startedAt]);
 
   return (
     <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-background px-6 py-10">
@@ -136,7 +142,7 @@ export function DesignGenerationState({
                 variant="outline"
               >
                 <ArrowLeft />
-                Review details
+                {secondaryActionLabel}
               </Button>
               <Button className="rounded-full" onClick={onRetry} type="button">
                 <RotateCcw />

@@ -1,0 +1,25 @@
+import { defineTable } from 'convex/server';
+import { v } from 'convex/values';
+
+import { countryValidator } from './shared';
+
+export const designJobStatusValidator = v.union(
+  v.literal('running'),
+  v.literal('completed'),
+  v.literal('failed'),
+);
+
+export const designJobs = defineTable({
+  userId: v.id('users'),
+  status: designJobStatusValidator,
+  brief: v.string(),
+  region: countryValidator,
+  budget: v.number(),
+  styleName: v.optional(v.string()),
+  originalImageStorageId: v.id('_storage'),
+  designId: v.optional(v.id('designs')),
+  errorMessage: v.optional(v.string()),
+  updatedAt: v.number(),
+})
+  .index('by_userId_and_status', ['userId', 'status'])
+  .index('by_designId', ['designId']);

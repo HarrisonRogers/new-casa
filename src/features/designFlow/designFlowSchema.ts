@@ -9,6 +9,7 @@ const roomPhotoSchema = z.object({
   id: z.string().min(1),
   filename: z.string().min(1),
   mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+  size: z.number().int().positive(),
   type: z.literal('file'),
   url: z.string().startsWith('data:image/'),
 });
@@ -55,5 +56,9 @@ export const designFlowDefaultValues: z.input<typeof designFlowSchema> = {
   styleName: undefined,
   budget: 1200,
 };
+
+export const designUploadResponseSchema = z.object({
+  storageId: z.string().min(1),
+});
 
 export type RoomPhoto = z.infer<typeof roomPhotoSchema>;

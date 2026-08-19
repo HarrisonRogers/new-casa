@@ -8,19 +8,30 @@
  * @module
  */
 
-import type * as designs_actions_finalizeDesignResult from "../designs/actions/finalizeDesignResult.js";
+import type * as designJobs_actions_generateDesign from "../designJobs/actions/generateDesign.js";
+import type * as designJobs_functions_designAiConfiguration from "../designJobs/functions/designAiConfiguration.js";
+import type * as designJobs_functions_findActiveDesignJob from "../designJobs/functions/findActiveDesignJob.js";
+import type * as designJobs_functions_formatBudget from "../designJobs/functions/formatBudget.js";
+import type * as designJobs_mutations_discardFailedDesignJob from "../designJobs/mutations/discardFailedDesignJob.js";
+import type * as designJobs_mutations_finishDesignJob from "../designJobs/mutations/finishDesignJob.js";
+import type * as designJobs_mutations_prepareDesignUpload from "../designJobs/mutations/prepareDesignUpload.js";
+import type * as designJobs_mutations_retryDesignJob from "../designJobs/mutations/retryDesignJob.js";
+import type * as designJobs_mutations_startDesignJob from "../designJobs/mutations/startDesignJob.js";
+import type * as designJobs_queries_getActiveDesignJob from "../designJobs/queries/getActiveDesignJob.js";
+import type * as designJobs_queries_getDesignJob from "../designJobs/queries/getDesignJob.js";
+import type * as designJobs_queries_getGenerationInput from "../designJobs/queries/getGenerationInput.js";
+import type * as designJobs_validators_designJobView from "../designJobs/validators/designJobView.js";
 import type * as designs_functions_requireDesignOwner from "../designs/functions/requireDesignOwner.js";
 import type * as designs_mutations_deleteDesign from "../designs/mutations/deleteDesign.js";
-import type * as designs_mutations_saveDesignResult from "../designs/mutations/saveDesignResult.js";
 import type * as designs_queries_listCurrentUserDesigns from "../designs/queries/listCurrentUserDesigns.js";
 import type * as designs_validators_designListItem from "../designs/validators/designListItem.js";
-import type * as designs_validators_saveDesignResult from "../designs/validators/saveDesignResult.js";
-import type * as http from "../http.js";
+import type * as schema_designJobs from "../schema/designJobs.js";
 import type * as schema_designs from "../schema/designs.js";
 import type * as schema_products from "../schema/products.js";
 import type * as schema_shared from "../schema/shared.js";
 import type * as schema_users from "../schema/users.js";
 import type * as users_functions_getUserByTokenIdentifier from "../users/functions/getUserByTokenIdentifier.js";
+import type * as users_functions_requireCurrentUser from "../users/functions/requireCurrentUser.js";
 import type * as users_functions_requireUserIdentity from "../users/functions/requireUserIdentity.js";
 import type * as users_mutations_completeOnboarding from "../users/mutations/completeOnboarding.js";
 import type * as users_mutations_syncCurrentUser from "../users/mutations/syncCurrentUser.js";
@@ -34,19 +45,30 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  "designs/actions/finalizeDesignResult": typeof designs_actions_finalizeDesignResult;
+  "designJobs/actions/generateDesign": typeof designJobs_actions_generateDesign;
+  "designJobs/functions/designAiConfiguration": typeof designJobs_functions_designAiConfiguration;
+  "designJobs/functions/findActiveDesignJob": typeof designJobs_functions_findActiveDesignJob;
+  "designJobs/functions/formatBudget": typeof designJobs_functions_formatBudget;
+  "designJobs/mutations/discardFailedDesignJob": typeof designJobs_mutations_discardFailedDesignJob;
+  "designJobs/mutations/finishDesignJob": typeof designJobs_mutations_finishDesignJob;
+  "designJobs/mutations/prepareDesignUpload": typeof designJobs_mutations_prepareDesignUpload;
+  "designJobs/mutations/retryDesignJob": typeof designJobs_mutations_retryDesignJob;
+  "designJobs/mutations/startDesignJob": typeof designJobs_mutations_startDesignJob;
+  "designJobs/queries/getActiveDesignJob": typeof designJobs_queries_getActiveDesignJob;
+  "designJobs/queries/getDesignJob": typeof designJobs_queries_getDesignJob;
+  "designJobs/queries/getGenerationInput": typeof designJobs_queries_getGenerationInput;
+  "designJobs/validators/designJobView": typeof designJobs_validators_designJobView;
   "designs/functions/requireDesignOwner": typeof designs_functions_requireDesignOwner;
   "designs/mutations/deleteDesign": typeof designs_mutations_deleteDesign;
-  "designs/mutations/saveDesignResult": typeof designs_mutations_saveDesignResult;
   "designs/queries/listCurrentUserDesigns": typeof designs_queries_listCurrentUserDesigns;
   "designs/validators/designListItem": typeof designs_validators_designListItem;
-  "designs/validators/saveDesignResult": typeof designs_validators_saveDesignResult;
-  http: typeof http;
+  "schema/designJobs": typeof schema_designJobs;
   "schema/designs": typeof schema_designs;
   "schema/products": typeof schema_products;
   "schema/shared": typeof schema_shared;
   "schema/users": typeof schema_users;
   "users/functions/getUserByTokenIdentifier": typeof users_functions_getUserByTokenIdentifier;
+  "users/functions/requireCurrentUser": typeof users_functions_requireCurrentUser;
   "users/functions/requireUserIdentity": typeof users_functions_requireUserIdentity;
   "users/mutations/completeOnboarding": typeof users_mutations_completeOnboarding;
   "users/mutations/syncCurrentUser": typeof users_mutations_syncCurrentUser;
