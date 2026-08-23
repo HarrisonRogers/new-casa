@@ -1,0 +1,240 @@
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CalendarDays,
+  Download,
+  MapPin,
+  Palette,
+  ReceiptText,
+  WandSparkles,
+} from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+
+import type { DesignDetail } from '../../../../convex/designs/validators/designDetail';
+import { Button } from '@/components/ui/button';
+import { ButtonLink } from '@/components/ui/link';
+import { formatCurrency } from '@/lib/formatNumber';
+import { DesignImageComparison } from './designImageComparison';
+import { DesignDeleteDialog } from './designDeleteDialog';
+
+interface DesignDetailsPageProps {
+  design: DesignDetail | null;
+}
+
+const dateFormatter = new Intl.DateTimeFormat('en-NZ', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
+  const navigate = useNavigate();
+
+  if (!design) {
+    return <DesignNotFound />;
+  }
+
+  const imageExtension =
+    design.imageMediaType === 'image/png'
+      ? 'png'
+      : design.imageMediaType === 'image/webp'
+        ? 'webp'
+        : 'jpg';
+  const estimateAvailable = design.estimatedTotal > 0;
+
+  return (
+    <main className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto flex w-full max-w-[104rem] flex-col gap-7 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ButtonLink
+            className="rounded-full"
+            size="sm"
+            to="/dashboard/my-designs"
+            variant="ghost"
+          >
+            <ArrowLeft />
+            All designs
+          </ButtonLink>
+          <div className="flex flex-wrap items-center gap-2">
+            {design.imageUrl ? (
+              <Button
+                className="rounded-full"
+                render={
+                  <a
+                    download={`${design.title}.${imageExtension}`}
+                    href={design.imageUrl}
+                  />
+                }
+                variant="outline"
+              >
+                <Download />
+                Download design
+              </Button>
+            ) : null}
+            <DesignDeleteDialog
+              designId={design._id}
+              designTitle={design.title}
+              onDeleted={() => {
+                void navigate({
+                  to: '/dashboard/my-designs',
+                  replace: true,
+                });
+              }}
+            />
+          </div>
+        </div>
+
+        <header className="max-w-4xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            {design.styleName ?? 'Personal design'}
+          </p>
+          <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
+            {design.title}
+          </h1>
+          <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+            {design.summary}
+          </p>
+        </header>
+
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,0.8fr)]">
+          <div className="min-w-0 space-y-7">
+            <DesignImageComparison
+              generatedImageUrl={design.imageUrl}
+              imageAlt={design.imageAlt}
+              originalImageUrl={design.originalImageUrl}
+            />
+
+            <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+              <div className="flex items-center gap-2 text-primary">
+                <WandSparkles className="size-4" />
+                <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
+                  Your design brief
+                </h2>
+              </div>
+              <p className="mt-3 text-sm leading-7 text-card-foreground">
+                {design.concept}
+              </p>
+            </section>
+          </div>
+
+          <aside className="space-y-5">
+            <section className="rounded-2xl border border-primary/20 bg-primary/6 p-5 shadow-sm">
+              <div className="flex items-center gap-2 text-primary">
+                <ReceiptText className="size-4" />
+                <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
+                  Estimated total
+                </h2>
+              </div>
+              {estimateAvailable ? (
+                <p className="mt-3 font-heading text-3xl font-semibold text-foreground">
+                  {formatCurrency(design.estimatedTotal, design.currency, {
+                    maximumFractionDigits: 0,
+                  })}
+                </p>
+              ) : (
+                <p className="mt-3 font-heading text-xl font-semibold text-foreground">
+                  Product estimate pending
+                </p>
+              )}
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                {estimateAvailable
+                  ? 'An estimate based on the products selected for this design. Retailer prices and availability can change.'
+                  : 'A purchasable product total will appear once products have been matched to this room.'}
+              </p>
+              {design.budget !== null ? (
+                <div className="mt-4 border-t border-primary/15 pt-4 text-sm">
+                  <span className="text-muted-foreground">Room budget</span>
+                  <span className="float-right font-semibold text-foreground">
+                    {formatCurrency(design.budget, design.currency, {
+                      maximumFractionDigits: 0,
+                    })}
+                  </span>
+                </div>
+              ) : null}
+            </section>
+
+            <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <h2 className="font-heading text-lg font-semibold">
+                Design details
+              </h2>
+              <dl className="mt-4 divide-y divide-border/70 text-sm">
+                <DesignFact
+                  icon={<Palette />}
+                  label="Style"
+                  value={design.styleName ?? 'Personal design'}
+                />
+                <DesignFact
+                  icon={<MapPin />}
+                  label="Shopping region"
+                  value={design.region}
+                />
+                <DesignFact
+                  icon={<CalendarDays />}
+                  label="Created"
+                  value={dateFormatter.format(design._creationTime)}
+                />
+                <DesignFact
+                  icon={<CalendarDays />}
+                  label="Last updated"
+                  value={dateFormatter.format(design.updatedAt)}
+                />
+              </dl>
+            </section>
+
+            {design.warnings.length > 0 ? (
+              <section className="rounded-2xl border border-amber-500/25 bg-amber-500/8 p-5">
+                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
+                  <AlertTriangle className="size-4" />
+                  <h2 className="text-sm font-semibold">Design notes</h2>
+                </div>
+                <ul className="mt-3 space-y-2 text-xs leading-5 text-muted-foreground">
+                  {design.warnings.map((warning) => (
+                    <li key={warning}>• {warning}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+interface DesignFactProps {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}
+
+function DesignFact({ icon, label, value }: DesignFactProps) {
+  return (
+    <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <div className="text-muted-foreground [&_svg]:size-4">{icon}</div>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="ml-auto text-right font-medium text-card-foreground">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function DesignNotFound() {
+  return (
+    <main className="flex min-h-0 flex-1 items-center justify-center px-6 py-10">
+      <div className="max-w-md text-center">
+        <WandSparkles className="mx-auto size-9 text-muted-foreground" />
+        <h1 className="mt-4 font-heading text-2xl font-semibold">
+          Design not found
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          This design does not exist or is not available to your account.
+        </p>
+        <ButtonLink className="mt-6 rounded-full" to="/dashboard/my-designs">
+          <ArrowLeft />
+          Back to my designs
+        </ButtonLink>
+      </div>
+    </main>
+  );
+}

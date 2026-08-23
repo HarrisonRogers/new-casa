@@ -5,7 +5,7 @@ import { LoaderCircle, Trash2 } from 'lucide-react';
 import { z } from 'zod';
 
 import { api } from '../../../../convex/_generated/api';
-import { type DesignListItem } from '../../../../convex/designs/validators/designListItem';
+import type { Id } from '../../../../convex/_generated/dataModel';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,8 +24,9 @@ import { createSubmitErrorMap, getSubmitErrorMessage } from '@/lib/formError';
 import { cn } from '@/lib/utils';
 
 type DesignDeleteDialogProps = {
-  designId: DesignListItem['_id'];
+  designId: Id<'designs'>;
   designTitle: string;
+  onDeleted?: () => void;
 };
 
 const requiredConfirmation = 'delete';
@@ -36,6 +37,7 @@ const deleteConfirmationSchema = z.object({
 export function DesignDeleteDialog({
   designId,
   designTitle,
+  onDeleted,
 }: DesignDeleteDialogProps) {
   const deleteDesign = useMutation(api.designs.mutations.deleteDesign.remove);
   const [isOpen, setIsOpen] = useState(false);
@@ -60,6 +62,7 @@ export function DesignDeleteDialog({
           description: `${designTitle} and its generated image were removed.`,
           type: 'success',
         });
+        onDeleted?.();
       } catch (caughtError) {
         formApi.setErrorMap(
           createSubmitErrorMap(
@@ -89,12 +92,13 @@ export function DesignDeleteDialog({
       <AlertDialogTrigger
         aria-label={`Delete ${designTitle}`}
         className={cn(
-          buttonVariants({ variant: 'destructive', size: 'icon-sm' }),
+          buttonVariants({ variant: 'destructive', size: 'sm' }),
           'rounded-full',
         )}
         title={`Delete ${designTitle}`}
       >
         <Trash2 />
+        Delete design
       </AlertDialogTrigger>
 
       <AlertDialogContent>
