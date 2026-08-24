@@ -19,8 +19,8 @@ interface DesignGenerationStateProps {
   secondaryActionLabel?: string;
   startedAt?: number;
   statusText: string;
-  onBack: () => void;
-  onRetry: () => void;
+  onBack?: () => void;
+  onRetry?: () => void;
 }
 
 export function DesignGenerationState({

@@ -5,8 +5,13 @@ import { WandSparkles } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { DesignGenerationState } from './designGenerationState';
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error
+    ? error.message
+    : 'We could not update this design. Please try again.';
+}
 
 interface DesignJobViewProps {
   designJobId: string;
@@ -30,7 +35,12 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
   }, [actionError, job?.errorMessage]);
 
   if (job === undefined) {
-    return <DesignJobPending />;
+    return (
+      <DesignGenerationState
+        isImageReady={false}
+        statusText="Checking your design…"
+      />
+    );
   }
 
   if (job === null) {
@@ -116,21 +126,4 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
       }}
     />
   );
-}
-
-function DesignJobPending() {
-  return (
-    <main className="flex min-h-0 flex-1 items-center justify-center bg-background">
-      <div className="flex items-center gap-3 text-sm text-muted-foreground">
-        <Spinner className="size-5" />
-        Loading design…
-      </div>
-    </main>
-  );
-}
-
-function getErrorMessage(error: unknown) {
-  return error instanceof Error
-    ? error.message
-    : 'We could not update this design. Please try again.';
 }
