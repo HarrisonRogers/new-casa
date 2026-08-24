@@ -362,8 +362,14 @@ const stepVariants: Variants = {
   }),
 };
 
-export function Step({ children }: { children: ReactNode }) {
-  return <div className="px-5 pb-2 sm:px-6">{children}</div>;
+export function Step({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <div className={cn('px-5 pb-2 sm:px-6', className)}>{children}</div>;
 }
 
 type StepIndicatorProps = {

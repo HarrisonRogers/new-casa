@@ -19,6 +19,57 @@ import { DesignDetailsStep } from './designDetailsStep';
 import { RoomPhotoStep } from './roomPhotoStep';
 import { StyleBriefStep } from './styleBriefStep';
 
+async function uploadRoomPhoto(uploadUrl: string, photo: RoomPhoto) {
+  const photoResponse = await fetch(photo.url);
+
+  if (!photoResponse.ok) {
+    throw new Error('The selected room photo could not be read.');
+  }
+
+  const photoBlob = await photoResponse.blob();
+
+  if (photoBlob.size !== photo.size) {
+    throw new Error('The selected room photo changed before it was uploaded.');
+  }
+
+  const uploadResponse = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': photo.mediaType,
+    },
+    body: photoBlob,
+  });
+
+  if (!uploadResponse.ok) {
+    throw new Error('The room photo could not be uploaded.');
+  }
+
+  const parsedResponse = designUploadResponseSchema.safeParse(
+    await uploadResponse.json(),
+  );
+
+  if (!parsedResponse.success) {
+    throw new Error('The room photo upload returned an invalid response.');
+  }
+
+  return parsedResponse.data.storageId as Id<'_storage'>;
+}
+
+function navigateToDesignJob(
+  navigate: ReturnType<typeof useNavigate>,
+  designJobId: Id<'designJobs'>,
+) {
+  return navigate({
+    to: '/dashboard/new-design/$designJobId',
+    params: { designJobId },
+    replace: true,
+  });
+}
+
+function isValidBudget(budget: number | null) {
+  return designFlowSchema.shape.budget.safeParse(budget).success;
+}
+
 export function DesignWizard() {
   const navigate = useNavigate();
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
@@ -107,8 +158,8 @@ export function DesignWizard() {
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-background">
-      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <header className="mb-5 flex items-center gap-3">
+      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:max-w-none lg:px-10 lg:py-8 xl:px-12">
+        <header className="mb-5 flex items-center gap-3 lg:mb-6">
           <div className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
               <WandSparkles className="size-5" />
@@ -146,7 +197,7 @@ export function DesignWizard() {
               completeButtonText="Generate design"
               contentClassName="w-full"
               disableStepIndicators
-              footerClassName="border-t border-border/70 pt-0 sm:px-8"
+              footerClassName="border-t border-border/70 pt-0 sm:px-8 lg:px-0"
               initialStep={step}
               nextButtonProps={{
                 className: 'h-10 rounded-full px-5',
@@ -161,10 +212,10 @@ export function DesignWizard() {
                 }
               }}
               onStepChange={setStep}
-              stepCircleContainerClassName="max-w-6xl overflow-hidden rounded-3xl"
-              stepContainerClassName="px-5 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-7"
+              stepCircleContainerClassName="max-w-6xl overflow-hidden rounded-3xl lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none"
+              stepContainerClassName="px-5 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-7 lg:px-0 lg:pt-6"
             >
-              <Step>
+              <Step className="lg:px-0">
                 <RoomPhotoStep
                   photo={photo}
                   onChange={(nextPhoto) =>
@@ -172,7 +223,7 @@ export function DesignWizard() {
                   }
                 />
               </Step>
-              <Step>
+              <Step className="lg:px-0">
                 <StyleBriefStep
                   brief={brief}
                   styleName={styleName}
@@ -185,7 +236,7 @@ export function DesignWizard() {
                   }}
                 />
               </Step>
-              <Step>
+              <Step className="lg:px-0">
                 <DesignDetailsStep
                   budget={budget}
                   country={currentUser?.country ?? defaultCountry}
@@ -208,55 +259,4 @@ export function DesignWizard() {
       </div>
     </main>
   );
-}
-
-async function uploadRoomPhoto(uploadUrl: string, photo: RoomPhoto) {
-  const photoResponse = await fetch(photo.url);
-
-  if (!photoResponse.ok) {
-    throw new Error('The selected room photo could not be read.');
-  }
-
-  const photoBlob = await photoResponse.blob();
-
-  if (photoBlob.size !== photo.size) {
-    throw new Error('The selected room photo changed before it was uploaded.');
-  }
-
-  const uploadResponse = await fetch(uploadUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': photo.mediaType,
-    },
-    body: photoBlob,
-  });
-
-  if (!uploadResponse.ok) {
-    throw new Error('The room photo could not be uploaded.');
-  }
-
-  const parsedResponse = designUploadResponseSchema.safeParse(
-    await uploadResponse.json(),
-  );
-
-  if (!parsedResponse.success) {
-    throw new Error('The room photo upload returned an invalid response.');
-  }
-
-  return parsedResponse.data.storageId as Id<'_storage'>;
-}
-
-function navigateToDesignJob(
-  navigate: ReturnType<typeof useNavigate>,
-  designJobId: Id<'designJobs'>,
-) {
-  return navigate({
-    to: '/dashboard/new-design/$designJobId',
-    params: { designJobId },
-    replace: true,
-  });
-}
-
-function isValidBudget(budget: number | null) {
-  return designFlowSchema.shape.budget.safeParse(budget).success;
 }
