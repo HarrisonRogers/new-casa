@@ -24,10 +24,8 @@ export const Route = createFileRoute('/dashboard')({
 });
 
 function DashboardLayout() {
-  const { userId } = Route.useRouteContext();
-
   return (
-    <AuthGate isAuthenticated={Boolean(userId)}>
+    <AuthGate>
       <SidebarProvider>
         <InteriorSidebar />
         <SidebarInset className="h-svh overflow-hidden">

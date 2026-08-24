@@ -5,6 +5,7 @@ import {
   HeadContent,
   Scripts,
   createRootRouteWithContext,
+  redirect,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import { createServerFn } from '@tanstack/react-start';
@@ -16,7 +17,6 @@ import { ConvexProviderWithClerk } from 'convex/react-clerk';
 import appCss from '../styles.css?url';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { ProtectedRouteGate } from '@/features/auth/components/protectedRouteGate';
 import { ThemeProvider } from '@/providers/themeProvider';
 
 const fetchClerkAuth = createServerFn({ method: 'GET' }).handler(async () => {
@@ -56,22 +56,23 @@ export const Route = createRootRouteWithContext<{
   beforeLoad: async ({ context, location }) => {
     const clerkAuth = await fetchClerkAuth();
 
+    if (!clerkAuth.userId && location.pathname !== '/') {
+      throw redirect({ to: '/' });
+    }
+
     if (clerkAuth.token) {
       context.convexQueryClient.serverHttpClient?.setAuth(clerkAuth.token);
     }
 
     return {
       ...clerkAuth,
-      isPublicRoute: location.pathname === '/',
     };
   },
   shellComponent: RootDocument,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { convexClient, isPublicRoute, userId } = Route.useRouteContext();
-  const routeContent =
-    isPublicRoute || userId ? children : <ProtectedRouteGate />;
+  const { convexClient } = Route.useRouteContext();
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -88,7 +89,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <ThemeProvider>
               <TooltipProvider>
                 <Toaster>
-                  {routeContent}
+                  {children}
                   <TanStackDevtools
                     config={{
                       position: 'bottom-right',

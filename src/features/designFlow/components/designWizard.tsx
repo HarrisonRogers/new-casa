@@ -159,20 +159,6 @@ export function DesignWizard() {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-background">
       <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:max-w-none lg:px-10 lg:py-8 xl:px-12">
-        <header className="mb-5 flex items-center gap-3 lg:mb-6">
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <WandSparkles className="size-5" />
-            </span>
-            <div>
-              <p className="text-sm font-semibold">Create a design</p>
-              <p className="text-xs text-muted-foreground">
-                Three quick steps, then we’ll generate your room
-              </p>
-            </div>
-          </div>
-        </header>
-
         <form.Subscribe
           selector={(state) =>
             [
