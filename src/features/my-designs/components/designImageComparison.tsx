@@ -20,8 +20,8 @@ export function DesignImageComparison({
   originalImageUrl,
 }: DesignImageComparisonProps) {
   return (
-    <section aria-labelledby="comparison-heading">
-      <div className="mb-4 flex items-end justify-between gap-4">
+    <section className="contents" aria-labelledby="comparison-heading">
+      <div className="flex items-end justify-between gap-4 xl:col-start-1 xl:row-start-1">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
             Before and after
@@ -35,10 +35,10 @@ export function DesignImageComparison({
         </div>
       </div>
 
-      <Tabs className="gap-4" defaultValue="design">
+      <Tabs className="contents" defaultValue="design">
         <TabsList
           aria-label="Choose a room image"
-          className="grid w-full grid-cols-2 sm:w-80"
+          className="grid w-full grid-cols-2 sm:w-80 xl:col-start-1 xl:row-start-2"
         >
           <TabsTab value="design">
             <Sparkles />
@@ -46,12 +46,11 @@ export function DesignImageComparison({
           </TabsTab>
           <TabsTab value="original">Original room</TabsTab>
         </TabsList>
-        <TabsPanels className="overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm">
+        <TabsPanels className="min-w-0 overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm xl:col-start-1 xl:row-start-3">
           <TabsPanel value="design">
             <ComparisonImage
               alt={imageAlt}
               imageUrl={generatedImageUrl}
-              label="New design"
               isGenerated
             />
           </TabsPanel>
@@ -59,7 +58,6 @@ export function DesignImageComparison({
             <ComparisonImage
               alt="Original uploaded room"
               imageUrl={originalImageUrl}
-              label="Original room"
             />
           </TabsPanel>
         </TabsPanels>
@@ -72,15 +70,9 @@ interface ComparisonImageProps {
   alt: string;
   imageUrl: string | null;
   isGenerated?: boolean;
-  label: string;
 }
 
-function ComparisonImage({
-  alt,
-  imageUrl,
-  isGenerated = false,
-  label,
-}: ComparisonImageProps) {
+function ComparisonImage({ alt, imageUrl }: ComparisonImageProps) {
   return (
     <figure>
       <div className="relative flex min-h-64 items-center justify-center overflow-hidden bg-neutral-950 sm:min-h-96">
@@ -96,10 +88,6 @@ function ComparisonImage({
             <span className="text-sm">Image unavailable</span>
           </div>
         )}
-        <figcaption className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-md">
-          {isGenerated ? <Sparkles className="size-3.5" /> : null}
-          {label}
-        </figcaption>
       </div>
     </figure>
   );

@@ -96,28 +96,26 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
           </p>
         </header>
 
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,0.8fr)]">
-          <div className="min-w-0 space-y-7">
-            <DesignImageComparison
-              generatedImageUrl={design.imageUrl}
-              imageAlt={design.imageAlt}
-              originalImageUrl={design.originalImageUrl}
-            />
+        <div className="grid min-w-0 items-start gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,0.8fr)]">
+          <DesignImageComparison
+            generatedImageUrl={design.imageUrl}
+            imageAlt={design.imageAlt}
+            originalImageUrl={design.originalImageUrl}
+          />
 
-            <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
-              <div className="flex items-center gap-2 text-primary">
-                <WandSparkles className="size-4" />
-                <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
-                  Your design brief
-                </h2>
-              </div>
-              <p className="mt-3 text-sm leading-7 text-card-foreground">
-                {design.concept}
-              </p>
-            </section>
-          </div>
+          <section className="mt-3 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 xl:col-start-1 xl:row-start-4">
+            <div className="flex items-center gap-2 text-primary">
+              <WandSparkles className="size-4" />
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
+                Your design brief
+              </h2>
+            </div>
+            <p className="mt-3 text-sm leading-7 text-card-foreground">
+              {design.concept}
+            </p>
+          </section>
 
-          <aside className="space-y-5">
+          <aside className="mt-2 space-y-5 xl:col-start-2 xl:row-start-3 xl:mt-0">
             <section className="rounded-2xl border border-primary/20 bg-primary/6 p-5 shadow-sm">
               <div className="flex items-center gap-2 text-primary">
                 <ReceiptText className="size-4" />
