@@ -11,6 +11,7 @@ const generationResultValidator = v.union(
     kind: v.literal('success'),
     title: v.string(),
     summary: v.string(),
+    estimatedTotal: v.number(),
     finalImageStorageId: v.id('_storage'),
     finalImageMediaType: imageMediaTypeValidator,
     imageAlt: v.string(),
@@ -22,6 +23,44 @@ const generationResultValidator = v.union(
     finalImageStorageId: v.optional(v.id('_storage')),
   }),
 );
+
+function validateSuccessfulResult(result: {
+  title: string;
+  summary: string;
+  estimatedTotal: number;
+  imageAlt: string;
+  warnings: string[];
+}) {
+  requireBoundedText(result.title, 'design title', 1, 160);
+  requireBoundedText(result.summary, 'design summary', 1, 4_000);
+  requireBoundedText(result.imageAlt, 'image alt text', 1, 500);
+
+  if (
+    !Number.isSafeInteger(result.estimatedTotal) ||
+    result.estimatedTotal <= 0 ||
+    result.estimatedTotal > 1_000_000_000
+  ) {
+    throw new Error('The estimated design total is invalid');
+  }
+
+  if (result.warnings.length > 20) {
+    throw new Error('The generated image contains too many warnings');
+  }
+
+  for (const warning of result.warnings) {
+    requireBoundedText(warning, 'image warning', 1, 1_000);
+  }
+}
+
+function currencyForRegion(region: (typeof countryOptions)[number]['name']) {
+  const country = countryOptions.find((option) => option.name === region);
+
+  if (!country) {
+    throw new Error('Unsupported region');
+  }
+
+  return country.currency;
+}
 
 export const finish = internalMutation({
   args: {
@@ -103,7 +142,7 @@ export const finish = internalMutation({
       finalImageStorageId: args.result.finalImageStorageId,
       finalImageMediaType: args.result.finalImageMediaType,
       imageAlt: args.result.imageAlt,
-      estimatedTotal: 0,
+      estimatedTotal: args.result.estimatedTotal,
       currency: currencyForRegion(job.region),
       warnings: args.result.warnings,
       saveKey,
@@ -135,32 +174,3 @@ export const finish = internalMutation({
     return null;
   },
 });
-
-function validateSuccessfulResult(result: {
-  title: string;
-  summary: string;
-  imageAlt: string;
-  warnings: string[];
-}) {
-  requireBoundedText(result.title, 'design title', 1, 160);
-  requireBoundedText(result.summary, 'design summary', 1, 4_000);
-  requireBoundedText(result.imageAlt, 'image alt text', 1, 500);
-
-  if (result.warnings.length > 20) {
-    throw new Error('The generated image contains too many warnings');
-  }
-
-  for (const warning of result.warnings) {
-    requireBoundedText(warning, 'image warning', 1, 1_000);
-  }
-}
-
-function currencyForRegion(region: (typeof countryOptions)[number]['name']) {
-  const country = countryOptions.find((option) => option.name === region);
-
-  if (!country) {
-    throw new Error('Unsupported region');
-  }
-
-  return country.currency;
-}

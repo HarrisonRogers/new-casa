@@ -160,13 +160,13 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
                 </p>
               ) : (
                 <p className="mt-3 font-heading text-xl font-semibold text-foreground">
-                  Product estimate pending
+                  Estimate unavailable
                 </p>
               )}
               <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 {estimateAvailable
-                  ? 'An estimate based on the products selected for this design. Retailer prices and availability can change.'
-                  : 'A purchasable product total will appear once products have been matched to this room.'}
+                  ? 'An AI estimate for recreating the visible design with typical products and materials in your shopping region. Retailer prices and availability can change.'
+                  : 'This design was created before visual cost estimates were available.'}
               </p>
               {design.budget !== null ? (
                 <div className="mt-4 border-t border-primary/15 pt-4 text-sm">
