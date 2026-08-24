@@ -2,5 +2,18 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "tags": [
     "-lintignore"
-  ]
+  ],
+  "ignoreIssues": {
+    "src/components/animate-ui/components/base/tabs.tsx": ["types"],
+    "src/components/animate-ui/components/buttons/button.tsx": [
+      "exports",
+      "types"
+    ],
+    "src/components/animate-ui/components/radix/alert-dialog.tsx": ["types"],
+    "src/components/animate-ui/primitives/base/tabs.tsx": ["types"],
+    "src/components/animate-ui/primitives/radix/alert-dialog.tsx": [
+      "exports",
+      "types"
+    ]
+  }
 }
