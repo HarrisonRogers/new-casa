@@ -101,11 +101,11 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
       />
 
       {photo ? (
-        <div className="relative overflow-hidden rounded-3xl border border-border bg-muted shadow-sm">
+        <div className="relative h-80 overflow-hidden rounded-3xl border border-border bg-muted shadow-sm sm:h-96 lg:h-[28rem]">
           <img
             src={photo.url}
             alt="Room selected for redesign"
-            className="max-h-[52vh] min-h-72 w-full object-contain lg:max-h-[58vh] lg:min-h-[26rem]"
+            className="size-full object-contain"
           />
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 bg-linear-to-t from-black/75 to-transparent px-4 pb-4 pt-14 text-white sm:px-6 sm:pb-6">
             <div className="min-w-0">
@@ -137,7 +137,7 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
       ) : (
         <button
           className={cn(
-            'group flex min-h-80 w-full flex-col items-center justify-center rounded-3xl border border-dashed px-6 py-12 text-center transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 lg:min-h-[clamp(26rem,54vh,44rem)]',
+            'group flex h-80 w-full flex-col items-center justify-center rounded-3xl border border-dashed px-6 py-12 text-center transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 sm:h-96 lg:h-[28rem]',
             isDragging
               ? 'scale-[1.01] border-primary bg-primary/10'
               : 'border-border bg-card hover:border-primary/45 hover:bg-primary/[0.035]',

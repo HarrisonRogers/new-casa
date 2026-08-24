@@ -30,6 +30,7 @@ type StepperProps = HTMLAttributes<HTMLDivElement> & {
   stepContainerClassName?: string;
   contentClassName?: string;
   footerClassName?: string;
+  footerActionsClassName?: string;
   backButtonProps?: StepperButtonProps;
   nextButtonProps?: StepperButtonProps;
   backButtonText?: string;
@@ -53,6 +54,7 @@ export default function Stepper({
   stepContainerClassName,
   contentClassName,
   footerClassName,
+  footerActionsClassName,
   backButtonProps = {},
   nextButtonProps = {},
   backButtonText = 'Back',
@@ -197,6 +199,7 @@ export default function Stepper({
               className={cn(
                 'mt-8 flex gap-3',
                 currentStep === 1 ? 'justify-end' : 'justify-between',
+                footerActionsClassName,
               )}
             >
               {currentStep !== 1 ? (

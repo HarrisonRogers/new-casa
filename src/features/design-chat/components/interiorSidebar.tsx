@@ -22,15 +22,18 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from '@/components/animate-ui/components/radix/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DesignPreferencesSettings } from '@/features/settings/components/designPreferencesSettings';
 
 export function InteriorSidebar() {
   const { isLoaded, user } = useUser();
+  const { setOpenMobile } = useSidebar();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
+  const handleNavigation = () => setOpenMobile(false);
   const displayName =
     user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? 'Account';
 
@@ -40,7 +43,7 @@ export function InteriorSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" tooltip="Interior AI" asChild>
-              <Link to="/">
+              <Link to="/" onClick={handleNavigation}>
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                   <WandSparkles />
                 </div>
@@ -65,7 +68,7 @@ export function InteriorSidebar() {
                 tooltip="Home"
                 asChild
               >
-                <Link to="/dashboard">
+                <Link to="/dashboard" onClick={handleNavigation}>
                   <House />
                   <span>Home</span>
                 </Link>
@@ -77,7 +80,10 @@ export function InteriorSidebar() {
                 tooltip="My designs"
                 asChild
               >
-                <Link to="/dashboard/my-designs">
+                <Link
+                  to="/dashboard/my-designs"
+                  onClick={handleNavigation}
+                >
                   <Images />
                   <span>My designs</span>
                 </Link>
@@ -93,7 +99,10 @@ export function InteriorSidebar() {
                 tooltip="New design"
                 asChild
               >
-                <Link to="/dashboard/new-design">
+                <Link
+                  to="/dashboard/new-design"
+                  onClick={handleNavigation}
+                >
                   <WandSparkles />
                   <span>New design</span>
                 </Link>

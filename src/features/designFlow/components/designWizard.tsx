@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form-start';
 import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
-import { WandSparkles } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
@@ -183,7 +182,8 @@ export function DesignWizard() {
               completeButtonText="Generate design"
               contentClassName="w-full"
               disableStepIndicators
-              footerClassName="border-t border-border/70 pt-0 sm:px-8 lg:px-0"
+              footerActionsClassName="lg:mt-4"
+              footerClassName="border-t border-border/70 pt-0 sm:px-8 lg:border-t-0 lg:px-0"
               initialStep={step}
               nextButtonProps={{
                 className: 'h-10 rounded-full px-5',
@@ -198,7 +198,7 @@ export function DesignWizard() {
                 }
               }}
               onStepChange={setStep}
-              stepCircleContainerClassName="max-w-6xl overflow-hidden rounded-3xl lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none"
+              stepCircleContainerClassName="max-w-6xl overflow-hidden rounded-3xl lg:max-w-none lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none"
               stepContainerClassName="px-5 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-7 lg:px-0 lg:pt-6"
             >
               <Step className="lg:px-0">

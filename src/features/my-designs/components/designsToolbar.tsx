@@ -75,7 +75,7 @@ export function DesignsToolbar({
         </Select>
 
         <div
-          className="flex items-center rounded-xl border border-input bg-card p-1"
+          className="hidden items-center rounded-xl border border-input bg-card p-1 md:flex"
           aria-label="Design layout"
         >
           <Button
