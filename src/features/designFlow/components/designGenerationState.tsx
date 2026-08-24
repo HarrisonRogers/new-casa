@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 
 import MagicRings from '@/components/magicRings';
 import { Button } from '@/components/ui/button';
+import { formatDuration, formatIsoDuration } from '@/lib/formatDate';
 
 const rotatingLoadingMessages = [
   'Reading the room photo and your request…',
@@ -117,8 +118,8 @@ export function DesignGenerationState({
             {!isImageReady ? (
               <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/55 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur-md">
                 <Clock3 className="size-3.5 text-primary" />
-                <time dateTime={`PT${elapsedSeconds}S`}>
-                  {formatElapsedTime(elapsedSeconds)}
+                <time dateTime={formatIsoDuration(elapsedSeconds)}>
+                  {formatDuration(elapsedSeconds)}
                 </time>
                 <span className="text-muted-foreground">elapsed</span>
               </div>
@@ -154,18 +155,4 @@ export function DesignGenerationState({
       </div>
     </main>
   );
-}
-
-function formatElapsedTime(totalSeconds: number) {
-  const hours = Math.floor(totalSeconds / 3_600);
-  const minutes = Math.floor((totalSeconds % 3_600) / 60);
-  const seconds = totalSeconds % 60;
-
-  return hours > 0
-    ? [hours, minutes, seconds]
-        .map((value) => String(value).padStart(2, '0'))
-        .join(':')
-    : [minutes, seconds]
-        .map((value) => String(value).padStart(2, '0'))
-        .join(':');
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { Navigate, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
 import { WandSparkles } from 'lucide-react';
 
@@ -7,7 +7,6 @@ import { api } from '../../../../convex/_generated/api';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { DesignGenerationState } from './designGenerationState';
-import { DesignResultView } from './designResultView';
 
 interface DesignJobViewProps {
   designJobId: string;
@@ -57,20 +56,12 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
     );
   }
 
-  if (
-    job.status === 'completed' &&
-    job.design?.imageUrl &&
-    job.originalImageUrl
-  ) {
+  if (job.status === 'completed' && job.design) {
     return (
-      <DesignResultView
-        generatedImageMediaType={job.design.imageMediaType}
-        generatedImageUrl={job.design.imageUrl}
-        imageAlt={job.design.imageAlt}
-        originalImageUrl={job.originalImageUrl}
-        onStartOver={() =>
-          void navigate({ to: '/dashboard/new-design', replace: true })
-        }
+      <Navigate
+        params={{ designId: job.design._id }}
+        replace
+        to="/dashboard/my-designs/$designId"
       />
     );
   }

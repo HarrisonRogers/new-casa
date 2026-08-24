@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { getImageFileExtension } from '@/lib/imageFile';
 import { cn } from '@/lib/utils';
 
 interface DesignResultViewProps {
@@ -21,12 +22,7 @@ export function DesignResultView({
 }: DesignResultViewProps) {
   const [showOriginal, setShowOriginal] = useState(false);
   const displayedImageUrl = showOriginal ? originalImageUrl : generatedImageUrl;
-  const extension =
-    generatedImageMediaType === 'image/png'
-      ? 'png'
-      : generatedImageMediaType === 'image/webp'
-        ? 'webp'
-        : 'jpg';
+  const extension = getImageFileExtension(generatedImageMediaType);
 
   return (
     <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-neutral-950 text-white">
