@@ -13,7 +13,9 @@ import { useNavigate } from '@tanstack/react-router';
 import type { DesignDetail } from '../../../../convex/designs/validators/designDetail';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/link';
+import { formatDate } from '@/lib/formatDate';
 import { formatCurrency } from '@/lib/formatNumber';
+import { getImageFileExtension } from '@/lib/imageFile';
 import { DesignImageComparison } from './designImageComparison';
 import { DesignDeleteDialog } from './designDeleteDialog';
 
@@ -21,11 +23,43 @@ interface DesignDetailsPageProps {
   design: DesignDetail | null;
 }
 
-const dateFormatter = new Intl.DateTimeFormat('en-NZ', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
+interface DesignFactProps {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}
+
+function DesignFact({ icon, label, value }: DesignFactProps) {
+  return (
+    <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <div className="text-muted-foreground [&_svg]:size-4">{icon}</div>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="ml-auto text-right font-medium text-card-foreground">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function DesignNotFound() {
+  return (
+    <main className="flex min-h-0 flex-1 items-center justify-center px-6 py-10">
+      <div className="max-w-md text-center">
+        <WandSparkles className="mx-auto size-9 text-muted-foreground" />
+        <h1 className="mt-4 font-heading text-2xl font-semibold">
+          Design not found
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          This design does not exist or is not available to your account.
+        </p>
+        <ButtonLink className="mt-6 rounded-full" to="/dashboard/my-designs">
+          <ArrowLeft />
+          Back to my designs
+        </ButtonLink>
+      </div>
+    </main>
+  );
+}
 
 export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
   const navigate = useNavigate();
@@ -34,12 +68,7 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
     return <DesignNotFound />;
   }
 
-  const imageExtension =
-    design.imageMediaType === 'image/png'
-      ? 'png'
-      : design.imageMediaType === 'image/webp'
-        ? 'webp'
-        : 'jpg';
+  const imageExtension = getImageFileExtension(design.imageMediaType);
   const estimateAvailable = design.estimatedTotal > 0;
 
   return (
@@ -169,12 +198,12 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
                 <DesignFact
                   icon={<CalendarDays />}
                   label="Created"
-                  value={dateFormatter.format(design._creationTime)}
+                  value={formatDate(design._creationTime, 'long')}
                 />
                 <DesignFact
                   icon={<CalendarDays />}
                   label="Last updated"
-                  value={dateFormatter.format(design.updatedAt)}
+                  value={formatDate(design.updatedAt, 'long')}
                 />
               </dl>
             </section>
@@ -194,44 +223,6 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
             ) : null}
           </aside>
         </div>
-      </div>
-    </main>
-  );
-}
-
-interface DesignFactProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}
-
-function DesignFact({ icon, label, value }: DesignFactProps) {
-  return (
-    <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-      <div className="text-muted-foreground [&_svg]:size-4">{icon}</div>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="ml-auto text-right font-medium text-card-foreground">
-        {value}
-      </dd>
-    </div>
-  );
-}
-
-function DesignNotFound() {
-  return (
-    <main className="flex min-h-0 flex-1 items-center justify-center px-6 py-10">
-      <div className="max-w-md text-center">
-        <WandSparkles className="mx-auto size-9 text-muted-foreground" />
-        <h1 className="mt-4 font-heading text-2xl font-semibold">
-          Design not found
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          This design does not exist or is not available to your account.
-        </p>
-        <ButtonLink className="mt-6 rounded-full" to="/dashboard/my-designs">
-          <ArrowLeft />
-          Back to my designs
-        </ButtonLink>
       </div>
     </main>
   );

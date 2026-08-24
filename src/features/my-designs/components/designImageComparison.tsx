@@ -8,6 +8,33 @@ import {
   TabsTab,
 } from '@/components/animate-ui/components/base/tabs';
 
+interface ComparisonImageProps {
+  alt: string;
+  imageUrl: string | null;
+  isGenerated?: boolean;
+}
+
+function ComparisonImage({ alt, imageUrl }: ComparisonImageProps) {
+  return (
+    <figure>
+      <div className="relative flex min-h-64 items-center justify-center overflow-hidden bg-neutral-950 sm:min-h-96">
+        {imageUrl ? (
+          <img
+            alt={alt}
+            className="max-h-[min(72vh,56rem)] w-full object-contain"
+            src={imageUrl}
+          />
+        ) : (
+          <div className="flex min-h-64 w-full flex-col items-center justify-center gap-2 text-neutral-400 sm:min-h-96">
+            <ImageOff className="size-6" />
+            <span className="text-sm">Image unavailable</span>
+          </div>
+        )}
+      </div>
+    </figure>
+  );
+}
+
 interface DesignImageComparisonProps {
   generatedImageUrl: string | null;
   imageAlt: string;
@@ -63,32 +90,5 @@ export function DesignImageComparison({
         </TabsPanels>
       </Tabs>
     </section>
-  );
-}
-
-interface ComparisonImageProps {
-  alt: string;
-  imageUrl: string | null;
-  isGenerated?: boolean;
-}
-
-function ComparisonImage({ alt, imageUrl }: ComparisonImageProps) {
-  return (
-    <figure>
-      <div className="relative flex min-h-64 items-center justify-center overflow-hidden bg-neutral-950 sm:min-h-96">
-        {imageUrl ? (
-          <img
-            alt={alt}
-            className="max-h-[min(72vh,56rem)] w-full object-contain"
-            src={imageUrl}
-          />
-        ) : (
-          <div className="flex min-h-64 w-full flex-col items-center justify-center gap-2 text-neutral-400 sm:min-h-96">
-            <ImageOff className="size-6" />
-            <span className="text-sm">Image unavailable</span>
-          </div>
-        )}
-      </div>
-    </figure>
   );
 }

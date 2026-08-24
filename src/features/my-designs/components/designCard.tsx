@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowRight, ImageOff } from 'lucide-react';
 
 import type { DesignListItem } from '../../../../convex/designs/validators/designListItem';
+import { formatDate, formatIsoDateTime } from '@/lib/formatDate';
 import { formatCurrency } from '@/lib/formatNumber';
 import { cn } from '@/lib/utils';
 import type { DesignView } from '../myDesignsTypes';
@@ -10,13 +11,6 @@ type DesignCardProps = {
   design: DesignListItem;
   view: DesignView;
 };
-
-const dateFormatter = new Intl.DateTimeFormat('en-NZ', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 
 export function DesignCard({ design, view }: DesignCardProps) {
   return (
@@ -77,9 +71,9 @@ export function DesignCard({ design, view }: DesignCardProps) {
             <div className="space-y-1">
               <time
                 className="block"
-                dateTime={new Date(design.updatedAt).toISOString()}
+                dateTime={formatIsoDateTime(design.updatedAt)}
               >
-                Updated {dateFormatter.format(design.updatedAt)}
+                Updated {formatDate(design.updatedAt)}
               </time>
               {design.estimatedTotal > 0 ? (
                 <span className="block font-medium text-card-foreground">
