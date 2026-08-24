@@ -1,14 +1,4 @@
-import { WandSparkles } from 'lucide-react';
-
-import { ButtonLink } from '@/components/ui/link';
-
-type MyDesignsHeaderProps = {
-  showCreateAction?: boolean;
-};
-
-export function MyDesignsHeader({
-  showCreateAction = true,
-}: MyDesignsHeaderProps) {
+export function MyDesignsHeader() {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
@@ -22,13 +12,6 @@ export function MyDesignsHeader({
           Revisit the room images generated from your photos and briefs.
         </p>
       </div>
-
-      {showCreateAction ? (
-        <ButtonLink to="/dashboard/new-design" className="w-fit rounded-full">
-          <WandSparkles />
-          Create another design
-        </ButtonLink>
-      ) : null}
     </div>
   );
 }

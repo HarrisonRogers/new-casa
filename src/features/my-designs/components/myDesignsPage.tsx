@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Images, SearchX, WandSparkles } from 'lucide-react';
 
-import { type DesignListItem } from '../../../../convex/designs/validators/designListItem';
+import type { DesignListItem } from '../../../../convex/designs/validators/designListItem';
 import { ButtonLink } from '@/components/ui/link';
 import {
   Empty,
@@ -15,11 +15,8 @@ import { DesignCard } from './designCard';
 import { DesignsPagination } from './designsPagination';
 import { DesignsToolbar } from './designsToolbar';
 import { MyDesignsHeader } from './myDesignsHeader';
-import {
-  designsPageSize,
-  type DesignSort,
-  type DesignView,
-} from '../myDesignsTypes';
+import { designsPageSize } from '../myDesignsTypes';
+import type { DesignSort, DesignView } from '../myDesignsTypes';
 
 type MyDesignsPageProps = {
   designs: Array<DesignListItem>;
@@ -69,7 +66,7 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex w-full max-w-[104rem] flex-col gap-7 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
-        <MyDesignsHeader showCreateAction={designs.length > 0} />
+        <MyDesignsHeader />
 
         {designs.length > 0 ? (
           <>
