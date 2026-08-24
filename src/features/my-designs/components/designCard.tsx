@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, ImageOff } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 
 import type { DesignListItem } from '../../../../convex/designs/validators/designListItem';
 import { formatDate, formatIsoDateTime } from '@/lib/formatDate';
@@ -13,11 +14,24 @@ type DesignCardProps = {
 };
 
 export function DesignCard({ design, view }: DesignCardProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <article>
+    <motion.article
+      whileHover={
+        shouldReduceMotion
+          ? undefined
+          : {
+              scale: 1.01,
+              y: -4,
+            }
+      }
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+      transition={{ type: 'spring', stiffness: 350, damping: 24 }}
+    >
       <Link
         className={cn(
-          'group block overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          'group block overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[border-color,box-shadow] duration-300 ease-out hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none',
           view === 'list' && 'grid sm:grid-cols-[minmax(15rem,22rem)_1fr]',
         )}
         params={{ designId: design._id }}
@@ -34,7 +48,7 @@ export function DesignCard({ design, view }: DesignCardProps) {
             <img
               src={design.imageUrl}
               alt={design.imageAlt}
-              className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              className="size-full object-cover"
             />
           ) : (
             <div className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
@@ -86,11 +100,11 @@ export function DesignCard({ design, view }: DesignCardProps) {
             </div>
             <span className="inline-flex items-center gap-1 font-medium text-primary">
               View design
-              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none" />
             </span>
           </div>
         </div>
       </Link>
-    </article>
+    </motion.article>
   );
 }
