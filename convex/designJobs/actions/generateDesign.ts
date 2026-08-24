@@ -51,7 +51,11 @@ const designAnalysisSchema = z.object({
     ),
 });
 
-function requireSupportedImageMediaType(mediaType: string) {
+type SupportedImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
+
+function requireSupportedImageMediaType(
+  mediaType: string,
+): SupportedImageMediaType {
   if (
     mediaType !== 'image/jpeg' &&
     mediaType !== 'image/png' &&
@@ -65,7 +69,7 @@ function requireSupportedImageMediaType(mediaType: string) {
 
 function matchesImageMediaType(
   bytes: Uint8Array,
-  mediaType: 'image/jpeg' | 'image/png' | 'image/webp',
+  mediaType: SupportedImageMediaType,
 ) {
   if (mediaType === 'image/jpeg') {
     return (
@@ -122,19 +126,41 @@ export const generate = internalAction({
         throw new Error('The original room image is no longer available');
       }
 
+      const originalImageMediaType = requireSupportedImageMediaType(
+        originalImage.type,
+      );
+      const originalImageBytes = new Uint8Array(
+        await originalImage.arrayBuffer(),
+      );
       const styleDirection = input.styleName
         ? `Style direction: ${input.styleName}.`
         : '';
       const formattedBudget = formatBudget(input.region, input.budget);
-      const imagePrompt = `Edit the user's room photo to match their request.
+      const country = countryOptions.find(
+        (option) => option.name === input.region,
+      );
+
+      if (!country) {
+        throw new Error('The design region is not supported');
+      }
+
+      const imagePrompt = `Edit the user's original room photo to match their request.
 
 User request:
 ${input.brief}
 
 ${styleDirection}
 
-Budget: ${formattedBudget} total for this room redesign.
-Design the room so furniture, finishes, and accessories look realistically achievable at this spend. Match material quality, furniture completeness, and decorative density to the budget. A lower budget should look simpler and more affordable, not sparse or unfinished. A higher budget can look more refined. Do not add luxury pieces that would clearly exceed this budget, and do not make the room look more expensive than this amount can support.
+BUDGET CONSTRAINT — THIS IS MANDATORY:
+DO NOT EXCEED THIS BUDGET: ${formattedBudget}.
+
+Before rendering, internally decide which changes the budget can support. The combined typical retail cost in ${input.region} of every visible addition or replacement must be no more than ${formattedBudget}.
+- If the full request cannot be achieved within ${formattedBudget}, scale back the scope before rendering. A simpler complete design is better than an over-budget design.
+- Keep and reuse suitable furniture, surfaces, and fixtures already present in the original room whenever that preserves budget.
+- Use attainable lower-to-mid-market furniture, lighting, textiles, decor, and finish materials.
+- Do not add custom millwork, premium designer furniture, luxury stone, high-end fixtures, or excessive decor unless the total design still stays within ${formattedBudget}.
+- Do not render any new item or finish unless it can realistically fit within the remaining budget alongside all other visible changes.
+- The budget is a hard maximum, not a target or suggestion. Never design a room that would cost more than ${formattedBudget} to recreate.
 
 Hard requirements:
 - Preserve the original camera position, perspective, walls, ceiling, floor, doors, windows, built-ins, and natural lighting direction.
@@ -145,7 +171,7 @@ Hard requirements:
         model: getRoomRenderingModel(),
         prompt: {
           text: imagePrompt,
-          images: [new Uint8Array(await originalImage.arrayBuffer())],
+          images: [originalImageBytes],
         },
         size: '1536x1024',
         providerOptions: {
@@ -166,14 +192,6 @@ Hard requirements:
         throw new Error('The generated room image was invalid');
       }
 
-      const country = countryOptions.find(
-        (option) => option.name === input.region,
-      );
-
-      if (!country) {
-        throw new Error('The design region is not supported');
-      }
-
       const analysisConfiguration = getCoordinatorConfiguration();
       const analysisResult = await generateText({
         model: analysisConfiguration.model,
@@ -189,14 +207,17 @@ Hard requirements:
             content: [
               {
                 type: 'text',
-                text: `Review the generated interior design image and return saved-project metadata plus a realistic estimate for recreating the visible design.
+                text: `Compare the original room with the generated design and return saved-project metadata plus a realistic estimate for recreating only the visible changes.
+
+The attached files are, in order:
+1. The original room before redesign.
+2. The generated redesign to assess.
 
 Design brief:
 ${input.brief}
 
 Shopping region: ${input.region}
 Currency: ${country.currency}
-User's room budget: ${formattedBudget}
 ${styleDirection}
 
 Requirements:
@@ -204,13 +225,22 @@ Requirements:
 - Do not copy the brief or use a generic title such as "Room Redesign".
 - The summary must be 1–2 concise sentences grounded in both the brief and the rendered room. Do not claim that exact products have already been matched.
 - estimatedTotal must be one whole-number estimate in ${country.currency}, not a range.
-- Estimate typical regional retail costs for the furniture, lighting, textiles, decor, and visible finish materials needed to recreate the rendered changes.
+- Estimate typical lower-to-mid-market regional retail costs for furniture, lighting, textiles, decor, and finish materials that were added or visibly replaced in the generated redesign.
+- Compare the two images carefully. An item or finish already present and substantially unchanged in the original room has zero cost and must not be included.
+- If it is unclear whether something changed, exclude it rather than pricing the entire room.
 - Exclude delivery, professional labor, and major structural work.
-- Treat the user's budget as context, not as the answer. Infer the estimate from what is visibly present and do not simply repeat the budget.
-- Do not invent invisible work or premium brands that cannot be identified from the image.`,
+- Estimate independently from the image comparison. Do not cap, reduce, or alter the estimate to fit an assumed budget.
+- Do not invent invisible work or assume premium brands that cannot be identified from the images.`,
               },
               {
                 type: 'file',
+                filename: 'original-room',
+                mediaType: originalImageMediaType,
+                data: originalImageBytes,
+              },
+              {
+                type: 'file',
+                filename: 'generated-redesign',
                 mediaType: finalImageMediaType,
                 data: imageBytes,
               },
