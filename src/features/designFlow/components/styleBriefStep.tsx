@@ -1,10 +1,8 @@
 import { Check, Sparkles } from 'lucide-react';
 
 import { Textarea } from '@/components/ui/textarea';
-import {
-  styleOptions,
-  type StyleOption,
-} from '@/features/design-chat/styleOptions';
+import { styleOptions } from '@/features/design-chat/styleOptions';
+import type { StyleOption } from '@/features/design-chat/styleOptions';
 import { cn } from '@/lib/utils';
 
 interface StyleBriefStepProps {
@@ -76,13 +74,10 @@ export function StyleBriefStep({
       </div>
 
       <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-3 flex items-center">
           <label className="text-sm font-semibold" htmlFor="design-brief">
             Your design brief
           </label>
-          <span className="text-[11px] text-muted-foreground">
-            {brief.length.toLocaleString()} / 4,000
-          </span>
         </div>
         <Textarea
           id="design-brief"

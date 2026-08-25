@@ -48,20 +48,6 @@ export function DesignImageComparison({
 }: DesignImageComparisonProps) {
   return (
     <section className="contents" aria-labelledby="comparison-heading">
-      <div className="flex items-end justify-between gap-4 xl:col-start-1 xl:row-start-1">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            Before and after
-          </p>
-          <h2
-            className="mt-1 font-heading text-xl font-semibold"
-            id="comparison-heading"
-          >
-            See the transformation
-          </h2>
-        </div>
-      </div>
-
       <Tabs className="contents" defaultValue="design">
         <TabsList
           aria-label="Choose a room image"

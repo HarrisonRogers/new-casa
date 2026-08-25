@@ -84,33 +84,21 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
             <ArrowLeft />
             All designs
           </ButtonLink>
-          <div className="flex flex-wrap items-center gap-2">
-            {design.imageUrl ? (
-              <Button
-                className="rounded-full"
-                render={
-                  <a
-                    download={`${design.title}.${imageExtension}`}
-                    href={design.imageUrl}
-                  />
-                }
-                variant="outline"
-              >
-                <Download />
-                Download design
-              </Button>
-            ) : null}
-            <DesignDeleteDialog
-              designId={design._id}
-              designTitle={design.title}
-              onDeleted={() => {
-                void navigate({
-                  to: '/dashboard/my-designs',
-                  replace: true,
-                });
-              }}
-            />
-          </div>
+          {design.imageUrl ? (
+            <Button
+              className="rounded-full"
+              render={
+                <a
+                  download={`${design.title}.${imageExtension}`}
+                  href={design.imageUrl}
+                />
+              }
+              variant="outline"
+            >
+              <Download />
+              Download design
+            </Button>
+          ) : null}
         </div>
 
         <header className="max-w-4xl">
@@ -120,9 +108,6 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
           <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
             {design.title}
           </h1>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
-            {design.summary}
-          </p>
         </header>
 
         <div className="grid min-w-0 items-start gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,0.8fr)]">
@@ -132,7 +117,11 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
             originalImageUrl={design.originalImageUrl}
           />
 
-          <section className="mt-3 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 xl:col-start-1 xl:row-start-4">
+          <p className="mt-3 max-w-4xl text-sm leading-7 text-muted-foreground sm:text-base xl:col-start-1 xl:row-start-4">
+            {design.summary}
+          </p>
+
+          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 xl:col-start-1 xl:row-start-5">
             <div className="flex items-center gap-2 text-primary">
               <WandSparkles className="size-4" />
               <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
@@ -222,6 +211,19 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
               </section>
             ) : null}
           </aside>
+        </div>
+
+        <div className="flex justify-end border-t border-border pt-7">
+          <DesignDeleteDialog
+            designId={design._id}
+            designTitle={design.title}
+            onDeleted={() => {
+              void navigate({
+                to: '/dashboard/my-designs',
+                replace: true,
+              });
+            }}
+          />
         </div>
       </div>
     </main>
