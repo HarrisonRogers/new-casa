@@ -51,6 +51,20 @@ export const Route = createRootRouteWithContext<{
         rel: 'stylesheet',
         href: appCss,
       },
+      {
+        rel: 'icon',
+        href: '/favicon.ico',
+        type: 'image/x-icon',
+      },
+      {
+        rel: 'apple-touch-icon',
+        href: '/logo192.png',
+        sizes: '192x192',
+      },
+      {
+        rel: 'manifest',
+        href: '/manifest.json',
+      },
     ],
   }),
   beforeLoad: async ({ context, location }) => {
