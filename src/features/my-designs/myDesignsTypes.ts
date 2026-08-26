@@ -8,10 +8,6 @@ export const designSortOptions = [
 
 export type DesignSort = (typeof designSortOptions)[number]['value'];
 
-const designViewOptions = ['grid', 'list'] as const;
-
-export type DesignView = (typeof designViewOptions)[number];
-
 export function isDesignSort(value: unknown): value is DesignSort {
   return designSortOptions.some((option) => option.value === value);
 }

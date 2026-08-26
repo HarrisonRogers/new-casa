@@ -17,13 +17,12 @@ export function MyDesignsPending() {
           <div className="flex items-center justify-end gap-2">
             <Skeleton className="mr-auto h-3 w-14 lg:mr-1" />
             <Skeleton className="h-10 w-40 rounded-xl" />
-            <Skeleton className="h-10 w-18 rounded-xl" />
           </div>
         </div>
 
         <section
           aria-label="Loading saved designs"
-          className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-5"
         >
           {Array.from({ length: designsPageSize }, (_, index) => (
             <DesignCardSkeleton key={index} />

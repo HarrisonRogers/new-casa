@@ -10,13 +10,12 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { cn } from '@/lib/utils';
 import { DesignCard } from './designCard';
 import { DesignsPagination } from './designsPagination';
 import { DesignsToolbar } from './designsToolbar';
 import { MyDesignsHeader } from './myDesignsHeader';
 import { designsPageSize } from '../myDesignsTypes';
-import type { DesignSort, DesignView } from '../myDesignsTypes';
+import type { DesignSort } from '../myDesignsTypes';
 
 type MyDesignsPageProps = {
   designs: Array<DesignListItem>;
@@ -25,7 +24,6 @@ type MyDesignsPageProps = {
 export function MyDesignsPage({ designs }: MyDesignsPageProps) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<DesignSort>('recent');
-  const [view, setView] = useState<DesignView>('grid');
   const [page, setPage] = useState(1);
 
   const visibleDesigns = useMemo(() => {
@@ -74,7 +72,6 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
               resultCount={visibleDesigns.length}
               search={search}
               sort={sort}
-              view={view}
               onSearchChange={(value) => {
                 setSearch(value);
                 setPage(1);
@@ -83,22 +80,16 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
                 setSort(value);
                 setPage(1);
               }}
-              onViewChange={setView}
             />
 
             {visibleDesigns.length > 0 ? (
               <>
                 <section
                   aria-label="Saved designs"
-                  className={cn(
-                    'grid gap-5',
-                    view === 'grid'
-                      ? 'md:grid-cols-2 lg:grid-cols-3'
-                      : 'grid-cols-1',
-                  )}
+                  className="grid grid-cols-1 gap-5"
                 >
                   {pagedDesigns.map((design) => (
-                    <DesignCard key={design._id} design={design} view={view} />
+                    <DesignCard key={design._id} design={design} />
                   ))}
                 </section>
 

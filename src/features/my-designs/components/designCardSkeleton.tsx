@@ -4,9 +4,9 @@ export function DesignCardSkeleton() {
   return (
     <article
       aria-hidden="true"
-      className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+      className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid md:grid-cols-[minmax(15rem,22rem)_1fr]"
     >
-      <Skeleton className="aspect-2/1 w-full rounded-none" />
+      <Skeleton className="aspect-2/1 w-full rounded-none md:aspect-auto md:min-h-52" />
 
       <div className="flex flex-col gap-4 p-4 sm:p-5">
         <div>
