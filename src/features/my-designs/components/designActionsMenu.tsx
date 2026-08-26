@@ -5,6 +5,7 @@ import {
   Globe2,
   LoaderCircle,
   LockKeyhole,
+  LockKeyholeOpen,
   Trash2,
 } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
@@ -75,19 +76,20 @@ export function DesignActionsMenu({
       onPointerDown={(event) => event.stopPropagation()}
     >
       <span
+        aria-label={isPublic ? 'Public design' : 'Private design'}
         className={cn(
-          'inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold shadow-md backdrop-blur-sm',
+          'inline-flex size-8 items-center justify-center rounded-full border shadow-md backdrop-blur-sm',
           isPublic
             ? 'border-primary/35 bg-primary/90 text-primary-foreground'
             : 'border-white/40 bg-background/90 text-foreground',
         )}
+        title={isPublic ? 'Public design' : 'Private design'}
       >
         {isPublic ? (
-          <Globe2 aria-hidden="true" className="size-3.5" />
+          <LockKeyholeOpen aria-hidden="true" className="size-3.5" />
         ) : (
           <LockKeyhole aria-hidden="true" className="size-3.5" />
         )}
-        {isPublic ? 'Public' : 'Private'}
       </span>
 
       <DropdownMenu.Root>
