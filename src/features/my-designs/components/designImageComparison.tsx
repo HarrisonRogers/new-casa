@@ -36,12 +36,14 @@ function ComparisonImage({ alt, imageUrl }: ComparisonImageProps) {
 }
 
 interface DesignImageComparisonProps {
+  actions?: React.ReactNode;
   generatedImageUrl: string | null;
   imageAlt: string;
   originalImageUrl: string | null;
 }
 
 export function DesignImageComparison({
+  actions,
   generatedImageUrl,
   imageAlt,
   originalImageUrl,
@@ -59,7 +61,10 @@ export function DesignImageComparison({
           </TabsTab>
           <TabsTab value="original">Original room</TabsTab>
         </TabsList>
-        <TabsPanels className="min-w-0 overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm xl:col-start-1 xl:row-start-3">
+        <TabsPanels className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm xl:col-start-1 xl:row-start-3">
+          {actions ? (
+            <div className="absolute top-3 right-3 z-20">{actions}</div>
+          ) : null}
           <TabsPanel value="design">
             <ComparisonImage
               alt={imageAlt}

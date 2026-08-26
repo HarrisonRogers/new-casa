@@ -7,6 +7,7 @@ import { formatDate, formatIsoDateTime } from '@/lib/formatDate';
 import { formatCurrency } from '@/lib/formatNumber';
 import { cn } from '@/lib/utils';
 import type { DesignView } from '../myDesignsTypes';
+import { DesignActionsMenu } from './designActionsMenu';
 
 type DesignCardProps = {
   design: DesignListItem;
@@ -18,6 +19,7 @@ export function DesignCard({ design, view }: DesignCardProps) {
 
   return (
     <motion.article
+      className="relative isolate"
       whileHover={
         shouldReduceMotion
           ? undefined
@@ -59,7 +61,7 @@ export function DesignCard({ design, view }: DesignCardProps) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-5">
-          <div className="min-w-0">
+          <div className={cn('min-w-0', view === 'list' && 'sm:pr-40')}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="truncate font-heading text-lg font-semibold text-card-foreground">
@@ -105,6 +107,13 @@ export function DesignCard({ design, view }: DesignCardProps) {
           </div>
         </div>
       </Link>
+
+      <DesignActionsMenu
+        className="absolute top-3 right-3 z-20"
+        designId={design._id}
+        designTitle={design.title}
+        isPublic={design.public}
+      />
     </motion.article>
   );
 }

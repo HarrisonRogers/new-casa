@@ -17,7 +17,7 @@ import { formatDate } from '@/lib/formatDate';
 import { formatCurrency } from '@/lib/formatNumber';
 import { getImageFileExtension } from '@/lib/imageFile';
 import { DesignImageComparison } from './designImageComparison';
-import { DesignDeleteDialog } from './designDeleteDialog';
+import { DesignActionsMenu } from './designActionsMenu';
 
 interface DesignDetailsPageProps {
   design: DesignDetail | null;
@@ -112,6 +112,19 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
 
         <div className="grid min-w-0 items-start gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,0.8fr)]">
           <DesignImageComparison
+            actions={
+              <DesignActionsMenu
+                designId={design._id}
+                designTitle={design.title}
+                isPublic={design.public}
+                onDeleted={() => {
+                  void navigate({
+                    to: '/dashboard/my-designs',
+                    replace: true,
+                  });
+                }}
+              />
+            }
             generatedImageUrl={design.imageUrl}
             imageAlt={design.imageAlt}
             originalImageUrl={design.originalImageUrl}
@@ -211,19 +224,6 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
               </section>
             ) : null}
           </aside>
-        </div>
-
-        <div className="flex justify-end border-t border-border pt-7">
-          <DesignDeleteDialog
-            designId={design._id}
-            designTitle={design.title}
-            onDeleted={() => {
-              void navigate({
-                to: '/dashboard/my-designs',
-                replace: true,
-              });
-            }}
-          />
         </div>
       </div>
     </main>

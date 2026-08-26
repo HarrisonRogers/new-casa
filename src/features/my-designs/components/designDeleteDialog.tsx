@@ -26,7 +26,10 @@ import { cn } from '@/lib/utils';
 type DesignDeleteDialogProps = {
   designId: Id<'designs'>;
   designTitle: string;
+  open?: boolean;
+  showTrigger?: boolean;
   onDeleted?: () => void;
+  onOpenChange?: (open: boolean) => void;
 };
 
 const requiredConfirmation = 'delete';
@@ -37,10 +40,20 @@ const deleteConfirmationSchema = z.object({
 export function DesignDeleteDialog({
   designId,
   designTitle,
+  open,
+  showTrigger = true,
   onDeleted,
+  onOpenChange,
 }: DesignDeleteDialogProps) {
   const deleteDesign = useMutation(api.designs.mutations.deleteDesign.remove);
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalIsOpen, setInternalIsOpen] = useState(false);
+  const isOpen = open ?? internalIsOpen;
+
+  function setIsOpen(nextIsOpen: boolean) {
+    setInternalIsOpen(nextIsOpen);
+    onOpenChange?.(nextIsOpen);
+  }
+
   const form = useForm({
     defaultValues: {
       confirmation: '',
@@ -89,17 +102,19 @@ export function DesignDeleteDialog({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
-      <AlertDialogTrigger
-        aria-label={`Delete ${designTitle}`}
-        className={cn(
-          buttonVariants({ variant: 'destructive', size: 'sm' }),
-          'rounded-full',
-        )}
-        title={`Delete ${designTitle}`}
-      >
-        <Trash2 />
-        Delete design
-      </AlertDialogTrigger>
+      {showTrigger ? (
+        <AlertDialogTrigger
+          aria-label={`Delete ${designTitle}`}
+          className={cn(
+            buttonVariants({ variant: 'destructive', size: 'sm' }),
+            'rounded-full',
+          )}
+          title={`Delete ${designTitle}`}
+        >
+          <Trash2 />
+          Delete design
+        </AlertDialogTrigger>
+      ) : null}
 
       <AlertDialogContent>
         <form
