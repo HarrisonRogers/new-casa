@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowRight, ImageOff } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 
-import type { DesignListItem } from '../../../../convex/designs/validators/designListItem';
+import type { DesignListItem } from '../../../../convex/designs/validators/design';
 import { formatDate, formatIsoDateTime } from '@/lib/formatDate';
 import { formatCurrency } from '@/lib/formatNumber';
 import { cn } from '@/lib/utils';

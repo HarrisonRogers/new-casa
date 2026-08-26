@@ -25,8 +25,7 @@ import type * as designs_functions_requireDesignOwner from "../designs/functions
 import type * as designs_mutations_deleteDesign from "../designs/mutations/deleteDesign.js";
 import type * as designs_queries_getCurrentUserDesign from "../designs/queries/getCurrentUserDesign.js";
 import type * as designs_queries_listCurrentUserDesigns from "../designs/queries/listCurrentUserDesigns.js";
-import type * as designs_validators_designDetail from "../designs/validators/designDetail.js";
-import type * as designs_validators_designListItem from "../designs/validators/designListItem.js";
+import type * as designs_validators_design from "../designs/validators/design.js";
 import type * as schema_designJobs from "../schema/designJobs.js";
 import type * as schema_designs from "../schema/designs.js";
 import type * as schema_products from "../schema/products.js";
@@ -64,8 +63,7 @@ declare const fullApi: ApiFromModules<{
   "designs/mutations/deleteDesign": typeof designs_mutations_deleteDesign;
   "designs/queries/getCurrentUserDesign": typeof designs_queries_getCurrentUserDesign;
   "designs/queries/listCurrentUserDesigns": typeof designs_queries_listCurrentUserDesigns;
-  "designs/validators/designDetail": typeof designs_validators_designDetail;
-  "designs/validators/designListItem": typeof designs_validators_designListItem;
+  "designs/validators/design": typeof designs_validators_design;
   "schema/designJobs": typeof schema_designJobs;
   "schema/designs": typeof schema_designs;
   "schema/products": typeof schema_products;

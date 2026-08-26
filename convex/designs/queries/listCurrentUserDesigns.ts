@@ -3,7 +3,7 @@ import { v } from 'convex/values';
 import { query } from '../../_generated/server';
 import { getUserByTokenIdentifier } from '../../users/functions/getUserByTokenIdentifier';
 import { requireUserIdentity } from '../../users/functions/requireUserIdentity';
-import { designListItemValidator } from '../validators/designListItem';
+import { designListItemValidator } from '../validators/design';
 
 const maximumDesigns = 50;
 
@@ -29,6 +29,8 @@ export const list = query({
     return await Promise.all(
       designs.map(async (design) => ({
         _id: design._id,
+        public: design.public ?? false,
+        likes: design.likes ?? 0,
         title: design.title,
         concept: design.concept,
         styleName: design.styleName,

@@ -7,8 +7,10 @@ import {
   imageMediaTypeValidator,
 } from './shared';
 
-export const designs = defineTable({
+export const designFieldsValidator = v.object({
   userId: v.id('users'),
+  public: v.optional(v.boolean()),
+  likes: v.optional(v.number()),
   title: v.string(),
   concept: v.string(),
   summary: v.string(),
@@ -23,6 +25,8 @@ export const designs = defineTable({
   warnings: v.array(v.string()),
   saveKey: v.string(),
   updatedAt: v.number(),
-})
+});
+
+export const designs = defineTable(designFieldsValidator)
   .index('by_userId_and_updatedAt', ['userId', 'updatedAt'])
   .index('by_userId_and_saveKey', ['userId', 'saveKey']);

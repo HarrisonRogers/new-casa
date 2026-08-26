@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 
 import { query } from '../../_generated/server';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
-import { designDetailValidator } from '../validators/designDetail';
+import { designDetailValidator } from '../validators/design';
 
 export const get = query({
   args: {
@@ -31,6 +31,8 @@ export const get = query({
     return {
       _id: design._id,
       _creationTime: design._creationTime,
+      public: design.public ?? false,
+      likes: design.likes ?? 0,
       title: design.title,
       concept: design.concept,
       summary: design.summary,

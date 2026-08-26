@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Images, SearchX, WandSparkles } from 'lucide-react';
 
-import type { DesignListItem } from '../../../../convex/designs/validators/designListItem';
+import type { DesignListItem } from '../../../../convex/designs/validators/design';
 import { ButtonLink } from '@/components/ui/link';
 import {
   Empty,

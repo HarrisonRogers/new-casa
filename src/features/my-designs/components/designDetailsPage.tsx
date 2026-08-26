@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 
-import type { DesignDetail } from '../../../../convex/designs/validators/designDetail';
+import type { DesignDetail } from '../../../../convex/designs/validators/design';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/link';
 import { formatDate } from '@/lib/formatDate';

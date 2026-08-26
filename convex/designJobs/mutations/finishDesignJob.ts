@@ -160,7 +160,11 @@ export const finish = internalMutation({
         await ctx.storage.delete(existingDesign.finalImageStorageId);
       }
     } else {
-      designId = await ctx.db.insert('designs', designResult);
+      designId = await ctx.db.insert('designs', {
+        ...designResult,
+        public: false,
+        likes: 0,
+      });
     }
 
     await ctx.db.patch(job._id, {
