@@ -8,9 +8,6 @@ export function MyDesignsHeader() {
         <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           My designs
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-          Revisit the room images generated from your photos and briefs.
-        </p>
       </div>
     </div>
   );

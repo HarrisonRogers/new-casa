@@ -34,5 +34,20 @@ export const designListItemValidator = designDetailValidator.omit(
   'warnings',
 );
 
+export const showcaseDesignValidator = v.object({
+  _id: v.id('designs'),
+  _creationTime: v.number(),
+  title: v.string(),
+  concept: v.string(),
+  styleName: v.optional(v.string()),
+  imageUrl: v.union(v.string(), v.null()),
+  imageAlt: v.string(),
+  estimatedTotal: v.number(),
+  currency: designFieldsValidator.fields.currency,
+  likes: v.number(),
+  viewerHasUpvoted: v.boolean(),
+});
+
 export type DesignDetail = Infer<typeof designDetailValidator>;
 export type DesignListItem = Infer<typeof designListItemValidator>;
+export type ShowcaseDesign = Infer<typeof showcaseDesignValidator>;

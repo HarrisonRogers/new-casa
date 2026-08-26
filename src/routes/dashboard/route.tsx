@@ -10,19 +10,6 @@ import { AuthGate } from '@/features/auth/components/authGate';
 import { DashboardHeader } from '@/features/dashboard/components/dashboardHeader';
 import { InteriorSidebar } from '@/features/design-chat/components/interiorSidebar';
 
-export const Route = createFileRoute('/dashboard')({
-  loader: async ({ context }) => {
-    if (!context.userId) {
-      return;
-    }
-
-    await context.queryClient.ensureQueryData(
-      convexQuery(api.users.queries.getCurrentUser.get, {}),
-    );
-  },
-  component: DashboardLayout,
-});
-
 function DashboardLayout() {
   return (
     <AuthGate>
@@ -38,3 +25,17 @@ function DashboardLayout() {
     </AuthGate>
   );
 }
+
+export const Route = createFileRoute('/dashboard')({
+  loader: async ({ context }) => {
+    if (!context.userId) {
+      return;
+    }
+
+    await context.queryClient.query({
+      ...convexQuery(api.users.queries.getCurrentUser.get, {}),
+      staleTime: 'static',
+    });
+  },
+  component: DashboardLayout,
+});

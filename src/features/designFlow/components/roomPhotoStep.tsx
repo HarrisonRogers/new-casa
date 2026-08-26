@@ -9,6 +9,21 @@ import { maximumOriginalImageBytes } from '../../../../shared/designJobRequest';
 
 const acceptedImageTypes = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
+function readFileAsDataUrl(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => resolve(String(reader.result)));
+    reader.addEventListener('error', () => reject(reader.error));
+    reader.readAsDataURL(file);
+  });
+}
+
+function isAcceptedImageType(
+  mediaType: string,
+): mediaType is RoomPhoto['mediaType'] {
+  return acceptedImageTypes.some((accepted) => accepted === mediaType);
+}
+
 interface RoomPhotoStepProps {
   photo: RoomPhoto | null;
   onChange: (photo: RoomPhoto | null) => void;
@@ -79,11 +94,6 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
         <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Show us the room you want to redesign
         </h1>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
-          Use a clear, well-lit photo that shows as much of the room as
-          possible. Drag it here, choose a file, or paste an image from your
-          clipboard.
-        </p>
       </div>
 
       <input
@@ -101,7 +111,7 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
       />
 
       {photo ? (
-        <div className="relative h-80 overflow-hidden rounded-3xl border border-border bg-muted shadow-sm sm:h-96 lg:h-[28rem]">
+        <div className="relative h-80 overflow-hidden rounded-3xl border border-border bg-muted shadow-sm sm:h-96 lg:h-112">
           <img
             src={photo.url}
             alt="Room selected for redesign"
@@ -137,7 +147,7 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
       ) : (
         <button
           className={cn(
-            'group flex h-80 w-full flex-col items-center justify-center rounded-3xl border border-dashed px-6 py-12 text-center transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 sm:h-96 lg:h-[28rem]',
+            'group flex h-80 w-full flex-col items-center justify-center rounded-3xl border border-dashed px-6 py-12 text-center transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 sm:h-96 lg:h-112',
             isDragging
               ? 'scale-[1.01] border-primary bg-primary/10'
               : 'border-border bg-card hover:border-primary/45 hover:bg-primary/[0.035]',
@@ -182,19 +192,4 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
       ) : null}
     </div>
   );
-}
-
-function readFileAsDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener('load', () => resolve(String(reader.result)));
-    reader.addEventListener('error', () => reject(reader.error));
-    reader.readAsDataURL(file);
-  });
-}
-
-function isAcceptedImageType(
-  mediaType: string,
-): mediaType is RoomPhoto['mediaType'] {
-  return acceptedImageTypes.some((accepted) => accepted === mediaType);
 }

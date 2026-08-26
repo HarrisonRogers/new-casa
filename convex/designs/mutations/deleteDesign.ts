@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 
+import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
 import { requireDesignOwner } from '../functions/requireDesignOwner';
 
@@ -33,6 +34,14 @@ export const remove = mutation({
     }
 
     await ctx.db.delete('designs', design._id);
+
+    // Votes are separate per-user records. Clear them after the design is gone;
+    // the cleanup mutation batches itself to stay within transaction limits.
+    await ctx.scheduler.runAfter(
+      0,
+      internal.designVotes.mutations.deleteDesignVotes.removeForDesign,
+      { designId: design._id },
+    );
 
     return null;
   },

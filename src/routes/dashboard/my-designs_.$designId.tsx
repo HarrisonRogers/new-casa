@@ -18,7 +18,10 @@ export const Route = createFileRoute('/dashboard/my-designs_/$designId')({
       return;
     }
 
-    await context.queryClient.ensureQueryData(getDesignQuery(params.designId));
+    await context.queryClient.query({
+      ...getDesignQuery(params.designId),
+      staleTime: 'static',
+    });
   },
   pendingMs: 0,
   pendingMinMs: 300,

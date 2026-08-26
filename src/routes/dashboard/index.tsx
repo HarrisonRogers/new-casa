@@ -1,9 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard/')({
-  component: DashboardHome,
+  beforeLoad: () => {
+    throw redirect({ to: '/dashboard/showcase' });
+  },
 });
-
-function DashboardHome() {
-  return <main>home</main>;
-}

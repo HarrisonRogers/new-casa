@@ -14,6 +14,7 @@ import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardMyDesignsRouteImport } from './routes/dashboard/my-designs'
 import { Route as DashboardNewDesignRouteImport } from './routes/dashboard/new-design'
+import { Route as DashboardShowcaseRouteImport } from './routes/dashboard/showcase'
 import { Route as DashboardMyDesignsDesignIdRouteImport } from './routes/dashboard/my-designs_.$designId'
 import { Route as DashboardNewDesignDesignJobIdRouteImport } from './routes/dashboard/new-design_.$designJobId'
 
@@ -42,6 +43,11 @@ const DashboardNewDesignRoute = DashboardNewDesignRouteImport.update({
   path: '/new-design',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardShowcaseRoute = DashboardShowcaseRouteImport.update({
+  id: '/showcase',
+  path: '/showcase',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardMyDesignsDesignIdRoute =
   DashboardMyDesignsDesignIdRouteImport.update({
     id: '/my-designs_/$designId',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/dashboard/my-designs': typeof DashboardMyDesignsRoute
   '/dashboard/new-design': typeof DashboardNewDesignRoute
+  '/dashboard/showcase': typeof DashboardShowcaseRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/my-designs/$designId': typeof DashboardMyDesignsDesignIdRoute
   '/dashboard/new-design/$designJobId': typeof DashboardNewDesignDesignJobIdRoute
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard/my-designs': typeof DashboardMyDesignsRoute
   '/dashboard/new-design': typeof DashboardNewDesignRoute
+  '/dashboard/showcase': typeof DashboardShowcaseRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/my-designs/$designId': typeof DashboardMyDesignsDesignIdRoute
   '/dashboard/new-design/$designJobId': typeof DashboardNewDesignDesignJobIdRoute
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/dashboard/my-designs': typeof DashboardMyDesignsRoute
   '/dashboard/new-design': typeof DashboardNewDesignRoute
+  '/dashboard/showcase': typeof DashboardShowcaseRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/my-designs_/$designId': typeof DashboardMyDesignsDesignIdRoute
   '/dashboard/new-design_/$designJobId': typeof DashboardNewDesignDesignJobIdRoute
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
+    | '/dashboard/showcase'
     | '/dashboard/'
     | '/dashboard/my-designs/$designId'
     | '/dashboard/new-design/$designJobId'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
+    | '/dashboard/showcase'
     | '/dashboard'
     | '/dashboard/my-designs/$designId'
     | '/dashboard/new-design/$designJobId'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
+    | '/dashboard/showcase'
     | '/dashboard/'
     | '/dashboard/my-designs_/$designId'
     | '/dashboard/new-design_/$designJobId'
@@ -153,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardNewDesignRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/showcase': {
+      id: '/dashboard/showcase'
+      path: '/showcase'
+      fullPath: '/dashboard/showcase'
+      preLoaderRoute: typeof DashboardShowcaseRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/my-designs_/$designId': {
       id: '/dashboard/my-designs_/$designId'
       path: '/my-designs/$designId'
@@ -173,6 +192,7 @@ declare module '@tanstack/react-router' {
 interface DashboardRouteRouteChildren {
   DashboardMyDesignsRoute: typeof DashboardMyDesignsRoute
   DashboardNewDesignRoute: typeof DashboardNewDesignRoute
+  DashboardShowcaseRoute: typeof DashboardShowcaseRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardMyDesignsDesignIdRoute: typeof DashboardMyDesignsDesignIdRoute
   DashboardNewDesignDesignJobIdRoute: typeof DashboardNewDesignDesignJobIdRoute
@@ -181,6 +201,7 @@ interface DashboardRouteRouteChildren {
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardMyDesignsRoute: DashboardMyDesignsRoute,
   DashboardNewDesignRoute: DashboardNewDesignRoute,
+  DashboardShowcaseRoute: DashboardShowcaseRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardMyDesignsDesignIdRoute: DashboardMyDesignsDesignIdRoute,
   DashboardNewDesignDesignJobIdRoute: DashboardNewDesignDesignJobIdRoute,

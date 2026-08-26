@@ -28,5 +28,7 @@ export const designFieldsValidator = v.object({
 });
 
 export const designs = defineTable(designFieldsValidator)
+  .index('by_public', ['public'])
+  .index('by_public_and_likes', ['public', 'likes'])
   .index('by_userId_and_updatedAt', ['userId', 'updatedAt'])
   .index('by_userId_and_saveKey', ['userId', 'saveKey']);

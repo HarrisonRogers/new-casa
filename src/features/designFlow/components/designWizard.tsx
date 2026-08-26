@@ -157,7 +157,7 @@ export function DesignWizard() {
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-background">
-      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:max-w-none lg:px-10 lg:py-8 xl:px-12">
+      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:max-w-none xl:px-12">
         <form.Subscribe
           selector={(state) =>
             [

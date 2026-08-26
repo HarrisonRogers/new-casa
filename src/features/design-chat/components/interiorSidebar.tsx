@@ -2,7 +2,7 @@ import { UserButton, useUser } from '@clerk/tanstack-react-start';
 import { Link, useRouterState } from '@tanstack/react-router';
 import {
   CircleHelp,
-  House,
+  GalleryVerticalEnd,
   Images,
   MoreHorizontal,
   Palette,
@@ -66,15 +66,13 @@ export function InteriorSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                isActive={
-                  pathname === '/dashboard' || pathname === '/dashboard/'
-                }
-                tooltip="Home"
+                isActive={pathname === '/dashboard/showcase'}
+                tooltip="Showcase"
                 asChild
               >
-                <Link to="/dashboard" onClick={handleNavigation}>
-                  <House />
-                  <span>Home</span>
+                <Link to="/dashboard/showcase" onClick={handleNavigation}>
+                  <GalleryVerticalEnd />
+                  <span>Showcase</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -84,10 +82,7 @@ export function InteriorSidebar() {
                 tooltip="My designs"
                 asChild
               >
-                <Link
-                  to="/dashboard/my-designs"
-                  onClick={handleNavigation}
-                >
+                <Link to="/dashboard/my-designs" onClick={handleNavigation}>
                   <Images />
                   <span>My designs</span>
                 </Link>
@@ -103,10 +98,7 @@ export function InteriorSidebar() {
                 tooltip="New design"
                 asChild
               >
-                <Link
-                  to="/dashboard/new-design"
-                  onClick={handleNavigation}
-                >
+                <Link to="/dashboard/new-design" onClick={handleNavigation}>
                   <WandSparkles />
                   <span>New design</span>
                 </Link>

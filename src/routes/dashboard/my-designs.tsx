@@ -11,22 +11,25 @@ const myDesignsQuery = convexQuery(
   {},
 );
 
+function MyDesigns() {
+  const { data: designs } = useSuspenseQuery(myDesignsQuery);
+
+  return <MyDesignsPage designs={designs} />;
+}
+
 export const Route = createFileRoute('/dashboard/my-designs')({
   loader: async ({ context }) => {
     if (!context.userId) {
       return;
     }
 
-    await context.queryClient.ensureQueryData(myDesignsQuery);
+    await context.queryClient.query({
+      ...myDesignsQuery,
+      staleTime: 'static',
+    });
   },
   pendingMs: 0,
   pendingMinMs: 300,
   pendingComponent: MyDesignsPending,
   component: MyDesigns,
 });
-
-function MyDesigns() {
-  const { data: designs } = useSuspenseQuery(myDesignsQuery);
-
-  return <MyDesignsPage designs={designs} />;
-}
