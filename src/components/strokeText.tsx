@@ -35,6 +35,7 @@ export interface StrokeTextProps {
   className?: string;
   style?: CSSProperties;
   height?: CSSProperties['height'];
+  onAnimationComplete?: () => void;
 }
 
 interface StrokeTextBox {
@@ -64,10 +65,13 @@ const StrokeText = ({
   className = '',
   style = {},
   height,
+  onAnimationComplete,
 }: StrokeTextProps) => {
   const rootRef = useRef<HTMLSpanElement | null>(null);
   const strokeTextRef = useRef<SVGTextElement | null>(null);
   const wipeRectRef = useRef<SVGRectElement | null>(null);
+  const hasCompletedRef = useRef(false);
+  const onAnimationCompleteRef = useRef(onAnimationComplete);
 
   const [box, setBox] = useState<StrokeTextBox | null>(null);
 
@@ -86,6 +90,14 @@ const StrokeText = ({
     }),
     [fontSize, fontWeight, letterSpacing],
   );
+
+  useEffect(() => {
+    onAnimationCompleteRef.current = onAnimationComplete;
+  }, [onAnimationComplete]);
+
+  useEffect(() => {
+    hasCompletedRef.current = false;
+  }, [text, trigger, fillMode]);
 
   useLayoutEffect(() => {
     const node = strokeTextRef.current;
@@ -148,6 +160,12 @@ const StrokeText = ({
       : stagger;
     const targets = [...strokes, ...fills, wipe].filter(Boolean);
 
+    const completeAnimation = () => {
+      if (hasCompletedRef.current) return;
+      hasCompletedRef.current = true;
+      onAnimationCompleteRef.current?.();
+    };
+
     const setStart = () => {
       gsap.killTweensOf(targets);
       gsap.set(strokes, { strokeDasharray: dash, strokeDashoffset: dash });
@@ -168,6 +186,7 @@ const StrokeText = ({
     ).matches;
     if (prefersReducedMotion) {
       setEnd();
+      completeAnimation();
       return () => gsap.killTweensOf(targets);
     }
 
@@ -178,6 +197,7 @@ const StrokeText = ({
         repeat: trigger === 'loop' ? -1 : 0,
         repeatDelay: trigger === 'loop' ? 0.9 : 0,
         defaults: { overwrite: 'auto' },
+        onComplete: trigger === 'loop' ? undefined : completeAnimation,
       });
 
       tl.to(
