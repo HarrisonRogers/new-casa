@@ -4,7 +4,7 @@ import { Renderer, Program, Mesh, Triangle, Color } from 'ogl';
 
 type ButtonSize = 'sm' | 'md' | 'lg';
 
-export interface SpecularButtonProps {
+interface SpecularButtonProps {
   children?: ReactNode;
   size?: ButtonSize;
   radius?: number;

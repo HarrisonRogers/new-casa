@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { gsap } from 'gsap';
 
-export interface TextTypeProps {
+interface TextTypeProps {
   className?: string;
   showCursor?: boolean;
   hideCursorWhileTyping?: boolean;

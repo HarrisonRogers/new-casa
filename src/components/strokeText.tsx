@@ -14,10 +14,10 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export type StrokeTextTrigger = 'mount' | 'hover' | 'scroll' | 'loop';
-export type StrokeTextFillMode = 'wipe' | 'fade' | 'none';
+type StrokeTextTrigger = 'mount' | 'hover' | 'scroll' | 'loop';
+type StrokeTextFillMode = 'wipe' | 'fade' | 'none';
 
-export interface StrokeTextProps {
+interface StrokeTextProps {
   text?: string;
   strokeColor?: string;
   fillColor?: string;
