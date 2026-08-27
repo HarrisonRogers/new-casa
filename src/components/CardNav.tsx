@@ -1,10 +1,11 @@
 import { Show, SignUpButton } from '@clerk/tanstack-react-start';
+import { useNavigate } from '@tanstack/react-router';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { GoArrowUpRight } from 'react-icons/go';
 
-import { Button } from '@/components/ui/button';
-import { ButtonLink } from '@/components/ui/link';
+import SpecularButton from '@/components/specularButton';
+import { cn } from '@/lib/utils';
 
 type CardNavLink = {
   label: string;
@@ -21,7 +22,6 @@ type CardNavItem = {
 
 interface CardNavProps {
   logo: string;
-  logoAlt?: string;
   items: CardNavItem[];
   className?: string;
   ease?: string;
@@ -37,19 +37,18 @@ const themeDefaults = {
     baseColor: '#fff',
     menuColor: '#000',
     buttonBgColor: '#111',
-    buttonTextColor: '#fff',
+    buttonTextColor: '#111',
   },
   dark: {
     baseColor: '#111',
     menuColor: '#fff',
     buttonBgColor: '#fff',
-    buttonTextColor: '#111',
+    buttonTextColor: '#fff',
   },
 } as const;
 
 const CardNav: React.FC<CardNavProps> = ({
   logo,
-  logoAlt = 'Logo',
   items,
   className = '',
   ease = 'power3.out',
@@ -59,6 +58,7 @@ const CardNav: React.FC<CardNavProps> = ({
   buttonTextColor,
   theme = 'light',
 }) => {
+  const navigate = useNavigate();
   const [isHamburgerOpen, setIsHamburgerOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const navRef = useRef<HTMLDivElement | null>(null);
@@ -189,18 +189,26 @@ const CardNav: React.FC<CardNavProps> = ({
 
   return (
     <div
-      className={`card-nav-container absolute left-1/2 -translate-x-1/2 w-[90%] max-w-[800px] z-[99] top-[1.2em] md:top-[2em] ${className}`}
+      className={cn(
+        'card-nav-container absolute top-[1.2em] left-1/2 z-[99] w-[90%] max-w-[800px] -translate-x-1/2 md:top-[2em]',
+        className,
+      )}
     >
       <nav
         ref={navRef}
-        className={`card-nav ${isExpanded ? 'open' : ''} block h-[60px] p-0 rounded-xl shadow-md relative overflow-hidden will-change-[height] ${
-          isDark ? 'border border-white/10' : ''
-        }`}
+        className={cn(
+          'card-nav relative block h-[60px] overflow-hidden rounded-xl p-0 shadow-md will-change-[height]',
+          isExpanded && 'open',
+          isDark && 'border border-white/10',
+        )}
         style={{ backgroundColor: resolvedBaseColor }}
       >
         <div className="card-nav-top absolute inset-x-0 top-0 h-[60px] flex items-center justify-between p-2 pl-[1.1rem] z-[2]">
           <div
-            className={`hamburger-menu ${isHamburgerOpen ? 'open' : ''} group h-full flex flex-col items-center justify-center cursor-pointer gap-[6px] order-2 md:order-none`}
+            className={cn(
+              'hamburger-menu group order-2 flex h-full cursor-pointer flex-col items-center justify-center gap-[6px] md:order-none',
+              isHamburgerOpen && 'open',
+            )}
             onClick={toggleMenu}
             onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -215,58 +223,71 @@ const CardNav: React.FC<CardNavProps> = ({
             style={{ color: resolvedMenuColor }}
           >
             <div
-              className={`hamburger-line w-[30px] h-[2px] bg-current transition-[transform,opacity,margin] duration-300 ease-linear [transform-origin:50%_50%] ${
-                isHamburgerOpen ? 'translate-y-[4px] rotate-45' : ''
-              } group-hover:opacity-75`}
+              className={cn(
+                'hamburger-line h-[2px] w-[30px] bg-current transition-[transform,opacity,margin] duration-300 ease-linear [transform-origin:50%_50%] group-hover:opacity-75',
+                isHamburgerOpen && 'translate-y-[4px] rotate-45',
+              )}
             />
             <div
-              className={`hamburger-line w-[30px] h-[2px] bg-current transition-[transform,opacity,margin] duration-300 ease-linear [transform-origin:50%_50%] ${
-                isHamburgerOpen ? '-translate-y-[4px] -rotate-45' : ''
-              } group-hover:opacity-75`}
+              className={cn(
+                'hamburger-line h-[2px] w-[30px] bg-current transition-[transform,opacity,margin] duration-300 ease-linear [transform-origin:50%_50%] group-hover:opacity-75',
+                isHamburgerOpen && '-translate-y-[4px] -rotate-45',
+              )}
             />
           </div>
 
-          <div className="logo-container flex items-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 order-1 md:order-none">
+          <div className="logo-container order-1 flex items-center gap-2 md:absolute md:top-1/2 md:left-1/2 md:order-none md:-translate-x-1/2 md:-translate-y-1/2">
             <img
               src={logo}
-              alt={logoAlt}
-              className={`logo h-[28px] ${isDark ? 'brightness-0 invert' : ''}`}
+              alt=""
+              className="logo size-8 shrink-0 object-contain"
             />
+            <span
+              className="font-heading text-xl font-semibold tracking-tight whitespace-nowrap"
+              style={{ color: resolvedMenuColor }}
+            >
+              Interior AI
+            </span>
           </div>
 
           <Show when="signed-out">
             <SignUpButton mode="modal">
-              <Button
-                className="card-nav-cta-button hidden md:inline-flex h-full rounded-xl px-4"
-                style={{
-                  backgroundColor: resolvedButtonBgColor,
-                  color: resolvedButtonTextColor,
-                }}
+              <SpecularButton
+                size="sm"
+                radius={12}
+                textColor={resolvedButtonTextColor}
+                lineColor={resolvedButtonBgColor}
+                baseColor={resolvedButtonBgColor}
+                followMouse
+                className="hidden h-9 font-sans whitespace-nowrap md:inline-flex"
               >
                 Get Started
-              </Button>
+              </SpecularButton>
             </SignUpButton>
           </Show>
           <Show when="signed-in">
-            <ButtonLink
-              to="/dashboard/my-designs"
-              className="card-nav-cta-button hidden md:inline-flex h-full rounded-xl px-4 no-underline"
-              style={{
-                backgroundColor: resolvedButtonBgColor,
-                color: resolvedButtonTextColor,
-              }}
+            <SpecularButton
+              size="sm"
+              radius={12}
+              textColor={resolvedButtonTextColor}
+              lineColor={resolvedButtonBgColor}
+              baseColor={resolvedButtonBgColor}
+              followMouse
+              onClick={() => void navigate({ to: '/dashboard/my-designs' })}
+              className="hidden h-9 font-sans whitespace-nowrap md:inline-flex"
             >
               Go to Dashboard
-            </ButtonLink>
+            </SpecularButton>
           </Show>
         </div>
 
         <div
-          className={`card-nav-content absolute left-0 right-0 top-[60px] bottom-0 p-2 flex flex-col items-stretch gap-2 justify-start z-[1] ${
+          className={cn(
+            'card-nav-content absolute top-[60px] right-0 bottom-0 left-0 z-[1] flex flex-col items-stretch justify-start gap-2 p-2 md:flex-row md:items-end md:gap-[12px]',
             isExpanded
               ? 'visible pointer-events-auto'
-              : 'invisible pointer-events-none'
-          } md:flex-row md:items-end md:gap-[12px]`}
+              : 'invisible pointer-events-none',
+          )}
           aria-hidden={!isExpanded}
         >
           {items.slice(0, 3).map((item, idx) => (

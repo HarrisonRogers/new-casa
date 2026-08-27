@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import CardNav from '@/components/CardNav';
+import CardNav from '@/components/cardNav';
 import LineWaves from '@/components/lineWaves';
 import BlurText from '@/components/blurText';
 import { brandColors } from '@/lib/brandColors';
@@ -52,8 +52,7 @@ function Home() {
       </div>
 
       <CardNav
-        logo="/logo.svg"
-        logoAlt="Interior AI"
+        logo="/logo192.png"
         items={navItems}
         ease="power3.out"
         theme="dark"
