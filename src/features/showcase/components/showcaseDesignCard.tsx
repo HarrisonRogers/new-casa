@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useOptimistic, useRef, useTransition } from 'react';
 import { useMutation } from 'convex/react';
-import { Heart, ImageOff, LoaderCircle } from 'lucide-react';
+import { Heart, ImageOff } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
 import type { ShowcaseDesign } from '../../../../convex/designs/validators/design';
@@ -14,27 +14,56 @@ type ShowcaseDesignCardProps = {
   design: ShowcaseDesign;
 };
 
+type VoteState = Pick<ShowcaseDesign, 'likes' | 'viewerHasUpvoted'>;
+
 export function ShowcaseDesignCard({ design }: ShowcaseDesignCardProps) {
   const toggleVote = useMutation(
     api.designVotes.mutations.toggleDesignVote.toggle,
   );
-  const [isUpdatingVote, setIsUpdatingVote] = useState(false);
+  const [optimisticVote, setOptimisticVote] = useOptimistic<
+    VoteState,
+    VoteState
+  >(
+    {
+      likes: design.likes,
+      viewerHasUpvoted: design.viewerHasUpvoted,
+    },
+    (_currentVote, nextVote) => nextVote,
+  );
+  const [isUpdatingVote, startVoteTransition] = useTransition();
+  const isVotePendingRef = useRef(false);
 
-  async function handleVote() {
-    setIsUpdatingVote(true);
-
-    try {
-      await toggleVote({ designId: design._id });
-    } catch {
-      toast.add({
-        id: `showcase-vote-error-${design._id}`,
-        title: 'Upvote was not changed',
-        description: 'Please try again.',
-        type: 'error',
-      });
-    } finally {
-      setIsUpdatingVote(false);
+  function handleVote() {
+    if (isVotePendingRef.current) {
+      return;
     }
+
+    isVotePendingRef.current = true;
+    const nextViewerHasUpvoted = !optimisticVote.viewerHasUpvoted;
+    const nextVote = {
+      likes: Math.max(
+        0,
+        optimisticVote.likes + (nextViewerHasUpvoted ? 1 : -1),
+      ),
+      viewerHasUpvoted: nextViewerHasUpvoted,
+    };
+
+    startVoteTransition(async () => {
+      setOptimisticVote(nextVote);
+
+      try {
+        await toggleVote({ designId: design._id });
+      } catch {
+        toast.add({
+          id: `showcase-vote-error-${design._id}`,
+          title: 'Upvote was not changed',
+          description: 'Please try again.',
+          type: 'error',
+        });
+      } finally {
+        isVotePendingRef.current = false;
+      }
+    });
   }
 
   return (
@@ -58,20 +87,18 @@ export function ShowcaseDesignCard({ design }: ShowcaseDesignCardProps) {
           variant="outline"
           className={cn(
             'absolute right-3 bottom-3 h-9 rounded-full border-white/50 bg-background/90 px-3 shadow-md backdrop-blur-sm hover:bg-background',
-            design.viewerHasUpvoted &&
+            optimisticVote.viewerHasUpvoted &&
               'border-primary/40 bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground',
           )}
-          aria-label={`${design.viewerHasUpvoted ? 'Remove upvote from' : 'Upvote'} ${design.title}`}
-          aria-pressed={design.viewerHasUpvoted}
-          disabled={isUpdatingVote}
+          aria-label={`${optimisticVote.viewerHasUpvoted ? 'Remove upvote from' : 'Upvote'} ${design.title}`}
+          aria-pressed={optimisticVote.viewerHasUpvoted}
+          aria-disabled={isUpdatingVote}
           onClick={() => void handleVote()}
         >
-          {isUpdatingVote ? (
-            <LoaderCircle className="animate-spin" />
-          ) : (
-            <Heart className={cn(design.viewerHasUpvoted && 'fill-current')} />
-          )}
-          <span>{design.likes}</span>
+          <Heart
+            className={cn(optimisticVote.viewerHasUpvoted && 'fill-current')}
+          />
+          <span>{optimisticVote.likes}</span>
         </Button>
       </div>
 

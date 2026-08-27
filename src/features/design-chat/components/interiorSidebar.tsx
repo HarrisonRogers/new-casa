@@ -62,7 +62,6 @@ export function InteriorSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Design</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
@@ -76,22 +75,11 @@ export function InteriorSidebar() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                isActive={pathname === '/dashboard/my-designs'}
-                tooltip="My designs"
-                asChild
-              >
-                <Link to="/dashboard/my-designs" onClick={handleNavigation}>
-                  <Images />
-                  <span>My designs</span>
-                </Link>
-              </SidebarMenuButton>
-              <SidebarMenuAction showOnHover>
-                <MoreHorizontal />
-                <span className="sr-only">Design actions</span>
-              </SidebarMenuAction>
-            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Design</SidebarGroupLabel>
+          <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={pathname.startsWith('/dashboard/new-design')}
@@ -101,6 +89,21 @@ export function InteriorSidebar() {
                 <Link to="/dashboard/new-design" onClick={handleNavigation}>
                   <WandSparkles />
                   <span>New design</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={
+                  pathname === '/dashboard/my-designs' ||
+                  pathname.startsWith('/dashboard/my-designs/')
+                }
+                tooltip="My designs"
+                asChild
+              >
+                <Link to="/dashboard/my-designs" onClick={handleNavigation}>
+                  <Images />
+                  <span>My designs</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
