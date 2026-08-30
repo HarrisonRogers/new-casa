@@ -19,7 +19,7 @@ export function HomeHero() {
       <div className="absolute inset-0" aria-hidden="true">
         <LightRays
           raysOrigin="bottom-center"
-          raysColor="#86efc2"
+          raysColor="#fff"
           raysSpeed={1}
           lightSpread={0.5}
           rayLength={0.9}
