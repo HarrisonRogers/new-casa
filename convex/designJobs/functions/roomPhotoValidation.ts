@@ -80,15 +80,12 @@ export async function validateRoomPhotoBytes(args: {
     maxOutputTokens: 128,
     maxRetries: 0,
     timeout: 15_000,
+    instructions: roomPhotoValidationInstructions,
     output: Output.object({
       schema: roomPhotoValidationOutputSchema,
       name: 'roomPhotoValidation',
     }),
     messages: [
-      {
-        role: 'system',
-        content: roomPhotoValidationInstructions,
-      },
       {
         role: 'user',
         content: [
