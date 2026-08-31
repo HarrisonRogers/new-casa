@@ -1,32 +1,63 @@
 import { ClerkProvider, useAuth } from '@clerk/tanstack-react-start';
-import { type ConvexQueryClient } from '@convex-dev/react-query';
-import { type QueryClient } from '@tanstack/react-query';
+import type { ConvexQueryClient } from '@convex-dev/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import {
   HeadContent,
   Scripts,
   createRootRouteWithContext,
-  redirect,
+  useRouteContext,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
-import { createServerFn } from '@tanstack/react-start';
 import { TanStackDevtools } from '@tanstack/react-devtools';
-import { auth } from '@clerk/tanstack-react-start/server';
-import { type ConvexReactClient } from 'convex/react';
+import type { ConvexReactClient } from 'convex/react';
 import { ConvexProviderWithClerk } from 'convex/react-clerk';
 
 import appCss from '../styles.css?url';
 import { Toaster } from '@/components/ui/toast';
+import { getClerkAuth } from '@/features/auth/server/getClerkAuth';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ThemeProvider } from '@/providers/themeProvider';
 
-const fetchClerkAuth = createServerFn({ method: 'GET' }).handler(async () => {
-  const { getToken, userId } = await auth();
+function RootDocument({ children }: { children: React.ReactNode }) {
+  const { convexClient } = useRouteContext({ from: '__root__' });
 
-  return {
-    token: await getToken(),
-    userId,
-  };
-});
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <ClerkProvider
+          signInForceRedirectUrl="/dashboard/showcase"
+          signUpForceRedirectUrl="/dashboard/showcase"
+          afterSignOutUrl="/"
+        >
+          <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
+            <ThemeProvider>
+              <TooltipProvider>
+                <Toaster>
+                  {children}
+                  <TanStackDevtools
+                    config={{
+                      position: 'bottom-right',
+                    }}
+                    plugins={[
+                      {
+                        name: 'Tanstack Router',
+                        render: <TanStackRouterDevtoolsPanel />,
+                      },
+                    ]}
+                  />
+                </Toaster>
+              </TooltipProvider>
+            </ThemeProvider>
+          </ConvexProviderWithClerk>
+        </ClerkProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+}
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -67,12 +98,8 @@ export const Route = createRootRouteWithContext<{
       },
     ],
   }),
-  beforeLoad: async ({ context, location }) => {
-    const clerkAuth = await fetchClerkAuth();
-
-    if (!clerkAuth.userId && location.pathname !== '/') {
-      throw redirect({ to: '/' });
-    }
+  beforeLoad: async ({ context }) => {
+    const clerkAuth = await getClerkAuth();
 
     if (clerkAuth.token) {
       context.convexQueryClient.serverHttpClient?.setAuth(clerkAuth.token);
@@ -84,44 +111,3 @@ export const Route = createRootRouteWithContext<{
   },
   shellComponent: RootDocument,
 });
-
-function RootDocument({ children }: { children: React.ReactNode }) {
-  const { convexClient } = Route.useRouteContext();
-
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <ClerkProvider
-          signInForceRedirectUrl="/dashboard/showcase"
-          signUpForceRedirectUrl="/dashboard/showcase"
-          afterSignOutUrl="/"
-        >
-          <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
-            <ThemeProvider>
-              <TooltipProvider>
-                <Toaster>
-                  {children}
-                  <TanStackDevtools
-                    config={{
-                      position: 'bottom-right',
-                    }}
-                    plugins={[
-                      {
-                        name: 'Tanstack Router',
-                        render: <TanStackRouterDevtoolsPanel />,
-                      },
-                    ]}
-                  />
-                </Toaster>
-              </TooltipProvider>
-            </ThemeProvider>
-          </ConvexProviderWithClerk>
-        </ClerkProvider>
-        <Scripts />
-      </body>
-    </html>
-  );
-}

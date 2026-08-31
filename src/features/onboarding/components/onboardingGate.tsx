@@ -1,17 +1,14 @@
-import { convexQuery } from '@convex-dev/react-query';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { LoaderCircle, RefreshCw } from 'lucide-react';
 
-import { api } from '../../../../convex/_generated/api';
 import { Button } from '@/components/ui/button';
+import { currentUserQuery } from '@/features/auth/currentUserQuery';
 import { toast } from '@/components/ui/toast';
 import { OnboardingQuiz } from './onboardingQuiz';
 
 export function OnboardingGate({ children }: { children: React.ReactNode }) {
-  const { data: user } = useSuspenseQuery(
-    convexQuery(api.users.queries.getCurrentUser.get, {}),
-  );
+  const { data: user } = useSuspenseQuery(currentUserQuery);
   const wasOnboardingComplete = useRef<boolean | null>(null);
   const [hasUserSyncTimedOut, setHasUserSyncTimedOut] = useState(false);
 

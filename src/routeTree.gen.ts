@@ -10,86 +10,97 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
-import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
-import { Route as DashboardMyDesignsRouteImport } from './routes/dashboard/my-designs'
-import { Route as DashboardNewDesignRouteImport } from './routes/dashboard/new-design'
-import { Route as DashboardShowcaseRouteImport } from './routes/dashboard/showcase'
-import { Route as DashboardMyDesignsDesignIdRouteImport } from './routes/dashboard/my-designs_.$designId'
-import { Route as DashboardNewDesignDesignJobIdRouteImport } from './routes/dashboard/new-design_.$designJobId'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthenticatedDashboardRouteRouteImport } from './routes/_authenticated/dashboard/route'
+import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
+import { Route as AuthenticatedDashboardMyDesignsRouteImport } from './routes/_authenticated/dashboard/my-designs'
+import { Route as AuthenticatedDashboardNewDesignRouteImport } from './routes/_authenticated/dashboard/new-design'
+import { Route as AuthenticatedDashboardShowcaseRouteImport } from './routes/_authenticated/dashboard/showcase'
+import { Route as AuthenticatedDashboardMyDesignsDesignIdRouteImport } from './routes/_authenticated/dashboard/my-designs_.$designId'
+import { Route as AuthenticatedDashboardNewDesignDesignJobIdRouteImport } from './routes/_authenticated/dashboard/new-design_.$designJobId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardRouteRoute = DashboardRouteRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardIndexRoute = DashboardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardMyDesignsRoute = DashboardMyDesignsRouteImport.update({
-  id: '/my-designs',
-  path: '/my-designs',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardNewDesignRoute = DashboardNewDesignRouteImport.update({
-  id: '/new-design',
-  path: '/new-design',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardShowcaseRoute = DashboardShowcaseRouteImport.update({
-  id: '/showcase',
-  path: '/showcase',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardMyDesignsDesignIdRoute =
-  DashboardMyDesignsDesignIdRouteImport.update({
+const AuthenticatedDashboardRouteRoute =
+  AuthenticatedDashboardRouteRouteImport.update({
+    id: '/dashboard',
+    path: '/dashboard',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedDashboardIndexRoute =
+  AuthenticatedDashboardIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardMyDesignsRoute =
+  AuthenticatedDashboardMyDesignsRouteImport.update({
+    id: '/my-designs',
+    path: '/my-designs',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardNewDesignRoute =
+  AuthenticatedDashboardNewDesignRouteImport.update({
+    id: '/new-design',
+    path: '/new-design',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardShowcaseRoute =
+  AuthenticatedDashboardShowcaseRouteImport.update({
+    id: '/showcase',
+    path: '/showcase',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardMyDesignsDesignIdRoute =
+  AuthenticatedDashboardMyDesignsDesignIdRouteImport.update({
     id: '/my-designs_/$designId',
     path: '/my-designs/$designId',
-    getParentRoute: () => DashboardRouteRoute,
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
-const DashboardNewDesignDesignJobIdRoute =
-  DashboardNewDesignDesignJobIdRouteImport.update({
+const AuthenticatedDashboardNewDesignDesignJobIdRoute =
+  AuthenticatedDashboardNewDesignDesignJobIdRouteImport.update({
     id: '/new-design_/$designJobId',
     path: '/new-design/$designJobId',
-    getParentRoute: () => DashboardRouteRoute,
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/dashboard/my-designs': typeof DashboardMyDesignsRoute
-  '/dashboard/new-design': typeof DashboardNewDesignRoute
-  '/dashboard/showcase': typeof DashboardShowcaseRoute
-  '/dashboard/': typeof DashboardIndexRoute
-  '/dashboard/my-designs/$designId': typeof DashboardMyDesignsDesignIdRoute
-  '/dashboard/new-design/$designJobId': typeof DashboardNewDesignDesignJobIdRoute
+  '/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
+  '/dashboard/my-designs': typeof AuthenticatedDashboardMyDesignsRoute
+  '/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
+  '/dashboard/showcase': typeof AuthenticatedDashboardShowcaseRoute
+  '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/my-designs/$designId': typeof AuthenticatedDashboardMyDesignsDesignIdRoute
+  '/dashboard/new-design/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/dashboard/my-designs': typeof DashboardMyDesignsRoute
-  '/dashboard/new-design': typeof DashboardNewDesignRoute
-  '/dashboard/showcase': typeof DashboardShowcaseRoute
-  '/dashboard': typeof DashboardIndexRoute
-  '/dashboard/my-designs/$designId': typeof DashboardMyDesignsDesignIdRoute
-  '/dashboard/new-design/$designJobId': typeof DashboardNewDesignDesignJobIdRoute
+  '/dashboard/my-designs': typeof AuthenticatedDashboardMyDesignsRoute
+  '/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
+  '/dashboard/showcase': typeof AuthenticatedDashboardShowcaseRoute
+  '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/my-designs/$designId': typeof AuthenticatedDashboardMyDesignsDesignIdRoute
+  '/dashboard/new-design/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/dashboard/my-designs': typeof DashboardMyDesignsRoute
-  '/dashboard/new-design': typeof DashboardNewDesignRoute
-  '/dashboard/showcase': typeof DashboardShowcaseRoute
-  '/dashboard/': typeof DashboardIndexRoute
-  '/dashboard/my-designs_/$designId': typeof DashboardMyDesignsDesignIdRoute
-  '/dashboard/new-design_/$designJobId': typeof DashboardNewDesignDesignJobIdRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
+  '/_authenticated/dashboard/my-designs': typeof AuthenticatedDashboardMyDesignsRoute
+  '/_authenticated/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
+  '/_authenticated/dashboard/showcase': typeof AuthenticatedDashboardShowcaseRoute
+  '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/_authenticated/dashboard/my-designs_/$designId': typeof AuthenticatedDashboardMyDesignsDesignIdRoute
+  '/_authenticated/dashboard/new-design_/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -114,18 +125,19 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/dashboard'
-    | '/dashboard/my-designs'
-    | '/dashboard/new-design'
-    | '/dashboard/showcase'
-    | '/dashboard/'
-    | '/dashboard/my-designs_/$designId'
-    | '/dashboard/new-design_/$designJobId'
+    | '/_authenticated'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/dashboard/my-designs'
+    | '/_authenticated/dashboard/new-design'
+    | '/_authenticated/dashboard/showcase'
+    | '/_authenticated/dashboard/'
+    | '/_authenticated/dashboard/my-designs_/$designId'
+    | '/_authenticated/dashboard/new-design_/$designJobId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -137,83 +149,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard/': {
-      id: '/dashboard/'
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/dashboard/': {
+      id: '/_authenticated/dashboard/'
       path: '/'
       fullPath: '/dashboard/'
-      preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
+      preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
-    '/dashboard/my-designs': {
-      id: '/dashboard/my-designs'
+    '/_authenticated/dashboard/my-designs': {
+      id: '/_authenticated/dashboard/my-designs'
       path: '/my-designs'
       fullPath: '/dashboard/my-designs'
-      preLoaderRoute: typeof DashboardMyDesignsRouteImport
-      parentRoute: typeof DashboardRouteRoute
+      preLoaderRoute: typeof AuthenticatedDashboardMyDesignsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
-    '/dashboard/new-design': {
-      id: '/dashboard/new-design'
+    '/_authenticated/dashboard/new-design': {
+      id: '/_authenticated/dashboard/new-design'
       path: '/new-design'
       fullPath: '/dashboard/new-design'
-      preLoaderRoute: typeof DashboardNewDesignRouteImport
-      parentRoute: typeof DashboardRouteRoute
+      preLoaderRoute: typeof AuthenticatedDashboardNewDesignRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
-    '/dashboard/showcase': {
-      id: '/dashboard/showcase'
+    '/_authenticated/dashboard/showcase': {
+      id: '/_authenticated/dashboard/showcase'
       path: '/showcase'
       fullPath: '/dashboard/showcase'
-      preLoaderRoute: typeof DashboardShowcaseRouteImport
-      parentRoute: typeof DashboardRouteRoute
+      preLoaderRoute: typeof AuthenticatedDashboardShowcaseRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
-    '/dashboard/my-designs_/$designId': {
-      id: '/dashboard/my-designs_/$designId'
+    '/_authenticated/dashboard/my-designs_/$designId': {
+      id: '/_authenticated/dashboard/my-designs_/$designId'
       path: '/my-designs/$designId'
       fullPath: '/dashboard/my-designs/$designId'
-      preLoaderRoute: typeof DashboardMyDesignsDesignIdRouteImport
-      parentRoute: typeof DashboardRouteRoute
+      preLoaderRoute: typeof AuthenticatedDashboardMyDesignsDesignIdRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
-    '/dashboard/new-design_/$designJobId': {
-      id: '/dashboard/new-design_/$designJobId'
+    '/_authenticated/dashboard/new-design_/$designJobId': {
+      id: '/_authenticated/dashboard/new-design_/$designJobId'
       path: '/new-design/$designJobId'
       fullPath: '/dashboard/new-design/$designJobId'
-      preLoaderRoute: typeof DashboardNewDesignDesignJobIdRouteImport
-      parentRoute: typeof DashboardRouteRoute
+      preLoaderRoute: typeof AuthenticatedDashboardNewDesignDesignJobIdRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
   }
 }
 
-interface DashboardRouteRouteChildren {
-  DashboardMyDesignsRoute: typeof DashboardMyDesignsRoute
-  DashboardNewDesignRoute: typeof DashboardNewDesignRoute
-  DashboardShowcaseRoute: typeof DashboardShowcaseRoute
-  DashboardIndexRoute: typeof DashboardIndexRoute
-  DashboardMyDesignsDesignIdRoute: typeof DashboardMyDesignsDesignIdRoute
-  DashboardNewDesignDesignJobIdRoute: typeof DashboardNewDesignDesignJobIdRoute
+interface AuthenticatedDashboardRouteRouteChildren {
+  AuthenticatedDashboardMyDesignsRoute: typeof AuthenticatedDashboardMyDesignsRoute
+  AuthenticatedDashboardNewDesignRoute: typeof AuthenticatedDashboardNewDesignRoute
+  AuthenticatedDashboardShowcaseRoute: typeof AuthenticatedDashboardShowcaseRoute
+  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedDashboardMyDesignsDesignIdRoute: typeof AuthenticatedDashboardMyDesignsDesignIdRoute
+  AuthenticatedDashboardNewDesignDesignJobIdRoute: typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
 }
 
-const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
-  DashboardMyDesignsRoute: DashboardMyDesignsRoute,
-  DashboardNewDesignRoute: DashboardNewDesignRoute,
-  DashboardShowcaseRoute: DashboardShowcaseRoute,
-  DashboardIndexRoute: DashboardIndexRoute,
-  DashboardMyDesignsDesignIdRoute: DashboardMyDesignsDesignIdRoute,
-  DashboardNewDesignDesignJobIdRoute: DashboardNewDesignDesignJobIdRoute,
+const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRouteChildren =
+  {
+    AuthenticatedDashboardMyDesignsRoute: AuthenticatedDashboardMyDesignsRoute,
+    AuthenticatedDashboardNewDesignRoute: AuthenticatedDashboardNewDesignRoute,
+    AuthenticatedDashboardShowcaseRoute: AuthenticatedDashboardShowcaseRoute,
+    AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+    AuthenticatedDashboardMyDesignsDesignIdRoute:
+      AuthenticatedDashboardMyDesignsDesignIdRoute,
+    AuthenticatedDashboardNewDesignDesignJobIdRoute:
+      AuthenticatedDashboardNewDesignDesignJobIdRoute,
+  }
+
+const AuthenticatedDashboardRouteRouteWithChildren =
+  AuthenticatedDashboardRouteRoute._addFileChildren(
+    AuthenticatedDashboardRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteChildren {
+  AuthenticatedDashboardRouteRoute: typeof AuthenticatedDashboardRouteRouteWithChildren
 }
 
-const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
-  DashboardRouteRouteChildren,
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedDashboardRouteRoute:
+    AuthenticatedDashboardRouteRouteWithChildren,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
