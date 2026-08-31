@@ -1,12 +1,17 @@
-import { v, type Infer } from 'convex/values';
+import type { Infer } from 'convex/values';
+import { v } from 'convex/values';
 
-import { designJobStatusValidator } from '../../schema/designJobs';
+import {
+  designJobFailureCodeValidator,
+  designJobStatusValidator,
+} from '../../schema/designJobs';
 import { imageMediaTypeValidator } from '../../schema/shared';
 
 export const designJobViewValidator = v.object({
   _id: v.id('designJobs'),
   _creationTime: v.number(),
   status: designJobStatusValidator,
+  failureCode: v.optional(designJobFailureCodeValidator),
   errorMessage: v.optional(v.string()),
   originalImageUrl: v.union(v.string(), v.null()),
   design: v.union(

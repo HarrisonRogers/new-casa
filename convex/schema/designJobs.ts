@@ -9,6 +9,8 @@ export const designJobStatusValidator = v.union(
   v.literal('failed'),
 );
 
+export const designJobFailureCodeValidator = v.literal('invalidRoomPhoto');
+
 export const designJobs = defineTable({
   userId: v.id('users'),
   status: designJobStatusValidator,
@@ -18,6 +20,7 @@ export const designJobs = defineTable({
   styleName: v.optional(v.string()),
   originalImageStorageId: v.id('_storage'),
   designId: v.optional(v.id('designs')),
+  failureCode: v.optional(designJobFailureCodeValidator),
   errorMessage: v.optional(v.string()),
   updatedAt: v.number(),
 })

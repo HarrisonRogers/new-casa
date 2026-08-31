@@ -15,6 +15,7 @@ import {
   requireAiGatewayApiKey,
 } from '../functions/designAiConfiguration';
 import { formatBudget } from '../functions/formatBudget';
+import { validateRoomPhotoBytes } from '../functions/roomPhotoValidation';
 
 const maximumGeneratedImageBytes = 12 * 1024 * 1024;
 const failureMessage =
@@ -101,6 +102,25 @@ function matchesImageMediaType(
   );
 }
 
+function getInvalidRoomPhotoMessage(
+  reasonCode:
+    | 'notInterior'
+    | 'insufficientRoomView'
+    | 'imageQualityTooLow'
+    | 'notSingleRoomPhoto',
+) {
+  switch (reasonCode) {
+    case 'notInterior':
+      return 'This image does not appear to show an indoor room. Choose a room photo and try again.';
+    case 'insufficientRoomView':
+      return 'This photo does not show enough of the room to understand its layout. Choose a wider room photo and try again.';
+    case 'imageQualityTooLow':
+      return 'This room photo is too dark, blurry, or obstructed to redesign. Choose a clearer photo and try again.';
+    case 'notSingleRoomPhoto':
+      return 'Choose one room photo rather than a collage, screenshot, drawing, or floor plan.';
+  }
+}
+
 export const generate = internalAction({
   args: {
     designJobId: v.id('designJobs'),
@@ -132,6 +152,50 @@ export const generate = internalAction({
       const originalImageBytes = new Uint8Array(
         await originalImage.arrayBuffer(),
       );
+
+      if (
+        originalImageBytes.byteLength === 0 ||
+        !matchesImageMediaType(originalImageBytes, originalImageMediaType)
+      ) {
+        await ctx.runMutation(
+          internal.designJobs.mutations.finishDesignJob.finish,
+          {
+            designJobId: args.designJobId,
+            result: {
+              kind: 'failed',
+              failureCode: 'invalidRoomPhoto',
+              errorMessage:
+                'The uploaded file is not a valid room image. Choose another photo and try again.',
+            },
+          },
+        );
+
+        return null;
+      }
+
+      const roomPhotoValidation = await validateRoomPhotoBytes({
+        bytes: originalImageBytes,
+        mediaType: originalImageMediaType,
+      });
+
+      if (!roomPhotoValidation.isValid) {
+        await ctx.runMutation(
+          internal.designJobs.mutations.finishDesignJob.finish,
+          {
+            designJobId: args.designJobId,
+            result: {
+              kind: 'failed',
+              failureCode: 'invalidRoomPhoto',
+              errorMessage: getInvalidRoomPhotoMessage(
+                roomPhotoValidation.reasonCode,
+              ),
+            },
+          },
+        );
+
+        return null;
+      }
+
       const styleDirection = input.styleName
         ? `Style direction: ${input.styleName}.`
         : '';

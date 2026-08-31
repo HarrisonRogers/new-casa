@@ -1,15 +1,18 @@
+import type {
+  ComponentProps,
+  HTMLAttributes,
+  ReactNode,
+  SVGProps,
+} from 'react';
 import {
   Children,
   useCallback,
   useLayoutEffect,
   useRef,
   useState,
-  type ComponentProps,
-  type HTMLAttributes,
-  type ReactNode,
-  type SVGProps,
 } from 'react';
-import { AnimatePresence, motion, type Variants } from 'motion/react';
+import type { Variants } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, LoaderCircle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -24,6 +27,7 @@ type StepperProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
   initialStep?: number;
   onStepChange?: (step: number) => void;
+  onStepContinue?: (step: number) => boolean | void | Promise<boolean | void>;
   onFinalStepCompleted?: () => boolean | void | Promise<boolean | void>;
   canContinue?: (step: number) => boolean;
   stepCircleContainerClassName?: string;
@@ -48,6 +52,7 @@ export default function Stepper({
   children,
   initialStep = 1,
   onStepChange = () => {},
+  onStepContinue = () => true,
   onFinalStepCompleted = () => {},
   canContinue = () => true,
   stepCircleContainerClassName,
@@ -67,7 +72,9 @@ export default function Stepper({
 }: StepperProps) {
   const [currentStep, setCurrentStep] = useState(initialStep);
   const [direction, setDirection] = useState(0);
+  const [isContinuing, setIsContinuing] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
+  const isContinuingRef = useRef(false);
   const steps = Children.toArray(children);
   const totalSteps = steps.length;
   const isCompleted = currentStep > totalSteps;
@@ -98,10 +105,26 @@ export default function Stepper({
     }
   };
 
-  const handleNext = () => {
-    if (!isLastStep && canContinue(currentStep)) {
+  const handleNext = async () => {
+    if (isLastStep || !canContinue(currentStep) || isContinuingRef.current) {
+      return;
+    }
+
+    isContinuingRef.current = true;
+    setIsContinuing(true);
+
+    try {
+      const shouldContinue = await onStepContinue(currentStep);
+
+      if (shouldContinue === false) {
+        return;
+      }
+
       setDirection(1);
       updateStep(currentStep + 1);
+    } finally {
+      isContinuingRef.current = false;
+      setIsContinuing(false);
     }
   };
 
@@ -206,7 +229,9 @@ export default function Stepper({
                 <Button
                   {...backButtonRest}
                   className={backButtonClassName}
-                  disabled={isBackButtonDisabled || isCompleting}
+                  disabled={
+                    isBackButtonDisabled || isContinuing || isCompleting
+                  }
                   onClick={handleBack}
                   size="lg"
                   type="button"
@@ -221,6 +246,7 @@ export default function Stepper({
                 className={cn('min-w-32', nextButtonClassName)}
                 disabled={
                   isNextButtonDisabled ||
+                  isContinuing ||
                   isCompleting ||
                   !canContinue(currentStep)
                 }
@@ -230,7 +256,7 @@ export default function Stepper({
                 size="lg"
                 type="button"
               >
-                {isCompleting ? (
+                {isContinuing || isCompleting ? (
                   <LoaderCircle className="animate-spin" />
                 ) : isLastStep ? (
                   <Check />

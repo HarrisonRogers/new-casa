@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ImagePlus, Upload, X } from 'lucide-react';
+import { CircleAlert, ImagePlus, LoaderCircle, Upload, X } from 'lucide-react';
 import { nanoid } from 'nanoid';
 
 import { Button } from '@/components/ui/button';
 import type { RoomPhoto } from '@/features/designFlow/designFlowSchema';
+import type { RoomPhotoValidationStatus } from '@/features/designFlow/roomPhotoValidation';
 import { cn } from '@/lib/utils';
 import { maximumOriginalImageBytes } from '../../../../shared/designJobRequest';
 
@@ -26,13 +27,60 @@ function isAcceptedImageType(
 
 interface RoomPhotoStepProps {
   photo: RoomPhoto | null;
+  validationError?: string;
+  validationStatus: RoomPhotoValidationStatus;
   onChange: (photo: RoomPhoto | null) => void;
 }
 
-export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
+interface PhotoValidationErrorOverlayProps {
+  error: string;
+  status: 'invalid' | 'error';
+  onChooseAnotherPhoto: () => void;
+}
+
+function PhotoValidationErrorOverlay({
+  error,
+  status,
+  onChooseAnotherPhoto,
+}: PhotoValidationErrorOverlayProps) {
+  return (
+    <div
+      aria-live="assertive"
+      className="absolute inset-0 z-30 flex items-center justify-center bg-red-950/45 px-6 text-center text-white backdrop-blur-[1px]"
+      role="alert"
+    >
+      <div className="flex max-w-lg flex-col items-center">
+        <span className="flex size-14 items-center justify-center rounded-full border border-white/20 bg-white/10">
+          <CircleAlert aria-hidden="true" className="size-7" />
+        </span>
+        <p className="mt-4 font-heading text-xl font-semibold sm:text-2xl">
+          {status === 'invalid'
+            ? 'Choose a different room photo'
+            : 'We could not validate this photo'}
+        </p>
+        <p className="mt-2 text-sm leading-6 text-white/80">{error}</p>
+        <Button
+          className="mt-5 rounded-full bg-white px-5 text-red-950 hover:bg-white/90 hover:text-red-950"
+          onClick={onChooseAnotherPhoto}
+          type="button"
+        >
+          <ImagePlus />
+          Choose another photo
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function RoomPhotoStep({
+  photo,
+  validationError,
+  validationStatus,
+  onChange,
+}: RoomPhotoStepProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [error, setError] = useState<string>();
+  const [fileError, setFileError] = useState<string>();
 
   const addPhoto = useCallback(
     async (files: File[] | FileList) => {
@@ -41,12 +89,12 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
       );
 
       if (!file || !isAcceptedImageType(file.type)) {
-        setError('Choose a JPG, PNG, or WebP image.');
+        setFileError('Choose a JPG, PNG, or WebP image.');
         return;
       }
 
       if (file.size > maximumOriginalImageBytes) {
-        setError('Choose an image smaller than 12 MB.');
+        setFileError('Choose an image smaller than 12 MB.');
         return;
       }
 
@@ -60,9 +108,9 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
           type: 'file',
           url,
         });
-        setError(undefined);
+        setFileError(undefined);
       } catch {
-        setError('We could not read that image. Please try another one.');
+        setFileError('We could not read that image. Please try another one.');
       }
     },
     [onChange],
@@ -70,6 +118,8 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
 
   useEffect(() => {
     const handlePaste = (event: ClipboardEvent) => {
+      if (validationStatus === 'validating') return;
+
       const pastedFiles = [...(event.clipboardData?.items ?? [])]
         .filter((item) => item.kind === 'file')
         .map((item) => item.getAsFile())
@@ -83,7 +133,12 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
 
     document.addEventListener('paste', handlePaste);
     return () => document.removeEventListener('paste', handlePaste);
-  }, [addPhoto]);
+  }, [addPhoto, validationStatus]);
+
+  const displayedError = fileError ?? (photo ? undefined : validationError);
+  const hasValidationError =
+    (validationStatus === 'invalid' || validationStatus === 'error') &&
+    validationError !== undefined;
 
   return (
     <div>
@@ -111,38 +166,70 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
       />
 
       {photo ? (
-        <div className="relative h-80 overflow-hidden rounded-3xl border border-border bg-muted shadow-sm sm:h-96 lg:h-112">
+        <div
+          aria-busy={validationStatus === 'validating'}
+          className="relative h-80 overflow-hidden rounded-3xl border border-border bg-muted shadow-sm sm:h-96 lg:h-112"
+        >
           <img
             src={photo.url}
             alt="Room selected for redesign"
             className="size-full object-contain"
           />
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 bg-linear-to-t from-black/75 to-transparent px-4 pb-4 pt-14 text-white sm:px-6 sm:pb-6">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{photo.filename}</p>
-              <p className="mt-0.5 text-xs text-white/70">Ready to redesign</p>
+          {validationStatus === 'validating' ? (
+            <div
+              aria-live="polite"
+              className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-black/45 text-white backdrop-blur-[2px]"
+              role="status"
+            >
+              <LoaderCircle
+                aria-hidden="true"
+                className="size-8 animate-spin"
+              />
+              <p className="text-sm font-semibold">Validating Image</p>
             </div>
-            <div className="flex shrink-0 gap-2">
-              <Button
-                className="rounded-full border-white/25 bg-black/25 text-white backdrop-blur hover:bg-black/45 hover:text-white"
-                onClick={() => inputRef.current?.click()}
-                type="button"
-                variant="outline"
-              >
-                <ImagePlus />
-                Replace
-              </Button>
-              <Button
-                aria-label="Remove room photo"
-                className="rounded-full bg-black/25 text-white backdrop-blur hover:bg-black/45 hover:text-white"
-                onClick={() => onChange(null)}
-                type="button"
-                variant="ghost"
-              >
-                <X />
-              </Button>
+          ) : null}
+          {hasValidationError ? (
+            <PhotoValidationErrorOverlay
+              error={validationError}
+              status={validationStatus}
+              onChooseAnotherPhoto={() => inputRef.current?.click()}
+            />
+          ) : (
+            <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 bg-linear-to-t from-black/75 to-transparent px-4 pb-4 pt-14 text-white sm:px-6 sm:pb-6">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{photo.filename}</p>
+                <p className="mt-0.5 text-xs text-white/70">
+                  {validationStatus === 'valid'
+                    ? 'Ready to redesign'
+                    : validationStatus === 'validating'
+                      ? 'Checking this room photo'
+                      : 'Press Continue to validate this photo'}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <Button
+                  className="rounded-full border-white/25 bg-black/25 text-white backdrop-blur hover:bg-black/45 hover:text-white"
+                  disabled={validationStatus === 'validating'}
+                  onClick={() => inputRef.current?.click()}
+                  type="button"
+                  variant="outline"
+                >
+                  <ImagePlus />
+                  Replace
+                </Button>
+                <Button
+                  aria-label="Remove room photo"
+                  className="rounded-full bg-black/25 text-white backdrop-blur hover:bg-black/45 hover:text-white"
+                  disabled={validationStatus === 'validating'}
+                  onClick={() => onChange(null)}
+                  type="button"
+                  variant="ghost"
+                >
+                  <X />
+                </Button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       ) : (
         <button
@@ -185,9 +272,9 @@ export function RoomPhotoStep({ photo, onChange }: RoomPhotoStepProps) {
         </button>
       )}
 
-      {error ? (
+      {displayedError ? (
         <p className="mt-3 text-sm text-destructive" role="alert">
-          {error}
+          {displayedError}
         </p>
       ) : null}
     </div>

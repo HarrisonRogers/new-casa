@@ -101,13 +101,17 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
     );
   }
 
+  const requiresAnotherPhoto = job.failureCode === 'invalidRoomPhoto';
+
   return (
     <DesignGenerationState
       error={generationError}
       isImageReady={false}
       startedAt={job._creationTime}
       statusText="Generating your redesigned room…"
-      secondaryActionLabel="Start over"
+      secondaryActionLabel={
+        requiresAnotherPhoto ? 'Choose another photo' : 'Start over'
+      }
       onBack={() => {
         setActionError(undefined);
         void discardFailedDesignJob({ designJobId: job._id })
@@ -116,14 +120,18 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
             setActionError(getErrorMessage(error));
           });
       }}
-      onRetry={() => {
-        setActionError(undefined);
-        void retryDesignJob({ designJobId: job._id }).catch(
-          (error: unknown) => {
-            setActionError(getErrorMessage(error));
-          },
-        );
-      }}
+      onRetry={
+        requiresAnotherPhoto
+          ? undefined
+          : () => {
+              setActionError(undefined);
+              void retryDesignJob({ designJobId: job._id }).catch(
+                (error: unknown) => {
+                  setActionError(getErrorMessage(error));
+                },
+              );
+            }
+      }
     />
   );
 }

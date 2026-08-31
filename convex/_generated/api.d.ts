@@ -9,9 +9,11 @@
  */
 
 import type * as designJobs_actions_generateDesign from "../designJobs/actions/generateDesign.js";
+import type * as designJobs_actions_validateRoomPhoto from "../designJobs/actions/validateRoomPhoto.js";
 import type * as designJobs_functions_designAiConfiguration from "../designJobs/functions/designAiConfiguration.js";
 import type * as designJobs_functions_findActiveDesignJob from "../designJobs/functions/findActiveDesignJob.js";
 import type * as designJobs_functions_formatBudget from "../designJobs/functions/formatBudget.js";
+import type * as designJobs_functions_roomPhotoValidation from "../designJobs/functions/roomPhotoValidation.js";
 import type * as designJobs_mutations_discardFailedDesignJob from "../designJobs/mutations/discardFailedDesignJob.js";
 import type * as designJobs_mutations_finishDesignJob from "../designJobs/mutations/finishDesignJob.js";
 import type * as designJobs_mutations_prepareDesignUpload from "../designJobs/mutations/prepareDesignUpload.js";
@@ -54,9 +56,11 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   "designJobs/actions/generateDesign": typeof designJobs_actions_generateDesign;
+  "designJobs/actions/validateRoomPhoto": typeof designJobs_actions_validateRoomPhoto;
   "designJobs/functions/designAiConfiguration": typeof designJobs_functions_designAiConfiguration;
   "designJobs/functions/findActiveDesignJob": typeof designJobs_functions_findActiveDesignJob;
   "designJobs/functions/formatBudget": typeof designJobs_functions_formatBudget;
+  "designJobs/functions/roomPhotoValidation": typeof designJobs_functions_roomPhotoValidation;
   "designJobs/mutations/discardFailedDesignJob": typeof designJobs_mutations_discardFailedDesignJob;
   "designJobs/mutations/finishDesignJob": typeof designJobs_mutations_finishDesignJob;
   "designJobs/mutations/prepareDesignUpload": typeof designJobs_mutations_prepareDesignUpload;

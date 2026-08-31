@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from '@tanstack/react-form-start';
 import { useNavigate } from '@tanstack/react-router';
-import { useMutation, useQuery } from 'convex/react';
+import { useAction, useMutation, useQuery } from 'convex/react';
 
 import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
@@ -13,7 +13,16 @@ import {
   designUploadResponseSchema,
 } from '@/features/designFlow/designFlowSchema';
 import type { RoomPhoto } from '@/features/designFlow/designFlowSchema';
-import { createSubmitErrorMap, getSubmitErrorMessage } from '@/lib/formError';
+import {
+  createRoomPhotoValidationThumbnail,
+  getRoomPhotoValidationError,
+} from '@/features/designFlow/roomPhotoValidation';
+import type { RoomPhotoValidationStatus } from '@/features/designFlow/roomPhotoValidation';
+import {
+  createSubmitErrorMap,
+  getErrorMessage,
+  getSubmitErrorMessage,
+} from '@/lib/formError';
 import { DesignDetailsStep } from './designDetailsStep';
 import { RoomPhotoStep } from './roomPhotoStep';
 import { StyleBriefStep } from './styleBriefStep';
@@ -69,9 +78,16 @@ function isValidBudget(budget: number | null) {
   return designFlowSchema.shape.budget.safeParse(budget).success;
 }
 
+function isValidationCancelled(signal: AbortSignal) {
+  return signal.aborted;
+}
+
 export function DesignWizard() {
   const navigate = useNavigate();
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
+  const validateRoomPhoto = useAction(
+    api.designJobs.actions.validateRoomPhoto.validate,
+  );
   const prepareDesignUpload = useMutation(
     api.designJobs.mutations.prepareDesignUpload.prepare,
   );
@@ -81,7 +97,7 @@ export function DesignWizard() {
   const updateDesignPreferences = useMutation(
     api.users.mutations.updateDesignPreferences.update,
   );
-  const [step, setStep] = useState(1);
+  const validatedPhotoIdRef = useRef<string | undefined>(undefined);
   const form = useForm({
     defaultValues: designFlowDefaultValues,
     validators: {
@@ -144,6 +160,46 @@ export function DesignWizard() {
     },
   });
 
+  const validateSelectedPhoto = async ({
+    value,
+    signal,
+  }: {
+    value: RoomPhoto | null;
+    signal: AbortSignal;
+  }) => {
+    if (!value || validatedPhotoIdRef.current === value.id) {
+      return;
+    }
+
+    let imageDataUrl: string;
+
+    try {
+      imageDataUrl = await createRoomPhotoValidationThumbnail(value.url);
+    } catch {
+      return 'We could not open that image. Please choose another one.';
+    }
+
+    if (isValidationCancelled(signal)) return;
+
+    try {
+      const result = await validateRoomPhoto({ imageDataUrl });
+
+      if (isValidationCancelled(signal)) return;
+
+      if (!result.isValid) {
+        return getRoomPhotoValidationError(result.reasonCode);
+      }
+
+      validatedPhotoIdRef.current = value.id;
+    } catch {
+      if (isValidationCancelled(signal)) return;
+
+      return new Error(
+        'We could not validate that image right now. Press Continue to try again, or choose another photo.',
+      );
+    }
+  };
+
   useEffect(() => {
     if (!currentUser) return;
 
@@ -166,15 +222,27 @@ export function DesignWizard() {
               state.values.styleName,
               state.values.budget,
               state.isSubmitting,
+              state.fieldMeta.photo?.errorMap.onSubmit,
               getSubmitErrorMessage(state.errorMap.onSubmit),
             ] as const
           }
         >
-          {([photo, brief, styleName, budget, isSubmitting, submitError]) => (
+          {([
+            photo,
+            brief,
+            styleName,
+            budget,
+            isSubmitting,
+            photoValidationError,
+            submitError,
+          ]) => (
             <Stepper
               backButtonProps={{ className: 'rounded-full' }}
               canContinue={(currentStep) =>
-                (currentStep === 1 && photo !== null) ||
+                (currentStep === 1 &&
+                  photo !== null &&
+                  (!getErrorMessage(photoValidationError) ||
+                    photoValidationError instanceof Error)) ||
                 (currentStep === 2 && brief.trim().length > 0) ||
                 (currentStep === 3 && isValidBudget(budget))
               }
@@ -184,7 +252,6 @@ export function DesignWizard() {
               disableStepIndicators
               footerActionsClassName="lg:mt-4"
               footerClassName="border-t border-border/70 pt-0 sm:px-8 lg:border-t-0 lg:px-0"
-              initialStep={step}
               nextButtonProps={{
                 className: 'h-10 rounded-full px-5',
                 disabled: isSubmitting,
@@ -197,17 +264,56 @@ export function DesignWizard() {
                   return false;
                 }
               }}
-              onStepChange={setStep}
+              onStepContinue={(currentStep) => {
+                if (currentStep !== 1 || !photo) return true;
+
+                return Promise.resolve(
+                  form.validateField('photo', 'submit'),
+                ).then((errors) => errors.length === 0);
+              }}
               stepCircleContainerClassName="max-w-6xl overflow-hidden rounded-3xl lg:max-w-none lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none"
               stepContainerClassName="px-5 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-7 lg:px-0 lg:pt-6"
             >
               <Step className="lg:px-0">
-                <RoomPhotoStep
-                  photo={photo}
-                  onChange={(nextPhoto) =>
-                    form.setFieldValue('photo', nextPhoto)
-                  }
-                />
+                <form.Field
+                  name="photo"
+                  validators={{
+                    onSubmitAsync: validateSelectedPhoto,
+                  }}
+                >
+                  {(photoField) => {
+                    const validationError =
+                      photoField.state.meta.errorMap.onSubmit;
+                    const validationStatus: RoomPhotoValidationStatus =
+                      photoField.state.meta.isValidating
+                        ? 'validating'
+                        : photoField.state.value &&
+                            validatedPhotoIdRef.current ===
+                              photoField.state.value.id
+                          ? 'valid'
+                          : validationError instanceof Error
+                            ? 'error'
+                            : getErrorMessage(validationError)
+                              ? 'invalid'
+                              : 'idle';
+
+                    return (
+                      <RoomPhotoStep
+                        photo={photoField.state.value}
+                        validationError={
+                          getErrorMessage(
+                            photoField.state.meta.errorMap.onSubmit,
+                          ) ?? undefined
+                        }
+                        validationStatus={validationStatus}
+                        onChange={(nextPhoto) => {
+                          validatedPhotoIdRef.current = undefined;
+                          photoField.handleChange(nextPhoto);
+                        }}
+                      />
+                    );
+                  }}
+                </form.Field>
               </Step>
               <Step className="lg:px-0">
                 <StyleBriefStep
