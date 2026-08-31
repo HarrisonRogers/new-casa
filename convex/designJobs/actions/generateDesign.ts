@@ -9,6 +9,8 @@ import { countryOptions } from '../../../shared/countries';
 import { internal } from '../../_generated/api';
 import type { Id } from '../../_generated/dataModel';
 import { internalAction } from '../../_generated/server';
+import type { SupportedImageMediaType } from '../../lib/imageFile';
+import { matchesImageMediaType } from '../../lib/imageFile';
 import {
   getCoordinatorConfiguration,
   getRoomRenderingModel,
@@ -52,8 +54,6 @@ const designAnalysisSchema = z.object({
     ),
 });
 
-type SupportedImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
-
 function requireSupportedImageMediaType(
   mediaType: string,
 ): SupportedImageMediaType {
@@ -67,41 +67,6 @@ function requireSupportedImageMediaType(
 
   return mediaType;
 }
-
-function matchesImageMediaType(
-  bytes: Uint8Array,
-  mediaType: SupportedImageMediaType,
-) {
-  if (mediaType === 'image/jpeg') {
-    return (
-      bytes.length >= 3 &&
-      bytes[0] === 0xff &&
-      bytes[1] === 0xd8 &&
-      bytes[2] === 0xff
-    );
-  }
-
-  if (mediaType === 'image/png') {
-    return (
-      bytes.length >= 8 &&
-      bytes[0] === 0x89 &&
-      bytes[1] === 0x50 &&
-      bytes[2] === 0x4e &&
-      bytes[3] === 0x47 &&
-      bytes[4] === 0x0d &&
-      bytes[5] === 0x0a &&
-      bytes[6] === 0x1a &&
-      bytes[7] === 0x0a
-    );
-  }
-
-  return (
-    bytes.length >= 12 &&
-    String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
-    String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
-  );
-}
-
 function getInvalidRoomPhotoMessage(
   reasonCode:
     | 'notInterior'

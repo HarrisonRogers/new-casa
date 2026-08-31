@@ -2,6 +2,7 @@ import { generateText, Output } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
 
+import type { SupportedImageMediaType } from '../../lib/imageFile';
 import {
   getRoomValidationConfiguration,
   requireAiGatewayApiKey,
@@ -35,8 +36,6 @@ export const roomPhotoValidationResultValidator = v.union(
   }),
 );
 
-export type RoomPhotoMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
-
 export type RoomPhotoValidationResult =
   | {
       isValid: true;
@@ -68,7 +67,7 @@ Do not judge cleanliness, decor quality, room size, or personal taste. Return on
 
 export async function validateRoomPhotoBytes(args: {
   bytes: Uint8Array;
-  mediaType: RoomPhotoMediaType;
+  mediaType: SupportedImageMediaType;
 }): Promise<RoomPhotoValidationResult> {
   requireAiGatewayApiKey();
 

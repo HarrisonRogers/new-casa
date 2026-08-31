@@ -34,6 +34,7 @@ import type * as designs_queries_listCurrentUserDesigns from "../designs/queries
 import type * as designs_queries_listRecentPublicDesigns from "../designs/queries/listRecentPublicDesigns.js";
 import type * as designs_queries_listTopPublicDesigns from "../designs/queries/listTopPublicDesigns.js";
 import type * as designs_validators_design from "../designs/validators/design.js";
+import type * as lib_imageFile from "../lib/imageFile.js";
 import type * as schema_designJobs from "../schema/designJobs.js";
 import type * as schema_designVotes from "../schema/designVotes.js";
 import type * as schema_designs from "../schema/designs.js";
@@ -81,6 +82,7 @@ declare const fullApi: ApiFromModules<{
   "designs/queries/listRecentPublicDesigns": typeof designs_queries_listRecentPublicDesigns;
   "designs/queries/listTopPublicDesigns": typeof designs_queries_listTopPublicDesigns;
   "designs/validators/design": typeof designs_validators_design;
+  "lib/imageFile": typeof lib_imageFile;
   "schema/designJobs": typeof schema_designJobs;
   "schema/designVotes": typeof schema_designVotes;
   "schema/designs": typeof schema_designs;

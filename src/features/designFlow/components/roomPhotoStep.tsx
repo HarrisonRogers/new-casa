@@ -200,15 +200,12 @@ export function RoomPhotoStep({
                 <p className="mt-0.5 text-xs text-white/70">
                   {validationStatus === 'valid'
                     ? 'Ready to redesign'
-                    : validationStatus === 'validating'
-                      ? 'Checking this room photo'
-                      : 'Press Continue to validate this photo'}
+                    : 'Press Continue to validate this photo'}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
                 <Button
                   className="rounded-full border-white/25 bg-black/25 text-white backdrop-blur hover:bg-black/45 hover:text-white"
-                  disabled={validationStatus === 'validating'}
                   onClick={() => inputRef.current?.click()}
                   type="button"
                   variant="outline"
@@ -219,7 +216,6 @@ export function RoomPhotoStep({
                 <Button
                   aria-label="Remove room photo"
                   className="rounded-full bg-black/25 text-white backdrop-blur hover:bg-black/45 hover:text-white"
-                  disabled={validationStatus === 'validating'}
                   onClick={() => onChange(null)}
                   type="button"
                   variant="ghost"

@@ -4,6 +4,7 @@ import { v } from 'convex/values';
 
 import { api } from '../../_generated/api';
 import { action } from '../../_generated/server';
+import { matchesImageMediaType } from '../../lib/imageFile';
 import {
   roomPhotoValidationResultValidator,
   validateRoomPhotoBytes,
@@ -34,9 +35,7 @@ function decodeValidationImage(imageDataUrl: string) {
   if (
     bytes.byteLength === 0 ||
     bytes.byteLength > maximumValidationImageBytes ||
-    bytes[0] !== 0xff ||
-    bytes[1] !== 0xd8 ||
-    bytes[2] !== 0xff ||
+    !matchesImageMediaType(bytes, 'image/jpeg') ||
     bytes[bytes.byteLength - 2] !== 0xff ||
     bytes[bytes.byteLength - 1] !== 0xd9
   ) {

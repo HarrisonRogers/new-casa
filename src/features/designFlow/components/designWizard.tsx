@@ -82,6 +82,20 @@ function isValidationCancelled(signal: AbortSignal) {
   return signal.aborted;
 }
 
+function getRoomPhotoValidationStatus(args: {
+  error: unknown;
+  isValidating: boolean;
+  photo: RoomPhoto | null;
+  validatedPhotoId: string | undefined;
+}): RoomPhotoValidationStatus {
+  if (args.isValidating) return 'validating';
+  if (args.photo && args.validatedPhotoId === args.photo.id) return 'valid';
+  if (args.error instanceof Error) return 'error';
+  if (getErrorMessage(args.error)) return 'invalid';
+
+  return 'idle';
+}
+
 export function DesignWizard() {
   const navigate = useNavigate();
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
@@ -284,18 +298,12 @@ export function DesignWizard() {
                   {(photoField) => {
                     const validationError =
                       photoField.state.meta.errorMap.onSubmit;
-                    const validationStatus: RoomPhotoValidationStatus =
-                      photoField.state.meta.isValidating
-                        ? 'validating'
-                        : photoField.state.value &&
-                            validatedPhotoIdRef.current ===
-                              photoField.state.value.id
-                          ? 'valid'
-                          : validationError instanceof Error
-                            ? 'error'
-                            : getErrorMessage(validationError)
-                              ? 'invalid'
-                              : 'idle';
+                    const validationStatus = getRoomPhotoValidationStatus({
+                      error: validationError,
+                      isValidating: photoField.state.meta.isValidating,
+                      photo: photoField.state.value,
+                      validatedPhotoId: validatedPhotoIdRef.current,
+                    });
 
                     return (
                       <RoomPhotoStep
