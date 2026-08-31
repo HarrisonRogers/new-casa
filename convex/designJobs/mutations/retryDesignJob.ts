@@ -25,6 +25,10 @@ export const retry = mutation({
       throw new Error('Only a failed design can be retried');
     }
 
+    if (job.failureCode === 'invalidRoomPhoto') {
+      throw new Error('Choose another room photo before trying again');
+    }
+
     const activeJob = await findActiveDesignJob(ctx, user);
 
     if (activeJob) {
@@ -33,6 +37,7 @@ export const retry = mutation({
 
     await ctx.db.patch(job._id, {
       status: 'running',
+      failureCode: undefined,
       errorMessage: undefined,
       updatedAt: Date.now(),
     });

@@ -27,10 +27,6 @@ export function StyleBriefStep({
         <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           How should your new room feel?
         </h1>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
-          Describe the look, mood, and practical changes you want. Start from a
-          recommended style or write your own direction.
-        </p>
       </div>
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">

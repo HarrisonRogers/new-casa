@@ -145,10 +145,16 @@ export function DesignGenerationState({
                 <ArrowLeft />
                 {secondaryActionLabel}
               </Button>
-              <Button className="rounded-full" onClick={onRetry} type="button">
-                <RotateCcw />
-                Try again
-              </Button>
+              {onRetry ? (
+                <Button
+                  className="rounded-full"
+                  onClick={onRetry}
+                  type="button"
+                >
+                  <RotateCcw />
+                  Try again
+                </Button>
+              ) : null}
             </div>
           </div>
         )}

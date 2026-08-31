@@ -6,6 +6,8 @@ const app = defineApp({
     AI_GATEWAY_API_KEY: v.optional(v.string()),
     AI_GATEWAY_COORDINATOR_MODEL: v.optional(v.string()),
     AI_GATEWAY_COORDINATOR_FALLBACK_MODELS: v.optional(v.string()),
+    AI_GATEWAY_ROOM_VALIDATION_MODEL: v.optional(v.string()),
+    AI_GATEWAY_ROOM_VALIDATION_FALLBACK_MODELS: v.optional(v.string()),
     AI_GATEWAY_ROOM_RENDERING_MODEL: v.optional(v.string()),
   },
 });

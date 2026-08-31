@@ -9,9 +9,11 @@
  */
 
 import type * as designJobs_actions_generateDesign from "../designJobs/actions/generateDesign.js";
+import type * as designJobs_actions_validateRoomPhoto from "../designJobs/actions/validateRoomPhoto.js";
 import type * as designJobs_functions_designAiConfiguration from "../designJobs/functions/designAiConfiguration.js";
 import type * as designJobs_functions_findActiveDesignJob from "../designJobs/functions/findActiveDesignJob.js";
 import type * as designJobs_functions_formatBudget from "../designJobs/functions/formatBudget.js";
+import type * as designJobs_functions_roomPhotoValidation from "../designJobs/functions/roomPhotoValidation.js";
 import type * as designJobs_mutations_discardFailedDesignJob from "../designJobs/mutations/discardFailedDesignJob.js";
 import type * as designJobs_mutations_finishDesignJob from "../designJobs/mutations/finishDesignJob.js";
 import type * as designJobs_mutations_prepareDesignUpload from "../designJobs/mutations/prepareDesignUpload.js";
@@ -32,6 +34,7 @@ import type * as designs_queries_listCurrentUserDesigns from "../designs/queries
 import type * as designs_queries_listRecentPublicDesigns from "../designs/queries/listRecentPublicDesigns.js";
 import type * as designs_queries_listTopPublicDesigns from "../designs/queries/listTopPublicDesigns.js";
 import type * as designs_validators_design from "../designs/validators/design.js";
+import type * as lib_imageFile from "../lib/imageFile.js";
 import type * as schema_designJobs from "../schema/designJobs.js";
 import type * as schema_designVotes from "../schema/designVotes.js";
 import type * as schema_designs from "../schema/designs.js";
@@ -54,9 +57,11 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   "designJobs/actions/generateDesign": typeof designJobs_actions_generateDesign;
+  "designJobs/actions/validateRoomPhoto": typeof designJobs_actions_validateRoomPhoto;
   "designJobs/functions/designAiConfiguration": typeof designJobs_functions_designAiConfiguration;
   "designJobs/functions/findActiveDesignJob": typeof designJobs_functions_findActiveDesignJob;
   "designJobs/functions/formatBudget": typeof designJobs_functions_formatBudget;
+  "designJobs/functions/roomPhotoValidation": typeof designJobs_functions_roomPhotoValidation;
   "designJobs/mutations/discardFailedDesignJob": typeof designJobs_mutations_discardFailedDesignJob;
   "designJobs/mutations/finishDesignJob": typeof designJobs_mutations_finishDesignJob;
   "designJobs/mutations/prepareDesignUpload": typeof designJobs_mutations_prepareDesignUpload;
@@ -77,6 +82,7 @@ declare const fullApi: ApiFromModules<{
   "designs/queries/listRecentPublicDesigns": typeof designs_queries_listRecentPublicDesigns;
   "designs/queries/listTopPublicDesigns": typeof designs_queries_listTopPublicDesigns;
   "designs/validators/design": typeof designs_validators_design;
+  "lib/imageFile": typeof lib_imageFile;
   "schema/designJobs": typeof schema_designJobs;
   "schema/designVotes": typeof schema_designVotes;
   "schema/designs": typeof schema_designs;

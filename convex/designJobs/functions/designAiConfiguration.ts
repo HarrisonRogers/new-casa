@@ -33,6 +33,27 @@ export function getCoordinatorConfiguration() {
   };
 }
 
+export function getRoomValidationConfiguration() {
+  const configuredFallbacks =
+    env.AI_GATEWAY_ROOM_VALIDATION_FALLBACK_MODELS?.split(',')
+      .map((model) => model.trim())
+      .filter(Boolean);
+
+  return {
+    model: configuredModel(
+      env.AI_GATEWAY_ROOM_VALIDATION_MODEL,
+      'openai/gpt-5-nano',
+    ),
+    providerOptions: {
+      gateway: {
+        models: configuredFallbacks?.length
+          ? configuredFallbacks
+          : ['openai/gpt-5-mini'],
+      },
+    },
+  };
+}
+
 export function getRoomRenderingModel() {
   return configuredModel(
     env.AI_GATEWAY_ROOM_RENDERING_MODEL,

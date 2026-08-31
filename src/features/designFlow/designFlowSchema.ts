@@ -50,11 +50,18 @@ export const designFlowSchema = z.object({
     ),
 });
 
-export const designFlowDefaultValues: z.input<typeof designFlowSchema> = {
+export const designFlowFormSchema = designFlowSchema.extend({
+  isPhotoValidating: z.boolean(),
+});
+
+export type DesignFlowFormValues = z.input<typeof designFlowFormSchema>;
+
+export const designFlowDefaultValues: DesignFlowFormValues = {
   photo: null,
   brief: '',
   styleName: undefined,
   budget: 1200,
+  isPhotoValidating: false,
 };
 
 export const designUploadResponseSchema = z.object({

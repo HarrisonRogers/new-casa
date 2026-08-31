@@ -9,12 +9,15 @@ import { countryOptions } from '../../../shared/countries';
 import { internal } from '../../_generated/api';
 import type { Id } from '../../_generated/dataModel';
 import { internalAction } from '../../_generated/server';
+import type { SupportedImageMediaType } from '../../lib/imageFile';
+import { matchesImageMediaType } from '../../lib/imageFile';
 import {
   getCoordinatorConfiguration,
   getRoomRenderingModel,
   requireAiGatewayApiKey,
 } from '../functions/designAiConfiguration';
 import { formatBudget } from '../functions/formatBudget';
+import { validateRoomPhotoBytes } from '../functions/roomPhotoValidation';
 
 const maximumGeneratedImageBytes = 12 * 1024 * 1024;
 const failureMessage =
@@ -51,8 +54,6 @@ const designAnalysisSchema = z.object({
     ),
 });
 
-type SupportedImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
-
 function requireSupportedImageMediaType(
   mediaType: string,
 ): SupportedImageMediaType {
@@ -66,39 +67,23 @@ function requireSupportedImageMediaType(
 
   return mediaType;
 }
-
-function matchesImageMediaType(
-  bytes: Uint8Array,
-  mediaType: SupportedImageMediaType,
+function getInvalidRoomPhotoMessage(
+  reasonCode:
+    | 'notInterior'
+    | 'insufficientRoomView'
+    | 'imageQualityTooLow'
+    | 'notSingleRoomPhoto',
 ) {
-  if (mediaType === 'image/jpeg') {
-    return (
-      bytes.length >= 3 &&
-      bytes[0] === 0xff &&
-      bytes[1] === 0xd8 &&
-      bytes[2] === 0xff
-    );
+  switch (reasonCode) {
+    case 'notInterior':
+      return 'This image does not appear to show an indoor room. Choose a room photo and try again.';
+    case 'insufficientRoomView':
+      return 'This photo does not show enough of the room to understand its layout. Choose a wider room photo and try again.';
+    case 'imageQualityTooLow':
+      return 'This room photo is too dark, blurry, or obstructed to redesign. Choose a clearer photo and try again.';
+    case 'notSingleRoomPhoto':
+      return 'Choose one room photo rather than a collage, screenshot, drawing, or floor plan.';
   }
-
-  if (mediaType === 'image/png') {
-    return (
-      bytes.length >= 8 &&
-      bytes[0] === 0x89 &&
-      bytes[1] === 0x50 &&
-      bytes[2] === 0x4e &&
-      bytes[3] === 0x47 &&
-      bytes[4] === 0x0d &&
-      bytes[5] === 0x0a &&
-      bytes[6] === 0x1a &&
-      bytes[7] === 0x0a
-    );
-  }
-
-  return (
-    bytes.length >= 12 &&
-    String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
-    String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
-  );
 }
 
 export const generate = internalAction({
@@ -132,6 +117,50 @@ export const generate = internalAction({
       const originalImageBytes = new Uint8Array(
         await originalImage.arrayBuffer(),
       );
+
+      if (
+        originalImageBytes.byteLength === 0 ||
+        !matchesImageMediaType(originalImageBytes, originalImageMediaType)
+      ) {
+        await ctx.runMutation(
+          internal.designJobs.mutations.finishDesignJob.finish,
+          {
+            designJobId: args.designJobId,
+            result: {
+              kind: 'failed',
+              failureCode: 'invalidRoomPhoto',
+              errorMessage:
+                'The uploaded file is not a valid room image. Choose another photo and try again.',
+            },
+          },
+        );
+
+        return null;
+      }
+
+      const roomPhotoValidation = await validateRoomPhotoBytes({
+        bytes: originalImageBytes,
+        mediaType: originalImageMediaType,
+      });
+
+      if (!roomPhotoValidation.isValid) {
+        await ctx.runMutation(
+          internal.designJobs.mutations.finishDesignJob.finish,
+          {
+            designJobId: args.designJobId,
+            result: {
+              kind: 'failed',
+              failureCode: 'invalidRoomPhoto',
+              errorMessage: getInvalidRoomPhotoMessage(
+                roomPhotoValidation.reasonCode,
+              ),
+            },
+          },
+        );
+
+        return null;
+      }
+
       const styleDirection = input.styleName
         ? `Style direction: ${input.styleName}.`
         : '';

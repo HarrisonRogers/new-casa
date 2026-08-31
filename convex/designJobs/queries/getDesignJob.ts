@@ -31,6 +31,7 @@ export const get = query({
       _id: job._id,
       _creationTime: job._creationTime,
       status: job.status,
+      failureCode: job.failureCode,
       errorMessage: job.errorMessage,
       originalImageUrl: await ctx.storage.getUrl(job.originalImageStorageId),
       design: design

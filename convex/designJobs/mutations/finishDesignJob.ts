@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { requireBoundedText } from '../../../shared/boundedText';
 import { countryOptions } from '../../../shared/countries';
 import { internalMutation } from '../../_generated/server';
+import { designJobFailureCodeValidator } from '../../schema/designJobs';
 import { imageMediaTypeValidator } from '../../schema/shared';
 import { clearActiveDesignJob } from '../functions/findActiveDesignJob';
 
@@ -19,6 +20,7 @@ const generationResultValidator = v.union(
   }),
   v.object({
     kind: v.literal('failed'),
+    failureCode: v.optional(designJobFailureCodeValidator),
     errorMessage: v.string(),
     finalImageStorageId: v.optional(v.id('_storage')),
   }),
@@ -93,6 +95,7 @@ export const finish = internalMutation({
 
       await ctx.db.patch(job._id, {
         status: 'failed',
+        failureCode: args.result.failureCode,
         errorMessage: args.result.errorMessage,
         updatedAt: Date.now(),
       });
@@ -170,6 +173,7 @@ export const finish = internalMutation({
     await ctx.db.patch(job._id, {
       designId,
       status: 'completed',
+      failureCode: undefined,
       errorMessage: undefined,
       updatedAt: now,
     });
