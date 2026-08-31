@@ -44,31 +44,31 @@ function PhotoValidationErrorOverlay({
   onChooseAnotherPhoto,
 }: PhotoValidationErrorOverlayProps) {
   return (
-    <div
-      aria-live="assertive"
-      className="absolute inset-0 z-30 flex items-center justify-center bg-red-950/45 px-6 text-center text-white backdrop-blur-[1px]"
-      role="alert"
+    <button
+      className="group absolute inset-0 z-30 flex cursor-pointer items-center justify-center bg-red-950/45 px-6 text-center text-white backdrop-blur-[1px] transition-colors hover:bg-red-950/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80"
+      onClick={onChooseAnotherPhoto}
+      type="button"
     >
-      <div className="flex max-w-lg flex-col items-center">
+      <span
+        aria-live="assertive"
+        className="flex max-w-lg flex-col items-center"
+        role="alert"
+      >
         <span className="flex size-14 items-center justify-center rounded-full border border-white/20 bg-white/10">
           <CircleAlert aria-hidden="true" className="size-7" />
         </span>
-        <p className="mt-4 font-heading text-xl font-semibold sm:text-2xl">
+        <span className="mt-4 font-heading text-xl font-semibold sm:text-2xl">
           {status === 'invalid'
             ? 'Choose a different room photo'
             : 'We could not validate this photo'}
-        </p>
-        <p className="mt-2 text-sm leading-6 text-white/80">{error}</p>
-        <Button
-          className="mt-5 rounded-full bg-white px-5 text-red-950 hover:bg-white/90 hover:text-red-950"
-          onClick={onChooseAnotherPhoto}
-          type="button"
-        >
+        </span>
+        <span className="mt-2 text-sm leading-6 text-white/80">{error}</span>
+        <span className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-red-950 transition-transform group-hover:scale-[1.02]">
           <ImagePlus />
           Choose another photo
-        </Button>
-      </div>
-    </div>
+        </span>
+      </span>
+    </button>
   );
 }
 
