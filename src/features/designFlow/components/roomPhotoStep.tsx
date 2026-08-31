@@ -187,8 +187,7 @@ export function RoomPhotoStep({
               />
               <p className="text-sm font-semibold">Validating Image</p>
             </div>
-          ) : null}
-          {hasValidationError ? (
+          ) : hasValidationError ? (
             <PhotoValidationErrorOverlay
               error={validationError}
               status={validationStatus}
