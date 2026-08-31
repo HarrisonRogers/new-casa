@@ -9,6 +9,7 @@ import { defaultCountry } from '../../../../shared/countries';
 import Stepper, { Step } from '@/components/stepper';
 import {
   designFlowDefaultValues,
+  designFlowFormSchema,
   designFlowSchema,
   designUploadResponseSchema,
 } from '@/features/designFlow/designFlowSchema';
@@ -115,7 +116,7 @@ export function DesignWizard() {
   const form = useForm({
     defaultValues: designFlowDefaultValues,
     validators: {
-      onSubmit: designFlowSchema,
+      onSubmit: designFlowFormSchema,
     },
     onSubmit: async ({ value, formApi }) => {
       const request = designFlowSchema.parse(value);
@@ -235,6 +236,7 @@ export function DesignWizard() {
               state.values.brief,
               state.values.styleName,
               state.values.budget,
+              state.values.isPhotoValidating,
               state.isSubmitting,
               state.fieldMeta.photo?.errorMap.onSubmit,
               getSubmitErrorMessage(state.errorMap.onSubmit),
@@ -246,6 +248,7 @@ export function DesignWizard() {
             brief,
             styleName,
             budget,
+            isPhotoValidating,
             isSubmitting,
             photoValidationError,
             submitError,
@@ -278,12 +281,23 @@ export function DesignWizard() {
                   return false;
                 }
               }}
-              onStepContinue={(currentStep) => {
+              onStepContinue={async (currentStep) => {
                 if (currentStep !== 1 || !photo) return true;
 
-                return Promise.resolve(
-                  form.validateField('photo', 'submit'),
-                ).then((errors) => errors.length === 0);
+                form.setFieldValue('isPhotoValidating', true, {
+                  dontUpdateMeta: true,
+                  dontValidate: true,
+                });
+
+                try {
+                  const errors = await form.validateField('photo', 'submit');
+                  return errors.length === 0;
+                } finally {
+                  form.setFieldValue('isPhotoValidating', false, {
+                    dontUpdateMeta: true,
+                    dontValidate: true,
+                  });
+                }
               }}
               stepCircleContainerClassName="max-w-6xl overflow-hidden rounded-3xl lg:max-w-none lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none"
               stepContainerClassName="px-5 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-7 lg:px-0 lg:pt-6"
@@ -300,7 +314,7 @@ export function DesignWizard() {
                       photoField.state.meta.errorMap.onSubmit;
                     const validationStatus = getRoomPhotoValidationStatus({
                       error: validationError,
-                      isValidating: photoField.state.meta.isValidating,
+                      isValidating: isPhotoValidating,
                       photo: photoField.state.value,
                       validatedPhotoId: validatedPhotoIdRef.current,
                     });
@@ -316,6 +330,10 @@ export function DesignWizard() {
                         validationStatus={validationStatus}
                         onChange={(nextPhoto) => {
                           validatedPhotoIdRef.current = undefined;
+                          form.setFieldValue('isPhotoValidating', false, {
+                            dontUpdateMeta: true,
+                            dontValidate: true,
+                          });
                           photoField.setErrorMap({ onSubmit: undefined });
                           photoField.handleChange(nextPhoto);
                         }}
