@@ -316,6 +316,7 @@ export function DesignWizard() {
                         validationStatus={validationStatus}
                         onChange={(nextPhoto) => {
                           validatedPhotoIdRef.current = undefined;
+                          photoField.setErrorMap({ onSubmit: undefined });
                           photoField.handleChange(nextPhoto);
                         }}
                       />
