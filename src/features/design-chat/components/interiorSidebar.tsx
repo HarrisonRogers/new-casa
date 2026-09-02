@@ -32,7 +32,7 @@ export function InteriorSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" tooltip="Interior AI" asChild>
+            <SidebarMenuButton size="lg" tooltip="NewCasa" asChild>
               <Link to="/" onClick={handleNavigation}>
                 <div className="flex aspect-square size-8 items-center justify-center">
                   <img
@@ -42,7 +42,7 @@ export function InteriorSidebar() {
                   />
                 </div>
                 <span className="truncate text-left text-lg leading-tight font-semibold font-serif">
-                  Interior AI
+                  NewCasa
                 </span>
               </Link>
             </SidebarMenuButton>

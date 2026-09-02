@@ -37,7 +37,7 @@ export function HomeHero() {
       <div className="relative z-10 flex w-full max-w-5xl flex-col items-center">
         <h1 id="home-title" className="relative z-10 w-full max-w-5xl">
           <StrokeText
-            text="Interior AI"
+            text="NewCasa"
             trigger="mount"
             fillMode="wipe"
             strokeColor="#83f4c4"

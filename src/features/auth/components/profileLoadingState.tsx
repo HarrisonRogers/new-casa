@@ -18,7 +18,7 @@ export function ProfileLoadingState() {
             <img
               alt=""
               className="size-14"
-              src="/interiorAiLogoWebsiteColors.png"
+              src="/newCasaLogoWebsiteColors.png"
             />
           </div>
 
@@ -32,7 +32,7 @@ export function ProfileLoadingState() {
               shineColor="var(--primary)"
               speed={1.8}
               spread={120}
-              text="Interior AI"
+              text="NewCasa"
             />
           </h1>
         </div>

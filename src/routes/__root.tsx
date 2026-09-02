@@ -74,7 +74,7 @@ export const Route = createRootRouteWithContext<{
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Interior AI',
+        title: 'NewCasa AI',
       },
     ],
     links: [

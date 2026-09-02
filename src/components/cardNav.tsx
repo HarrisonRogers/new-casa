@@ -246,7 +246,7 @@ const CardNav: React.FC<CardNavProps> = ({
               className="font-heading text-xl font-semibold tracking-tight whitespace-nowrap"
               style={{ color: resolvedMenuColor }}
             >
-              Interior AI
+              NewCasa
             </span>
           </div>
 
