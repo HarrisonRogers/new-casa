@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 
 import type { DesignListItem } from '../../../../convex/designs/validators/design';
 import { formatDate, formatIsoDateTime } from '@/lib/formatDate';
-import { formatCurrency } from '@/lib/formatNumber';
+import { formatRegionalCurrency } from '@/lib/formatNumber';
 import { DesignActionsMenu } from './designActionsMenu';
 
 type DesignCardProps = {
@@ -78,9 +78,11 @@ export function DesignCard({ design }: DesignCardProps) {
               {design.estimatedTotal > 0 ? (
                 <span className="block font-medium text-card-foreground">
                   Est.{' '}
-                  {formatCurrency(design.estimatedTotal, design.currency, {
-                    maximumFractionDigits: 0,
-                  })}
+                  {formatRegionalCurrency(
+                    design.estimatedTotal,
+                    design.currency,
+                    { maximumFractionDigits: 0 },
+                  )}
                 </span>
               ) : null}
             </div>

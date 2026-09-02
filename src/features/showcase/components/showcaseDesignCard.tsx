@@ -7,7 +7,7 @@ import type { ShowcaseDesign } from '../../../../convex/designs/validators/desig
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { formatDate, formatIsoDateTime } from '@/lib/formatDate';
-import { formatCurrency } from '@/lib/formatNumber';
+import { formatRegionalCurrency } from '@/lib/formatNumber';
 import { cn } from '@/lib/utils';
 
 type ShowcaseDesignCardProps = {
@@ -115,7 +115,7 @@ export function ShowcaseDesignCard({ design }: ShowcaseDesignCardProps) {
 
           {design.estimatedTotal > 0 ? (
             <span className="shrink-0 text-sm font-semibold text-card-foreground">
-              {formatCurrency(design.estimatedTotal, design.currency, {
+              {formatRegionalCurrency(design.estimatedTotal, design.currency, {
                 maximumFractionDigits: 0,
               })}
             </span>

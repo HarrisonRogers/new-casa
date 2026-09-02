@@ -1,10 +1,12 @@
 import { Input } from '@/components/ui/input';
+import type { Country } from '@/features/onboarding/onboardingOptions';
 import {
   formatBudget,
+  formatWholeNumber,
+  getCurrencyCode,
   getCurrencySymbol,
-  type Country,
-} from '@/features/onboarding/onboardingOptions';
-import { formatWholeNumber, parseWholeNumberInput } from '@/lib/formatNumber';
+  parseWholeNumberInput,
+} from '@/lib/formatNumber';
 
 type BudgetQuestionProps = {
   country: Country;
@@ -33,7 +35,7 @@ export function BudgetQuestion({
           className="text-xs font-medium text-muted-foreground"
           htmlFor="average-room-budget"
         >
-          Average budget
+          Average budget ({getCurrencyCode(country)})
         </label>
         <div className="relative mt-2">
           <span className="pointer-events-none absolute inset-y-2 left-0 flex min-w-12 items-center justify-center border-r border-border px-3 text-sm font-semibold text-muted-foreground">

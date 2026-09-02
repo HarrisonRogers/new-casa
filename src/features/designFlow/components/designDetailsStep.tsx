@@ -1,12 +1,14 @@
 import { WalletCards } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
+import type { Country } from '@/features/onboarding/onboardingOptions';
 import {
   formatBudget,
+  formatWholeNumber,
+  getCurrencyCode,
   getCurrencySymbol,
-  type Country,
-} from '@/features/onboarding/onboardingOptions';
-import { formatWholeNumber, parseWholeNumberInput } from '@/lib/formatNumber';
+  parseWholeNumberInput,
+} from '@/lib/formatNumber';
 
 interface DesignDetailsStepProps {
   budget: number | null;
@@ -53,7 +55,7 @@ export function DesignDetailsStep({
             className="text-xs font-medium text-muted-foreground"
             htmlFor="design-budget"
           >
-            Total room budget
+            Total room budget ({getCurrencyCode(country)})
           </label>
           <div className="relative mt-2">
             <span className="pointer-events-none absolute inset-y-0 left-0 flex w-14 items-center justify-center border-r border-border text-sm font-semibold text-muted-foreground">

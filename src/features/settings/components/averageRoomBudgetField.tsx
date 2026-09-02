@@ -1,10 +1,12 @@
 import { Input } from '@/components/ui/input';
+import type { Country } from '@/features/onboarding/onboardingOptions';
 import {
   formatBudget,
+  formatWholeNumber,
+  getCurrencyCode,
   getCurrencySymbol,
-  type Country,
-} from '@/features/onboarding/onboardingOptions';
-import { formatWholeNumber, parseWholeNumberInput } from '@/lib/formatNumber';
+  parseWholeNumberInput,
+} from '@/lib/formatNumber';
 
 type AverageRoomBudgetFieldProps = {
   country: Country | null;
@@ -25,14 +27,14 @@ export function AverageRoomBudgetField({
         className="text-sm font-medium text-foreground"
         htmlFor="settings-average-room-budget"
       >
-        Average room budget
+        Average room budget{country ? ` (${getCurrencyCode(country)})` : ''}
       </label>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
         Your usual target for redesigning one room.
       </p>
       <div className="relative mt-2">
         <span className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center border-r border-input text-sm font-semibold text-muted-foreground">
-          {country ? getCurrencySymbol(country) : '$'}
+          {country ? getCurrencySymbol(country) : '—'}
         </span>
         <Input
           aria-invalid={Boolean(error)}
