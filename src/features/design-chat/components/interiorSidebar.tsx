@@ -31,7 +31,10 @@ export function InteriorSidebar() {
   const handleNavigation = () => setOpenMobile(false);
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar
+      collapsible="icon"
+      mobileOutsideInteractionSelector=".clerk-interactive-layer"
+    >
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>

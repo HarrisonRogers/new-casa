@@ -5,10 +5,30 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { DesignPreferencesSettings } from '@/features/settings/components/designPreferencesSettings';
 
 const handlePlaceholderAction = () => undefined;
+const userProfileAppearance = {
+  elements: {
+    modalBackdrop:
+      'clerk-interactive-layer pointer-events-auto! z-[2147483646]!',
+    modalContent:
+      'clerk-interactive-layer pointer-events-auto! z-[2147483647]!',
+  },
+};
 
 export function SidebarUserMenu() {
   const clerk = useClerk();
   const { isLoaded, user } = useUser();
+
+  const handleOpenProfile = () => {
+    const mobileSidebar = document.querySelector<HTMLElement>(
+      '[data-sidebar="sidebar"][data-mobile="true"]',
+    );
+
+    clerk.openUserProfile({
+      appearance: userProfileAppearance,
+      // Keep Clerk inside Radix's modal boundary on mobile.
+      ...(mobileSidebar && { getContainer: () => mobileSidebar }),
+    });
+  };
 
   if (!isLoaded || !user) {
     return (
@@ -32,20 +52,27 @@ export function SidebarUserMenu() {
           avatarBox: 'size-7',
           userButtonOuterIdentifier:
             'pointer-events-none absolute! left-7! top-1/2! m-0! max-w-[calc(100%-3rem)] -translate-y-1/2 truncate text-sm font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden!',
+          userButtonPopoverRootBox:
+            'clerk-interactive-layer pointer-events-auto! z-[2147483647]!',
+          userButtonPopoverCard:
+            'clerk-interactive-layer pointer-events-auto! z-[2147483647]!',
           userButtonPopoverActionButton__manageAccount: 'hidden!',
         },
+      }}
+      userProfileProps={{
+        appearance: userProfileAppearance,
       }}
     >
       <UserButton.MenuItems>
         <UserButton.Action
           label="Profile"
           labelIcon={<User className="size-4" />}
-          onClick={() => clerk.openUserProfile()}
+          onClick={handleOpenProfile}
         />
         <UserButton.Action
           label="Settings"
           labelIcon={<Settings className="size-4" />}
-          onClick={handlePlaceholderAction}
+          open="design-preferences"
         />
         <UserButton.Action
           label="Help"
