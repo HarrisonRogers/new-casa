@@ -5,10 +5,8 @@ import {
   RadioGroup,
   RadioIndicator,
 } from '@/components/animate-ui/primitives/base/radio';
-import {
-  countryOptions,
-  type Country,
-} from '@/features/onboarding/onboardingOptions';
+import { countryOptions } from '@/features/onboarding/onboardingOptions';
+import type { Country } from '@/features/onboarding/onboardingOptions';
 import { cn } from '@/lib/utils';
 
 type CountryQuestionProps = {
@@ -24,7 +22,7 @@ export function CountryQuestion({ value, onChange }: CountryQuestionProps) {
           Where are you designing from?
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          We&apos;ll use this to keep your saved designs in the right region.
+          We&apos;ll use this to price future designs in your local currency.
         </p>
       </div>
 
@@ -61,8 +59,13 @@ export function CountryQuestion({ value, onChange }: CountryQuestionProps) {
               >
                 {country.code}
               </span>
-              <span className="min-w-0 flex-1 text-sm font-medium">
-                {country.name}
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">
+                  {country.name}
+                </span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  {country.currency}
+                </span>
               </span>
               <span
                 className={cn(

@@ -1,4 +1,4 @@
-import { type RefObject } from 'react';
+import type { RefObject } from 'react';
 
 import {
   Select,
@@ -7,13 +7,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  countryOptions,
-  type Country,
-} from '@/features/onboarding/onboardingOptions';
+import { countryOptions } from '@/features/onboarding/onboardingOptions';
+import type { Country } from '@/features/onboarding/onboardingOptions';
 
 const countrySelectItems = countryOptions.map((option) => ({
-  label: option.name,
+  label: `${option.name} (${option.currency})`,
   value: option.name,
 }));
 
@@ -59,7 +57,7 @@ export function CountryPreferenceField({
         <SelectContent align="start" portalContainer={portalContainerRef}>
           {countryOptions.map((option) => (
             <SelectItem key={option.name} value={option.name}>
-              {option.name}
+              {option.name} ({option.currency})
             </SelectItem>
           ))}
         </SelectContent>

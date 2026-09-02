@@ -1,7 +1,5 @@
-import { countryOptions, type Country } from '../../../shared/countries';
-import { formatCurrency } from '@/lib/formatNumber';
-
-export { countryOptions, type Country } from '../../../shared/countries';
+export { countryOptions } from '../../../shared/countries';
+export type { Country } from '../../../shared/countries';
 
 export const minimumAverageRoomBudget = 100;
 export const maximumAverageRoomBudget = 100_000;
@@ -26,38 +24,3 @@ export const changeFlexibilityOptions = [
 ] as const;
 
 export type ChangeFlexibility = (typeof changeFlexibilityOptions)[number]['id'];
-
-export function formatBudget(country: Country, amount: number) {
-  const countryOption = countryOptions.find(
-    (option) => option.name === country,
-  );
-
-  if (!countryOption) {
-    return amount.toLocaleString();
-  }
-
-  return formatCurrency(amount, countryOption.currency, {
-    locale: countryOption.locale,
-    maximumFractionDigits: 0,
-  });
-}
-
-export function getCurrencySymbol(country: Country) {
-  const countryOption = countryOptions.find(
-    (option) => option.name === country,
-  );
-
-  if (!countryOption) {
-    return '$';
-  }
-
-  return (
-    new Intl.NumberFormat(countryOption.locale, {
-      style: 'currency',
-      currency: countryOption.currency,
-      currencyDisplay: 'narrowSymbol',
-    })
-      .formatToParts(0)
-      .find((part) => part.type === 'currency')?.value ?? '$'
-  );
-}

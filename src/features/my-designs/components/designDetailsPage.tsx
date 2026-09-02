@@ -14,7 +14,7 @@ import type { DesignDetail } from '../../../../convex/designs/validators/design'
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/link';
 import { formatDate } from '@/lib/formatDate';
-import { formatCurrency } from '@/lib/formatNumber';
+import { formatRegionalCurrency } from '@/lib/formatNumber';
 import { getImageFileExtension } from '@/lib/imageFile';
 import { DesignImageComparison } from './designImageComparison';
 import { DesignActionsMenu } from './designActionsMenu';
@@ -156,9 +156,11 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
               </div>
               {estimateAvailable ? (
                 <p className="mt-3 font-heading text-3xl font-semibold text-foreground">
-                  {formatCurrency(design.estimatedTotal, design.currency, {
-                    maximumFractionDigits: 0,
-                  })}
+                  {formatRegionalCurrency(
+                    design.estimatedTotal,
+                    design.currency,
+                    { maximumFractionDigits: 0 },
+                  )}
                 </p>
               ) : (
                 <p className="mt-3 font-heading text-xl font-semibold text-foreground">
@@ -174,7 +176,7 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
                 <div className="mt-4 border-t border-primary/15 pt-4 text-sm">
                   <span className="text-muted-foreground">Room budget</span>
                   <span className="float-right font-semibold text-foreground">
-                    {formatCurrency(design.budget, design.currency, {
+                    {formatRegionalCurrency(design.budget, design.currency, {
                       maximumFractionDigits: 0,
                     })}
                   </span>
@@ -195,7 +197,7 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
                 <DesignFact
                   icon={<MapPin />}
                   label="Shopping region"
-                  value={design.region}
+                  value={`${design.region} (${design.currency})`}
                 />
                 <DesignFact
                   icon={<CalendarDays />}
