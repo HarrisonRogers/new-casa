@@ -1,5 +1,4 @@
 import {
-  AlertTriangle,
   ArrowLeft,
   CalendarDays,
   Download,
@@ -210,20 +209,6 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
                 />
               </dl>
             </section>
-
-            {design.warnings.length > 0 ? (
-              <section className="rounded-2xl border border-amber-500/25 bg-amber-500/8 p-5">
-                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
-                  <AlertTriangle className="size-4" />
-                  <h2 className="text-sm font-semibold">Design notes</h2>
-                </div>
-                <ul className="mt-3 space-y-2 text-xs leading-5 text-muted-foreground">
-                  {design.warnings.map((warning) => (
-                    <li key={warning}>• {warning}</li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
           </aside>
         </div>
       </div>

@@ -4,7 +4,6 @@ import { generateImage, generateText, Output } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
 
-import { boundedText } from '../../../shared/boundedText';
 import { countryOptions } from '../../../shared/countries';
 import { internal } from '../../_generated/api';
 import type { Id } from '../../_generated/dataModel';
@@ -303,16 +302,7 @@ Requirements:
             imageAlt: input.styleName
               ? `Redesigned room in a ${input.styleName} direction`
               : 'Redesigned room',
-            warnings: imageResult.warnings
-              .slice(0, 20)
-              .map((warning) =>
-                boundedText(
-                  warning.type === 'unsupported'
-                    ? `${warning.feature}: ${warning.details ?? 'not supported'}`
-                    : warning.type,
-                  1_000,
-                ),
-              ),
+            warnings: [],
           },
         },
       );
