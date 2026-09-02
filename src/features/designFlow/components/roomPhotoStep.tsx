@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils';
 import { maximumOriginalImageBytes } from '../../../../shared/designJobRequest';
 
 const acceptedImageTypes = ['image/jpeg', 'image/png', 'image/webp'] as const;
+const photoAreaClassName =
+  'h-80 sm:h-96 lg:h-[clamp(28rem,calc(100dvh-21rem),64rem)]';
 
 function readFileAsDataUrl(file: File) {
   return new Promise<string>((resolve, reject) => {
@@ -168,7 +170,10 @@ export function RoomPhotoStep({
       {photo ? (
         <div
           aria-busy={validationStatus === 'validating'}
-          className="relative h-80 overflow-hidden rounded-3xl border border-border bg-muted shadow-sm sm:h-96 lg:h-112"
+          className={cn(
+            'relative overflow-hidden rounded-3xl border border-border bg-muted shadow-sm',
+            photoAreaClassName,
+          )}
         >
           <img
             src={photo.url}
@@ -229,7 +234,8 @@ export function RoomPhotoStep({
       ) : (
         <button
           className={cn(
-            'group flex h-80 w-full flex-col items-center justify-center rounded-3xl border border-dashed px-6 py-12 text-center transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 sm:h-96 lg:h-112',
+            'group flex w-full flex-col items-center justify-center rounded-3xl border border-dashed px-6 py-12 text-center transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30',
+            photoAreaClassName,
             isDragging
               ? 'scale-[1.01] border-primary bg-primary/10'
               : 'border-border bg-card hover:border-primary/45 hover:bg-primary/[0.035]',

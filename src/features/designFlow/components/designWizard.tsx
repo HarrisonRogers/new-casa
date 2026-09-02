@@ -226,6 +226,8 @@ export function DesignWizard() {
     }
   }, [currentUser, form]);
 
+  console.log(form.state.values);
+
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-background">
       <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:max-w-none xl:px-12">
@@ -238,7 +240,7 @@ export function DesignWizard() {
               state.values.budget,
               state.values.isPhotoValidating,
               state.isSubmitting,
-              state.fieldMeta.photo?.errorMap.onSubmit,
+              state.fieldMeta.photo?.errorMap.onBlur,
               getSubmitErrorMessage(state.errorMap.onSubmit),
             ] as const
           }
@@ -277,7 +279,8 @@ export function DesignWizard() {
                 try {
                   await form.handleSubmit();
                   return form.state.isSubmitSuccessful;
-                } catch {
+                } catch (error) {
+                  console.log(error);
                   return false;
                 }
               }}
@@ -290,7 +293,9 @@ export function DesignWizard() {
                 });
 
                 try {
-                  const errors = await form.validateField('photo', 'submit');
+                  // Keep this validation scoped to the photo field. Using the
+                  // submit trigger here also validates unfinished later steps.
+                  const errors = await form.validateField('photo', 'blur');
                   return errors.length === 0;
                 } finally {
                   form.setFieldValue('isPhotoValidating', false, {
@@ -306,12 +311,12 @@ export function DesignWizard() {
                 <form.Field
                   name="photo"
                   validators={{
-                    onSubmitAsync: validateSelectedPhoto,
+                    onBlurAsync: validateSelectedPhoto,
                   }}
                 >
                   {(photoField) => {
                     const validationError =
-                      photoField.state.meta.errorMap.onSubmit;
+                      photoField.state.meta.errorMap.onBlur;
                     const validationStatus = getRoomPhotoValidationStatus({
                       error: validationError,
                       isValidating: isPhotoValidating,
@@ -324,7 +329,7 @@ export function DesignWizard() {
                         photo={photoField.state.value}
                         validationError={
                           getErrorMessage(
-                            photoField.state.meta.errorMap.onSubmit,
+                            photoField.state.meta.errorMap.onBlur,
                           ) ?? undefined
                         }
                         validationStatus={validationStatus}
@@ -334,7 +339,7 @@ export function DesignWizard() {
                             dontUpdateMeta: true,
                             dontValidate: true,
                           });
-                          photoField.setErrorMap({ onSubmit: undefined });
+                          photoField.setErrorMap({ onBlur: undefined });
                           photoField.handleChange(nextPhoto);
                         }}
                       />
