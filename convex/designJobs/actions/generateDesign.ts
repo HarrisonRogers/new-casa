@@ -27,6 +27,10 @@ const generatedImageOptions = {
   outputFormat: 'jpeg',
   outputCompression: 88,
 } as const;
+const generatedFluxImageOptions = {
+  outputFormat: 'jpeg',
+  promptUpsampling: false,
+} as const;
 const designAnalysisSchema = z.object({
   title: z
     .string()
@@ -204,6 +208,7 @@ Hard requirements:
         },
         size: '1536x1024',
         providerOptions: {
+          blackForestLabs: generatedFluxImageOptions,
           openai: generatedImageOptions,
         },
         maxRetries: 0,

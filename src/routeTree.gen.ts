@@ -15,7 +15,6 @@ import { Route as AuthenticatedDashboardRouteRouteImport } from './routes/_authe
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedDashboardMyDesignsRouteImport } from './routes/_authenticated/dashboard/my-designs'
 import { Route as AuthenticatedDashboardNewDesignRouteImport } from './routes/_authenticated/dashboard/new-design'
-import { Route as AuthenticatedDashboardShowcaseRouteImport } from './routes/_authenticated/dashboard/showcase'
 import { Route as AuthenticatedDashboardMyDesignsDesignIdRouteImport } from './routes/_authenticated/dashboard/my-designs_.$designId'
 import { Route as AuthenticatedDashboardNewDesignDesignJobIdRouteImport } from './routes/_authenticated/dashboard/new-design_.$designJobId'
 
@@ -52,12 +51,6 @@ const AuthenticatedDashboardNewDesignRoute =
     path: '/new-design',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
-const AuthenticatedDashboardShowcaseRoute =
-  AuthenticatedDashboardShowcaseRouteImport.update({
-    id: '/showcase',
-    path: '/showcase',
-    getParentRoute: () => AuthenticatedDashboardRouteRoute,
-  } as any)
 const AuthenticatedDashboardMyDesignsDesignIdRoute =
   AuthenticatedDashboardMyDesignsDesignIdRouteImport.update({
     id: '/my-designs_/$designId',
@@ -76,7 +69,6 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/dashboard/my-designs': typeof AuthenticatedDashboardMyDesignsRoute
   '/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
-  '/dashboard/showcase': typeof AuthenticatedDashboardShowcaseRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/my-designs/$designId': typeof AuthenticatedDashboardMyDesignsDesignIdRoute
   '/dashboard/new-design/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
@@ -85,7 +77,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard/my-designs': typeof AuthenticatedDashboardMyDesignsRoute
   '/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
-  '/dashboard/showcase': typeof AuthenticatedDashboardShowcaseRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/my-designs/$designId': typeof AuthenticatedDashboardMyDesignsDesignIdRoute
   '/dashboard/new-design/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
@@ -97,7 +88,6 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/_authenticated/dashboard/my-designs': typeof AuthenticatedDashboardMyDesignsRoute
   '/_authenticated/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
-  '/_authenticated/dashboard/showcase': typeof AuthenticatedDashboardShowcaseRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/dashboard/my-designs_/$designId': typeof AuthenticatedDashboardMyDesignsDesignIdRoute
   '/_authenticated/dashboard/new-design_/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
@@ -109,7 +99,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
-    | '/dashboard/showcase'
     | '/dashboard/'
     | '/dashboard/my-designs/$designId'
     | '/dashboard/new-design/$designJobId'
@@ -118,7 +107,6 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
-    | '/dashboard/showcase'
     | '/dashboard'
     | '/dashboard/my-designs/$designId'
     | '/dashboard/new-design/$designJobId'
@@ -129,7 +117,6 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/dashboard/my-designs'
     | '/_authenticated/dashboard/new-design'
-    | '/_authenticated/dashboard/showcase'
     | '/_authenticated/dashboard/'
     | '/_authenticated/dashboard/my-designs_/$designId'
     | '/_authenticated/dashboard/new-design_/$designJobId'
@@ -184,13 +171,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardNewDesignRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
-    '/_authenticated/dashboard/showcase': {
-      id: '/_authenticated/dashboard/showcase'
-      path: '/showcase'
-      fullPath: '/dashboard/showcase'
-      preLoaderRoute: typeof AuthenticatedDashboardShowcaseRouteImport
-      parentRoute: typeof AuthenticatedDashboardRouteRoute
-    }
     '/_authenticated/dashboard/my-designs_/$designId': {
       id: '/_authenticated/dashboard/my-designs_/$designId'
       path: '/my-designs/$designId'
@@ -211,7 +191,6 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardMyDesignsRoute: typeof AuthenticatedDashboardMyDesignsRoute
   AuthenticatedDashboardNewDesignRoute: typeof AuthenticatedDashboardNewDesignRoute
-  AuthenticatedDashboardShowcaseRoute: typeof AuthenticatedDashboardShowcaseRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardMyDesignsDesignIdRoute: typeof AuthenticatedDashboardMyDesignsDesignIdRoute
   AuthenticatedDashboardNewDesignDesignJobIdRoute: typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
@@ -221,7 +200,6 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
   {
     AuthenticatedDashboardMyDesignsRoute: AuthenticatedDashboardMyDesignsRoute,
     AuthenticatedDashboardNewDesignRoute: AuthenticatedDashboardNewDesignRoute,
-    AuthenticatedDashboardShowcaseRoute: AuthenticatedDashboardShowcaseRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
     AuthenticatedDashboardMyDesignsDesignIdRoute:
       AuthenticatedDashboardMyDesignsDesignIdRoute,

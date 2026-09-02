@@ -1,11 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import {
-  GalleryVerticalEnd,
-  Images,
-  MoreHorizontal,
-  Palette,
-  WandSparkles,
-} from 'lucide-react';
+import { Images, MoreHorizontal, Palette, WandSparkles } from 'lucide-react';
 
 import {
   Sidebar,
@@ -56,22 +50,6 @@ export function InteriorSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                isActive={pathname === '/dashboard/showcase'}
-                tooltip="Showcase"
-                asChild
-              >
-                <Link to="/dashboard/showcase" onClick={handleNavigation}>
-                  <GalleryVerticalEnd />
-                  <span>Showcase</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>Design</SidebarGroupLabel>
           <SidebarMenu>

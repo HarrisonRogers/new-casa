@@ -28,8 +28,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <ClerkProvider
-          signInForceRedirectUrl="/dashboard/showcase"
-          signUpForceRedirectUrl="/dashboard/showcase"
+          signInForceRedirectUrl="/dashboard/my-designs"
+          signUpForceRedirectUrl="/dashboard/my-designs"
           afterSignOutUrl="/"
         >
           <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>

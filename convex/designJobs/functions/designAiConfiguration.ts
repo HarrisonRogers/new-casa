@@ -57,6 +57,6 @@ export function getRoomValidationConfiguration() {
 export function getRoomRenderingModel() {
   return configuredModel(
     env.AI_GATEWAY_ROOM_RENDERING_MODEL,
-    'openai/gpt-image-2',
+    'bfl/flux-2-pro',
   );
 }

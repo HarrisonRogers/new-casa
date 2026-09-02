@@ -31,8 +31,6 @@ export const get = query({
     return {
       _id: design._id,
       _creationTime: design._creationTime,
-      public: design.public ?? false,
-      likes: design.likes ?? 0,
       title: design.title,
       concept: design.concept,
       summary: design.summary,

@@ -116,7 +116,6 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
               <DesignActionsMenu
                 designId={design._id}
                 designTitle={design.title}
-                isPublic={design.public}
                 onDeleted={() => {
                   void navigate({
                     to: '/dashboard/my-designs',

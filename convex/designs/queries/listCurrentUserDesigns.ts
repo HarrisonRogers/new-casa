@@ -29,8 +29,6 @@ export const list = query({
     return await Promise.all(
       designs.map(async (design) => ({
         _id: design._id,
-        public: design.public ?? false,
-        likes: design.likes ?? 0,
         title: design.title,
         concept: design.concept,
         styleName: design.styleName,
