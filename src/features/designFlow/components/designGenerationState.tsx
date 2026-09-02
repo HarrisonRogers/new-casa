@@ -122,6 +122,13 @@ export function DesignGenerationState({
                   {formatDuration(elapsedSeconds)}
                 </time>
                 <span className="text-muted-foreground">elapsed</span>
+                <span
+                  aria-hidden="true"
+                  className="h-3 w-px bg-border"
+                />
+                <span className="text-muted-foreground">
+                  Average generation: 40s+
+                </span>
               </div>
             ) : null}
           </div>

@@ -7,6 +7,7 @@ import type { RoomPhoto } from '@/features/designFlow/designFlowSchema';
 import type { RoomPhotoValidationStatus } from '@/features/designFlow/roomPhotoValidation';
 import { cn } from '@/lib/utils';
 import { maximumOriginalImageBytes } from '../../../../shared/designJobRequest';
+import { useIsMobile } from '@/hooks/useMobile';
 
 const acceptedImageTypes = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const photoAreaClassName =
@@ -83,6 +84,7 @@ export function RoomPhotoStep({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [fileError, setFileError] = useState<string>();
+  const isMobile = useIsMobile();
 
   const addPhoto = useCallback(
     async (files: File[] | FileList) => {
@@ -262,7 +264,9 @@ export function RoomPhotoStep({
             <Upload className="size-7" />
           </span>
           <span className="mt-5 font-heading text-xl font-semibold text-foreground">
-            {isDragging ? 'Drop your room photo here' : 'Drag your photo here'}
+            {isMobile || isDragging
+              ? 'Upload your room photo here'
+              : 'Drag your photo here'}
           </span>
           <span className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
             or click to browse · paste from your clipboard with ⌘V or Ctrl+V

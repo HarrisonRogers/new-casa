@@ -2,10 +2,10 @@
 
 import * as React from 'react';
 import { Slot } from 'radix-ui';
-import { type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';
 import { PanelLeftIcon } from 'lucide-react';
-import { type Transition } from 'motion/react';
+import type { Transition } from 'motion/react';
 
 import { useIsMobile } from '@/hooks/useMobile';
 import { cn } from '@/lib/utils';
@@ -156,6 +156,7 @@ type SidebarProps = React.ComponentProps<'div'> & {
   variant?: 'sidebar' | 'floating' | 'inset';
   collapsible?: 'offcanvas' | 'icon' | 'none';
   containerClassName?: string;
+  mobileOutsideInteractionSelector?: string;
   animateOnHover?: boolean;
   transition?: Transition;
 };
@@ -168,6 +169,7 @@ function Sidebar({
   children,
   animateOnHover = true,
   containerClassName,
+  mobileOutsideInteractionSelector,
   transition = { type: 'spring', stiffness: 350, damping: 35 },
   ...props
 }: SidebarProps) {
@@ -211,6 +213,15 @@ function Sidebar({
             } as React.CSSProperties
           }
           side={side}
+          onInteractOutside={(event) => {
+            if (
+              mobileOutsideInteractionSelector &&
+              event.target instanceof Element &&
+              event.target.closest(mobileOutsideInteractionSelector)
+            ) {
+              event.preventDefault();
+            }
+          }}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Sidebar</SheetTitle>
