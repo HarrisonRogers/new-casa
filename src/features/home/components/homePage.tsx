@@ -4,8 +4,8 @@ import { HomeHero } from '@/features/home/components/homeHero';
 const navItems = [
   {
     label: 'About',
-    bgColor: '#1B1722',
-    textColor: '#fff',
+    bgColor: 'var(--chart-5)',
+    textColor: '#f6f3ea',
     links: [
       { label: 'Company', ariaLabel: 'About Company' },
       { label: 'Careers', ariaLabel: 'About Careers' },
@@ -13,8 +13,8 @@ const navItems = [
   },
   {
     label: 'Projects',
-    bgColor: '#2F293A',
-    textColor: '#fff',
+    bgColor: 'var(--chart-4)',
+    textColor: '#f6f3ea',
     links: [
       { label: 'Featured', ariaLabel: 'Featured Projects' },
       { label: 'Case Studies', ariaLabel: 'Project Case Studies' },
@@ -22,8 +22,8 @@ const navItems = [
   },
   {
     label: 'Contact',
-    bgColor: '#2F293A',
-    textColor: '#fff',
+    bgColor: 'var(--chart-3)',
+    textColor: '#071b14',
     links: [
       { label: 'Email', ariaLabel: 'Email us' },
       { label: 'Twitter', ariaLabel: 'Twitter' },
