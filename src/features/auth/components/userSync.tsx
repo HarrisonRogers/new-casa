@@ -3,11 +3,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Navigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useConvexAuth, useMutation } from 'convex/react';
-import { LoaderCircle, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
 import { Button } from '@/components/ui/button';
 import { currentUserQuery } from '@/features/auth/currentUserQuery';
+import { ProfileLoadingState } from './profileLoadingState';
 
 interface UserSyncProps {
   children: React.ReactNode;
@@ -102,14 +103,7 @@ export function UserSync({ children }: UserSyncProps) {
     !clerkUserId ||
     syncedClerkUserId !== clerkUserId
   ) {
-    return (
-      <main className="flex min-h-svh items-center justify-center bg-background">
-        <LoaderCircle
-          aria-label="Preparing your profile"
-          className="size-6 animate-spin text-primary"
-        />
-      </main>
-    );
+    return <ProfileLoadingState />;
   }
 
   return children;
