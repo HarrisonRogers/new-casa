@@ -1,9 +1,18 @@
-import { Check, Sparkles } from 'lucide-react';
-
+import {
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsPanels,
+  TabsTab,
+} from '@/components/animate-ui/components/base/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { styleOptions } from '@/features/design-chat/styleOptions';
+import {
+  styleCategories,
+  styleOptions,
+} from '@/features/design-chat/styleOptions';
 import type { StyleOption } from '@/features/design-chat/styleOptions';
-import { cn } from '@/lib/utils';
+
+import { StyleOptionCard } from './styleOptionCard';
 
 interface StyleBriefStepProps {
   brief: string;
@@ -21,59 +30,80 @@ export function StyleBriefStep({
   return (
     <div>
       <div className="mb-7 max-w-2xl">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-          Choose a direction
-        </p>
+        <div className="mb-2 flex items-center gap-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            Choose a direction
+          </p>
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+            {styleOptions.length} ideas
+          </span>
+        </div>
         <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           How should your new room feel?
         </h1>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Pick a palette and mood to start with. You can make it your own in the
+          brief below.
+        </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        {styleOptions.map((style) => {
-          const isSelected = styleName === style.name;
-
-          return (
-            <button
-              key={style.id}
-              aria-pressed={isSelected}
-              className={cn(
-                'relative min-h-24 rounded-xl border p-3 text-left transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30',
-                isSelected
-                  ? 'border-primary bg-primary/8 shadow-sm'
-                  : 'border-border bg-card hover:border-primary/35 hover:bg-muted/30',
-              )}
-              onClick={() => onStyleChange(style)}
-              type="button"
+      <Tabs
+        defaultValue={
+          styleOptions.find((style) => style.name === styleName)?.category ??
+          styleCategories[0].id
+        }
+      >
+        <TabsList
+          aria-label="Design idea categories"
+          className="grid h-auto w-full grid-cols-3 rounded-xl p-1 sm:w-fit"
+        >
+          {styleCategories.map((category) => (
+            <TabsTab
+              className="h-9 rounded-lg px-3 text-xs sm:min-w-32"
+              key={category.id}
+              value={category.id}
             >
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={cn(
-                    'flex size-7 shrink-0 items-center justify-center rounded-lg [&_svg]:size-3.5',
-                    isSelected
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted text-muted-foreground',
-                  )}
-                >
-                  {isSelected ? <Check /> : <Sparkles />}
-                </span>
-                <p className="text-xs font-semibold leading-4 text-foreground">
-                  {style.name}
-                </p>
-              </div>
-              <p className="mt-2 line-clamp-2 text-[11px] leading-4 text-muted-foreground">
-                {style.description}
+              {category.label}
+              <span className="text-[10px] font-normal opacity-60">
+                {
+                  styleOptions.filter((style) => style.category === category.id)
+                    .length
+                }
+              </span>
+            </TabsTab>
+          ))}
+        </TabsList>
+        <TabsPanels className="mt-2">
+          {styleCategories.map((category) => (
+            <TabsPanel key={category.id} value={category.id}>
+              <p className="mb-3 text-xs text-muted-foreground">
+                {category.description}
               </p>
-            </button>
-          );
-        })}
-      </div>
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
+                {styleOptions
+                  .filter((style) => style.category === category.id)
+                  .map((style) => (
+                    <StyleOptionCard
+                      isSelected={styleName === style.name}
+                      key={style.id}
+                      onSelect={() => onStyleChange(style)}
+                      style={style}
+                    />
+                  ))}
+              </div>
+            </TabsPanel>
+          ))}
+        </TabsPanels>
+      </Tabs>
 
       <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
-        <div className="mb-3 flex items-center">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <label className="text-sm font-semibold" htmlFor="design-brief">
             Your design brief
           </label>
+          <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
+            {styleName ? `Starting from ${styleName}` : 'Your own direction'}
+          </span>
         </div>
         <Textarea
           id="design-brief"
