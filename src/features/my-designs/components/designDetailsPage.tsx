@@ -18,6 +18,7 @@ import { formatRegionalCurrency } from '@/lib/formatNumber';
 import { getImageFileExtension } from '@/lib/imageFile';
 import { DesignImageComparison } from './designImageComparison';
 import { DesignActionsMenu } from './designActionsMenu';
+import { DesignFeedback } from './designFeedback';
 
 interface DesignDetailsPageProps {
   design: DesignDetail | null;
@@ -183,6 +184,8 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
                 </div>
               ) : null}
             </section>
+
+            <DesignFeedback />
 
             <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
               <h2 className="font-heading text-lg font-semibold">
