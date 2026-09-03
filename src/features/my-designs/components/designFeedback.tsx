@@ -26,6 +26,8 @@ const maximumFeedbackLength = 500;
 
 export function DesignFeedback() {
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [feedbackResponse, setFeedbackResponse] =
+    useState<FeedbackResponse>('positive');
   const [response, setResponse] = useState<FeedbackResponse>();
   const form = useForm({
     defaultValues: designFeedbackDefaultValues,
@@ -35,7 +37,7 @@ export function DesignFeedback() {
     },
     onSubmit: ({ value, formApi }) => {
       designFeedbackSchema.parse(value);
-      setResponse('positive');
+      setResponse(feedbackResponse);
       setIsFeedbackOpen(false);
       formApi.reset();
     },
@@ -49,11 +51,12 @@ export function DesignFeedback() {
     }
   }
 
-  function handleNegativeFeedback() {
-    setResponse('negative');
-    setIsFeedbackOpen(false);
-    form.reset();
+  function openFeedback(selectedResponse: FeedbackResponse) {
+    setFeedbackResponse(selectedResponse);
+    setIsFeedbackOpen(true);
   }
+
+  const isNegativeFeedback = feedbackResponse === 'negative';
 
   return (
     <>
@@ -77,7 +80,7 @@ export function DesignFeedback() {
                 response === 'positive' &&
                   'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15',
               )}
-              onClick={() => setIsFeedbackOpen(true)}
+              onClick={() => openFeedback('positive')}
               size="icon"
               title="I like this design"
               type="button"
@@ -95,7 +98,7 @@ export function DesignFeedback() {
                 response === 'negative' &&
                   'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15',
               )}
-              onClick={handleNegativeFeedback}
+              onClick={() => openFeedback('negative')}
               size="icon"
               title="I don't like this design"
               type="button"
@@ -132,10 +135,15 @@ export function DesignFeedback() {
             }}
           >
             <AlertDialogHeader>
-              <AlertDialogTitle>What did you like?</AlertDialogTitle>
+              <AlertDialogTitle>
+                {isNegativeFeedback
+                  ? "Why didn't you like it?"
+                  : 'What did you like?'}
+              </AlertDialogTitle>
               <AlertDialogDescription className="leading-6">
-                Tell us what worked well about this design. Written feedback is
-                optional.
+                {isNegativeFeedback
+                  ? "Tell us what didn't work for you about this design. Written feedback is optional."
+                  : 'Tell us what worked well about this design. Written feedback is optional.'}
               </AlertDialogDescription>
             </AlertDialogHeader>
 
@@ -177,7 +185,11 @@ export function DesignFeedback() {
                         onChange={(event) =>
                           field.handleChange(event.currentTarget.value)
                         }
-                        placeholder="For example, the colours and layout feel right for my room…"
+                        placeholder={
+                          isNegativeFeedback
+                            ? "For example, the colours don't suit my room…"
+                            : 'For example, the colours and layout feel right for my room…'
+                        }
                         rows={5}
                         value={field.state.value}
                       />
@@ -205,7 +217,7 @@ export function DesignFeedback() {
                 }}
                 type="button"
               >
-                <ThumbsUp />
+                {isNegativeFeedback ? <ThumbsDown /> : <ThumbsUp />}
                 Submit feedback
               </AlertDialogAction>
             </AlertDialogFooter>

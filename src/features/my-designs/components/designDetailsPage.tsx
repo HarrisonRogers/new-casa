@@ -183,8 +183,6 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
               ) : null}
             </section>
 
-            <DesignFeedback />
-
             <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
               <h2 className="font-heading text-lg font-semibold">
                 Design details
@@ -212,6 +210,8 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
                 />
               </dl>
             </section>
+
+            <DesignFeedback />
           </aside>
         </div>
       </div>
