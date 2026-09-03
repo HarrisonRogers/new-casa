@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Ellipsis, Trash2 } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { Clapperboard, Ellipsis, Trash2 } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 
 import type { Id } from '../../../../convex/_generated/dataModel';
@@ -20,6 +21,7 @@ export function DesignActionsMenu({
   designTitle,
   onDeleted,
 }: DesignActionsMenuProps) {
+  const navigate = useNavigate();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   return (
@@ -49,6 +51,19 @@ export function DesignActionsMenu({
             <DropdownMenu.Label className="px-2.5 py-1.5 text-xs font-semibold text-muted-foreground">
               Design settings
             </DropdownMenu.Label>
+
+            <DropdownMenu.Item
+              className="flex cursor-default select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium outline-none transition-colors focus:bg-accent focus:text-accent-foreground"
+              onSelect={() => {
+                void navigate({
+                  to: '/dashboard/room-flythroughs',
+                  search: { design: designId },
+                });
+              }}
+            >
+              <Clapperboard aria-hidden="true" className="size-4 shrink-0" />
+              Create flythrough
+            </DropdownMenu.Item>
 
             <DropdownMenu.Item
               className="flex cursor-default select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive outline-none transition-colors focus:bg-destructive/10 focus:text-destructive"

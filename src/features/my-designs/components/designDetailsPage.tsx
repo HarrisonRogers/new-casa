@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   CalendarDays,
+  Clapperboard,
   Download,
   MapPin,
   Palette,
@@ -85,19 +86,29 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
             All designs
           </ButtonLink>
           {design.imageUrl ? (
-            <Button
-              className="rounded-full"
-              render={
-                <a
-                  download={`${design.title}.${imageExtension}`}
-                  href={design.imageUrl}
-                />
-              }
-              variant="outline"
-            >
-              <Download />
-              Download design
-            </Button>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <ButtonLink
+                className="rounded-full"
+                search={{ design: design._id }}
+                to="/dashboard/room-flythroughs"
+              >
+                <Clapperboard />
+                Create flythrough
+              </ButtonLink>
+              <Button
+                className="rounded-full"
+                render={
+                  <a
+                    download={`${design.title}.${imageExtension}`}
+                    href={design.imageUrl}
+                  />
+                }
+                variant="outline"
+              >
+                <Download />
+                Download design
+              </Button>
+            </div>
           ) : null}
         </div>
 

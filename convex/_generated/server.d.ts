@@ -33,6 +33,7 @@ type Env = {
   readonly AI_GATEWAY_API_KEY: string | undefined;
   readonly AI_GATEWAY_COORDINATOR_FALLBACK_MODELS: string | undefined;
   readonly AI_GATEWAY_COORDINATOR_MODEL: string | undefined;
+  readonly AI_GATEWAY_FLYTHROUGH_MODEL: string | undefined;
   readonly AI_GATEWAY_ROOM_RENDERING_MODEL: string | undefined;
   readonly AI_GATEWAY_ROOM_VALIDATION_FALLBACK_MODELS: string | undefined;
   readonly AI_GATEWAY_ROOM_VALIDATION_MODEL: string | undefined;

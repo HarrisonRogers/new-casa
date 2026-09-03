@@ -9,6 +9,7 @@ const app = defineApp({
     AI_GATEWAY_ROOM_VALIDATION_MODEL: v.optional(v.string()),
     AI_GATEWAY_ROOM_VALIDATION_FALLBACK_MODELS: v.optional(v.string()),
     AI_GATEWAY_ROOM_RENDERING_MODEL: v.optional(v.string()),
+    AI_GATEWAY_FLYTHROUGH_MODEL: v.optional(v.string()),
   },
 });
 
