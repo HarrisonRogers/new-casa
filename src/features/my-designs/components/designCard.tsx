@@ -98,7 +98,6 @@ export function DesignCard({ design }: DesignCardProps) {
         className="absolute top-3 right-3 z-20"
         designId={design._id}
         designTitle={design.title}
-        isPublic={design.public}
       />
     </motion.article>
   );

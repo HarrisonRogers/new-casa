@@ -1,11 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import {
-  GalleryVerticalEnd,
-  Images,
-  MoreHorizontal,
-  Palette,
-  WandSparkles,
-} from 'lucide-react';
+import { Images, MoreHorizontal, Palette, WandSparkles } from 'lucide-react';
 
 import {
   Sidebar,
@@ -38,7 +32,7 @@ export function InteriorSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" tooltip="Interior AI" asChild>
+            <SidebarMenuButton size="lg" tooltip="NewCasa" asChild>
               <Link to="/" onClick={handleNavigation}>
                 <div className="flex aspect-square size-8 items-center justify-center">
                   <img
@@ -48,7 +42,7 @@ export function InteriorSidebar() {
                   />
                 </div>
                 <span className="truncate text-left text-lg leading-tight font-semibold font-serif">
-                  Interior AI
+                  NewCasa
                 </span>
               </Link>
             </SidebarMenuButton>
@@ -56,22 +50,6 @@ export function InteriorSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                isActive={pathname === '/dashboard/showcase'}
-                tooltip="Showcase"
-                asChild
-              >
-                <Link to="/dashboard/showcase" onClick={handleNavigation}>
-                  <GalleryVerticalEnd />
-                  <span>Showcase</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>Design</SidebarGroupLabel>
           <SidebarMenu>

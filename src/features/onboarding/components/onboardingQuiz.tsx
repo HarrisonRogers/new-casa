@@ -56,7 +56,7 @@ export function OnboardingQuiz() {
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
               <WandSparkles className="size-4" />
             </span>
-            <span className="text-sm font-semibold">Interior AI</span>
+            <span className="text-sm font-semibold">NewCasa</span>
           </div>
         </header>
 

@@ -1,9 +1,10 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { LoaderCircle, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { currentUserQuery } from '@/features/auth/currentUserQuery';
+import { ProfileLoadingState } from '@/features/auth/components/profileLoadingState';
 import { toast } from '@/components/ui/toast';
 import { OnboardingQuiz } from './onboardingQuiz';
 
@@ -45,14 +46,7 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   if (user === null && !hasUserSyncTimedOut) {
-    return (
-      <main className="flex min-h-svh items-center justify-center bg-background">
-        <LoaderCircle
-          aria-label="Preparing your profile"
-          className="size-6 animate-spin text-primary"
-        />
-      </main>
-    );
+    return <ProfileLoadingState />;
   }
 
   if (user === null) {

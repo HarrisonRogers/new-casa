@@ -1,4 +1,4 @@
-# Interior AI Project Guidelines
+# NewCasa AI Project Guidelines
 
 ## Project overview
 
