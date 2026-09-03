@@ -17,6 +17,7 @@ import { formatRegionalCurrency } from '@/lib/formatNumber';
 import { getImageFileExtension } from '@/lib/imageFile';
 import { DesignImageComparison } from './designImageComparison';
 import { DesignActionsMenu } from './designActionsMenu';
+import { DesignFeedback } from './designFeedback';
 
 interface DesignDetailsPageProps {
   design: DesignDetail | null;
@@ -209,6 +210,8 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
                 />
               </dl>
             </section>
+
+            <DesignFeedback />
           </aside>
         </div>
       </div>
