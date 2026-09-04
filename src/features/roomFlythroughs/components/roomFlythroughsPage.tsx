@@ -79,7 +79,7 @@ export function RoomFlythroughsPage({
           id: `flythrough-started-${flythroughId}`,
           title: 'Flythrough started',
           description:
-            'You can keep this page open while the new viewpoint is generated.',
+            'Your video will be saved with this design in My Designs. You can leave this page while it generates.',
           type: 'info',
         });
       } catch (caughtError) {

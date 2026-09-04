@@ -19,6 +19,7 @@ import { getImageFileExtension } from '@/lib/imageFile';
 import { DesignImageComparison } from './designImageComparison';
 import { DesignActionsMenu } from './designActionsMenu';
 import { DesignFeedback } from './designFeedback';
+import { FlythroughViewer } from './flythroughViewer';
 
 interface DesignDetailsPageProps {
   design: DesignDetail | null;
@@ -85,31 +86,42 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
             <ArrowLeft />
             All designs
           </ButtonLink>
-          {design.imageUrl ? (
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <ButtonLink
-                className="rounded-full"
-                search={{ design: design._id }}
-                to="/dashboard/room-flythroughs"
-              >
-                <Clapperboard />
-                Create flythrough
-              </ButtonLink>
-              <Button
-                className="rounded-full"
-                render={
-                  <a
-                    download={`${design.title}.${imageExtension}`}
-                    href={design.imageUrl}
-                  />
-                }
-                variant="outline"
-              >
-                <Download />
-                Download design
-              </Button>
-            </div>
-          ) : null}
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {design.savedFlythrough?.videoUrl ? (
+              <FlythroughViewer
+                design={design}
+                flythrough={design.savedFlythrough}
+              />
+            ) : null}
+            {design.imageUrl ? (
+              <>
+                <ButtonLink
+                  className="rounded-full"
+                  search={{ design: design._id }}
+                  to="/dashboard/room-flythroughs"
+                  variant={
+                    design.savedFlythrough?.videoUrl ? 'outline' : 'default'
+                  }
+                >
+                  <Clapperboard />
+                  Create flythrough
+                </ButtonLink>
+                <Button
+                  className="rounded-full"
+                  render={
+                    <a
+                      download={`${design.title}.${imageExtension}`}
+                      href={design.imageUrl}
+                    />
+                  }
+                  variant="outline"
+                >
+                  <Download />
+                  Download design
+                </Button>
+              </>
+            ) : null}
+          </div>
         </div>
 
         <header className="max-w-4xl">
