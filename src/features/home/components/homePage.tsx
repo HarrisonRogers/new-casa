@@ -1,4 +1,5 @@
 import CardNav from '@/components/cardNav';
+import { HomeFeatures } from '@/features/home/components/homeFeatures';
 import { HomeHero } from '@/features/home/components/homeHero';
 
 const navItems = [
@@ -44,6 +45,7 @@ export function HomePage() {
       />
 
       <HomeHero />
+      <HomeFeatures />
     </main>
   );
 }
