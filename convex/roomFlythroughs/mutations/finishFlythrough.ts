@@ -13,10 +13,14 @@ const generationResultValidator = v.union(
   v.object({
     kind: v.literal('failed'),
     errorMessage: v.string(),
-    videoStorageId: v.optional(v.id('_storage')),
+    gatewayGenerationFailed: v.optional(v.boolean()),
   }),
 );
 
+/**
+ * Marks a flythrough completed or failed while preserving an already saved video.
+ * Removes redundant uploads when the job was deleted or already finished.
+ */
 export const finish = internalMutation({
   args: {
     flythroughId: v.id('roomFlythroughs'),
@@ -29,32 +33,26 @@ export const finish = internalMutation({
     if (args.result.kind === 'failed') {
       requireBoundedText(args.result.errorMessage, 'error message', 1, 1_000);
 
-      if (!flythrough) {
-        if (args.result.videoStorageId) {
-          await ctx.storage.delete(args.result.videoStorageId);
-        }
-
+      if (!flythrough || flythrough.status !== 'running') {
         return null;
       }
 
-      if (flythrough.status !== 'running') {
-        if (
-          args.result.videoStorageId &&
-          flythrough.videoStorageId !== args.result.videoStorageId
-        ) {
-          await ctx.storage.delete(args.result.videoStorageId);
-        }
-
+      // A saved video wins over a delayed error from an earlier step.
+      if (flythrough.videoStorageId && flythrough.videoMediaType) {
+        await ctx.db.patch(flythrough._id, {
+          status: 'completed',
+          errorMessage: undefined,
+          updatedAt: Date.now(),
+        });
         return null;
-      }
-
-      if (args.result.videoStorageId) {
-        await ctx.storage.delete(args.result.videoStorageId);
       }
 
       await ctx.db.patch(flythrough._id, {
         status: 'failed',
         errorMessage: args.result.errorMessage,
+        gatewayGenerationFailed:
+          args.result.gatewayGenerationFailed ??
+          flythrough.gatewayGenerationFailed,
         updatedAt: Date.now(),
       });
 

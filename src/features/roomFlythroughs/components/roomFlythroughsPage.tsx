@@ -1,11 +1,10 @@
-import { useState } from 'react';
 import { useForm } from '@tanstack/react-form-start';
 import { useMutation } from 'convex/react';
 import { Clapperboard, Images, WandSparkles } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
 import type { DesignListItem } from '../../../../convex/designs/validators/design';
-import type { RoomFlythroughListItem } from '../../../../convex/roomFlythroughs/validators/roomFlythrough';
+import type { CurrentUserFlythroughs } from '../../../../convex/roomFlythroughs/validators/roomFlythrough';
 import {
   Empty,
   EmptyDescription,
@@ -18,14 +17,14 @@ import { toast } from '@/components/ui/toast';
 import { createSubmitErrorMap, getSubmitErrorMessage } from '@/lib/formError';
 import { FlythroughControls } from './flythroughControls';
 import { FlythroughDesignPicker } from './flythroughDesignPicker';
-import { FlythroughPreview } from './flythroughPreview';
+import { DesignFlythroughPreview } from './designFlythroughPreview';
 import { RoomFlythroughsHeader } from './roomFlythroughsHeader';
 import { roomFlythroughFormSchema } from '../roomFlythroughSchema';
 import type { RoomFlythroughFormValues } from '../roomFlythroughSchema';
 
 interface RoomFlythroughsPageProps {
   designs: Array<DesignListItem>;
-  flythroughs: Array<RoomFlythroughListItem>;
+  flythroughs: CurrentUserFlythroughs;
   initialDesignId?: string;
 }
 
@@ -35,9 +34,7 @@ export function RoomFlythroughsPage({
   initialDesignId,
 }: RoomFlythroughsPageProps) {
   const availableDesigns = designs.filter((design) => design.imageUrl);
-  const activeFlythrough = flythroughs.find(
-    (flythrough) => flythrough.status === 'running',
-  );
+  const { activeFlythrough, previews } = flythroughs;
   const initialDesign =
     availableDesigns.find((design) => design._id === initialDesignId) ??
     availableDesigns.find(
@@ -47,7 +44,6 @@ export function RoomFlythroughsPage({
   const startFlythrough = useMutation(
     api.roomFlythroughs.mutations.startFlythrough.start,
   );
-  const [startedFlythroughId, setStartedFlythroughId] = useState<string>();
   const defaultValues: RoomFlythroughFormValues = {
     designId: availableDesigns.length > 0 ? String(initialDesign._id) : '',
     cameraPath: 'glideForward',
@@ -79,7 +75,6 @@ export function RoomFlythroughsPage({
           designId: design._id,
           cameraPath: parsedValues.cameraPath,
         });
-        setStartedFlythroughId(flythroughId);
         toast.add({
           id: `flythrough-started-${flythroughId}`,
           title: 'Flythrough started',
@@ -165,24 +160,15 @@ export function RoomFlythroughsPage({
             const selectedDesign =
               availableDesigns.find((design) => design._id === designId) ??
               availableDesigns[0];
-            const relevantFlythrough =
-              flythroughs.find(
-                (flythrough) =>
-                  flythrough._id === startedFlythroughId &&
-                  flythrough.designId === selectedDesign._id,
-              ) ??
-              flythroughs.find(
-                (flythrough) => flythrough.designId === selectedDesign._id,
-              );
-
             return (
               <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(19rem,0.7fr)]">
-                <FlythroughPreview
+                <DesignFlythroughPreview
                   cameraPath={cameraPath}
-                  designTitle={selectedDesign.title}
-                  flythrough={relevantFlythrough}
-                  imageAlt={selectedDesign.imageAlt}
-                  imageUrl={selectedDesign.imageUrl!}
+                  design={selectedDesign}
+                  preview={previews.find(
+                    (preview) => preview.designId === selectedDesign._id,
+                  )}
+                  isFlythroughRunning={Boolean(activeFlythrough)}
                 />
 
                 <form.Field name="cameraPath">

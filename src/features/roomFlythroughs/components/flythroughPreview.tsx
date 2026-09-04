@@ -11,6 +11,8 @@ interface FlythroughPreviewProps {
   imageUrl: string;
   cameraPath: FlythroughCameraPath;
   flythrough?: RoomFlythroughListItem;
+  completedFlythrough?: RoomFlythroughListItem;
+  isLoading: boolean;
 }
 
 const previewMotion = {
@@ -49,11 +51,16 @@ export function FlythroughPreview({
   imageUrl,
   cameraPath,
   flythrough,
+  completedFlythrough,
+  isLoading,
 }: FlythroughPreviewProps) {
   const shouldReduceMotion = useReducedMotion();
   const isRunning = flythrough?.status === 'running';
-  const hasVideo =
-    flythrough?.status === 'completed' && Boolean(flythrough.videoUrl);
+  const videoUrl =
+    completedFlythrough?.status === 'completed'
+      ? completedFlythrough.videoUrl
+      : null;
+  const hasVideo = Boolean(videoUrl);
 
   return (
     <section aria-labelledby="flythrough-preview-heading">
@@ -69,13 +76,16 @@ export function FlythroughPreview({
             Frame the movement
           </h2>
         </div>
-        {hasVideo && flythrough.videoUrl ? (
+        {videoUrl ? (
           <Button
             className="rounded-full"
             render={
               <a
-                download={downloadName(designTitle, flythrough.videoMediaType)}
-                href={flythrough.videoUrl}
+                download={downloadName(
+                  designTitle,
+                  completedFlythrough?.videoMediaType ?? null,
+                )}
+                href={videoUrl}
               />
             }
             size="sm"
@@ -88,8 +98,9 @@ export function FlythroughPreview({
       </div>
 
       <div className="relative mt-4 aspect-video overflow-hidden rounded-3xl border border-border bg-neutral-950 shadow-lg">
-        {hasVideo && flythrough.videoUrl ? (
+        {videoUrl ? (
           <video
+            key={videoUrl}
             autoPlay
             className="size-full object-contain"
             controls
@@ -97,7 +108,7 @@ export function FlythroughPreview({
             muted
             playsInline
             poster={imageUrl}
-            src={flythrough.videoUrl}
+            src={videoUrl}
           />
         ) : (
           <motion.img
@@ -120,7 +131,7 @@ export function FlythroughPreview({
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
         ) : null}
 
-        {!hasVideo && !isRunning ? (
+        {!hasVideo && !isRunning && !isLoading ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <span className="flex size-14 items-center justify-center rounded-full border border-white/35 bg-black/35 text-white shadow-lg backdrop-blur-md">
               <Play className="ml-0.5 size-5 fill-current" />
@@ -128,16 +139,23 @@ export function FlythroughPreview({
           </div>
         ) : null}
 
-        {isRunning ? (
+        {(isRunning || isLoading) && !hasVideo ? (
           <div className="absolute inset-0 flex items-center justify-center bg-black/38 px-6 backdrop-blur-[2px]">
             <div className="max-w-sm rounded-2xl border border-white/20 bg-black/55 px-5 py-4 text-center text-white shadow-xl backdrop-blur-xl">
               <LoaderCircle className="mx-auto size-6 animate-spin" />
               <p className="mt-3 font-heading text-lg font-semibold">
-                Creating your flythrough
+                {isLoading
+                  ? 'Loading your flythrough'
+                  : flythrough?.isSavingRetry
+                    ? 'Saving your existing flythrough'
+                    : 'Creating your flythrough'}
               </p>
               <p className="mt-1 text-xs leading-5 text-white/70">
-                Building the new viewpoint while keeping the room consistent.
-                This can take a few minutes.
+                {isLoading
+                  ? 'Checking for your saved video.'
+                  : flythrough?.isSavingRetry
+                    ? 'Checking the original job and saving its video. No new render is being generated.'
+                    : 'Building the new viewpoint while keeping the room consistent. This can take a few minutes.'}
               </p>
             </div>
           </div>
@@ -173,15 +191,33 @@ export function FlythroughPreview({
         ) : null}
       </div>
 
-      {flythrough?.status === 'failed' ? (
-        <p className="mt-3 rounded-xl border border-destructive/25 bg-destructive/6 px-4 py-3 text-xs leading-5 text-destructive">
+      {hasVideo && isRunning ? (
+        <p
+          className="mt-3 flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-xs leading-5 text-foreground"
+          role="status"
+        >
+          <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin" />
+          {flythrough.isSavingRetry
+            ? 'Saving your existing flythrough. No new render is being generated.'
+            : 'Creating a new flythrough.'}{' '}
+          You can keep watching or downloading your last successful video above.
+        </p>
+      ) : flythrough?.status === 'failed' ? (
+        <p
+          className="mt-3 rounded-xl border border-destructive/25 bg-destructive/6 px-4 py-3 text-xs leading-5 text-destructive"
+          role="status"
+        >
           {flythrough.errorMessage ??
             'This flythrough could not be completed. Try another camera path.'}
+          {hasVideo
+            ? ' Your last successful video is still available above.'
+            : null}
         </p>
       ) : (
         <p className="mt-3 text-xs leading-5 text-muted-foreground">
-          The preview shows the direction and pace. The generated shot adds
-          realistic depth and parallax from the selected design.
+          {hasVideo
+            ? 'Your saved flythrough is ready to watch or download. Choose another camera path to create a new version.'
+            : 'The preview shows the direction and pace. The generated shot adds realistic depth and parallax from the selected design.'}
         </p>
       )}
     </section>

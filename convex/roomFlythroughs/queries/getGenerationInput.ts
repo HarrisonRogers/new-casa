@@ -1,9 +1,11 @@
 import { v } from 'convex/values';
 
 import { internalQuery } from '../../_generated/server';
+import { getFlythroughModel } from '../../designJobs/functions/designAiConfiguration';
 import {
   flythroughCameraPathValidator,
   flythroughStatusValidator,
+  flythroughVideoMediaTypeValidator,
 } from '../../schema/roomFlythroughs';
 
 const generationInputValidator = v.object({
@@ -12,8 +14,17 @@ const generationInputValidator = v.object({
   duration: v.number(),
   designTitle: v.string(),
   imageUrl: v.union(v.string(), v.null()),
+  gatewayModel: v.string(),
+  gatewayOperationJson: v.union(v.string(), v.null()),
+  videoStorageId: v.union(v.id('_storage'), v.null()),
+  videoMediaType: v.union(flythroughVideoMediaTypeValidator, v.null()),
+  isSavingRetry: v.boolean(),
 });
 
+/**
+ * Loads the job state, source image URL, and saved Gateway/storage references
+ * for internal actions, after checking that the job and design share an owner.
+ */
 export const get = internalQuery({
   args: {
     flythroughId: v.id('roomFlythroughs'),
@@ -38,6 +49,11 @@ export const get = internalQuery({
       duration: flythrough.duration,
       designTitle: design.title,
       imageUrl: await ctx.storage.getUrl(design.finalImageStorageId),
+      gatewayModel: flythrough.gatewayModel ?? getFlythroughModel(),
+      gatewayOperationJson: flythrough.gatewayOperationJson ?? null,
+      videoStorageId: flythrough.videoStorageId ?? null,
+      videoMediaType: flythrough.videoMediaType ?? null,
+      isSavingRetry: flythrough.savingRetryStartedAt !== undefined,
     };
   },
 });

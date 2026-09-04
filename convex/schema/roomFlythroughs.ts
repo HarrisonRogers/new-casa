@@ -26,6 +26,11 @@ export const roomFlythroughs = defineTable({
   cameraPath: flythroughCameraPathValidator,
   duration: v.number(),
   resolution: v.literal('720p'),
+  gatewayModel: v.optional(v.string()),
+  gatewayOperationJson: v.optional(v.string()),
+  gatewayGenerationFailed: v.optional(v.boolean()),
+  savingRetryStartedAt: v.optional(v.number()),
+  scheduledFunctionId: v.optional(v.id('_scheduled_functions')),
   videoStorageId: v.optional(v.id('_storage')),
   videoMediaType: v.optional(flythroughVideoMediaTypeValidator),
   errorMessage: v.optional(v.string()),
@@ -33,4 +38,5 @@ export const roomFlythroughs = defineTable({
 })
   .index('by_userId_and_updatedAt', ['userId', 'updatedAt'])
   .index('by_userId_and_status', ['userId', 'status'])
-  .index('by_designId', ['designId']);
+  .index('by_designId', ['designId'])
+  .index('by_designId_and_status', ['designId', 'status']);

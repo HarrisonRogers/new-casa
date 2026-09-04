@@ -2,11 +2,16 @@ import { v } from 'convex/values';
 
 import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
+import { getFlythroughModel } from '../../designJobs/functions/designAiConfiguration';
 import { flythroughCameraPathValidator } from '../../schema/roomFlythroughs';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 
 const flythroughDuration = 5;
 
+/**
+ * Verifies ownership and the source image, then creates and schedules a new render.
+ * Returns the user's active flythrough instead if one is already running.
+ */
 export const start = mutation({
   args: {
     designId: v.id('designs'),
@@ -49,12 +54,13 @@ export const start = mutation({
       cameraPath: args.cameraPath,
       duration: flythroughDuration,
       resolution: '720p',
+      gatewayModel: getFlythroughModel(),
       updatedAt: now,
     });
 
     await ctx.scheduler.runAfter(
       0,
-      internal.roomFlythroughs.actions.generateFlythrough.generate,
+      internal.roomFlythroughs.mutations.advanceFlythrough.advance,
       { flythroughId },
     );
 

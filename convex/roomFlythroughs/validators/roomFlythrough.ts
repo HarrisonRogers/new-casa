@@ -18,9 +18,29 @@ export const roomFlythroughListItemValidator = v.object({
   videoUrl: v.union(v.string(), v.null()),
   videoMediaType: v.union(flythroughVideoMediaTypeValidator, v.null()),
   errorMessage: v.union(v.string(), v.null()),
+  canRetrySaving: v.boolean(),
+  isSavingRetry: v.boolean(),
   updatedAt: v.number(),
 });
 
 export type RoomFlythroughListItem = Infer<
   typeof roomFlythroughListItemValidator
+>;
+
+export const designFlythroughPreviewValidator = v.object({
+  designId: v.id('designs'),
+  latestAttempt: v.union(roomFlythroughListItemValidator, v.null()),
+  lastCompleted: v.union(roomFlythroughListItemValidator, v.null()),
+});
+
+export const currentUserFlythroughsValidator = v.object({
+  activeFlythrough: v.union(roomFlythroughListItemValidator, v.null()),
+  previews: v.array(designFlythroughPreviewValidator),
+});
+
+export type DesignFlythroughPreview = Infer<
+  typeof designFlythroughPreviewValidator
+>;
+export type CurrentUserFlythroughs = Infer<
+  typeof currentUserFlythroughsValidator
 >;
