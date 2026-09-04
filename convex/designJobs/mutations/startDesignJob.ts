@@ -3,13 +3,17 @@ import { v } from 'convex/values';
 import { validateDesignJobRequest } from '../../../shared/designJobRequest';
 import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
-import { countryValidator, imageMediaTypeValidator } from '../../schema/shared';
+import { countryValidator } from '../../schema/shared';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import {
   findActiveDesignJob,
   setActiveDesignJob,
 } from '../functions/findActiveDesignJob';
 
+/**
+ * Claims the user's verified upload and schedules design generation atomically.
+ * Returns an existing active job instead of starting a duplicate.
+ */
 export const start = mutation({
   args: {
     brief: v.string(),
@@ -17,8 +21,6 @@ export const start = mutation({
     budget: v.number(),
     styleName: v.optional(v.string()),
     originalImageStorageId: v.id('_storage'),
-    originalImageBytes: v.number(),
-    originalImageMediaType: imageMediaTypeValidator,
   },
   returns: v.id('designJobs'),
   handler: async (ctx, args) => {
@@ -30,27 +32,25 @@ export const start = mutation({
         await setActiveDesignJob(ctx, user._id, activeJob._id);
       }
 
-      // The incoming storage ID is not trusted or associated with this user.
-      // Leave it orphaned rather than risk deleting another user's file.
+      // Any unused owned upload will be removed by its scheduled cleanup.
       return activeJob._id;
     }
 
     validateDesignJobRequest(args);
 
-    const imageMetadata = await ctx.db.system.get(
-      '_storage',
-      args.originalImageStorageId,
-    );
-
+    const upload = await ctx.db
+      .query('roomPhotoUploads')
+      .withIndex('by_storageId', (index) =>
+        index.eq('storageId', args.originalImageStorageId),
+      )
+      .unique();
     if (
-      !imageMetadata ||
-      imageMetadata.size === 0 ||
-      imageMetadata.size !== args.originalImageBytes ||
-      imageMetadata.contentType !== args.originalImageMediaType
+      !upload ||
+      upload.userId !== user._id ||
+      upload.designJobId ||
+      upload.expiresAt <= Date.now()
     ) {
-      // This ID is client-supplied, so deleting it here could remove another
-      // user's file. Valid requests are checked before an upload URL is issued.
-      throw new Error('The uploaded room image is invalid');
+      throw new Error('Upload a new room photo before starting this design.');
     }
 
     const now = Date.now();
@@ -64,6 +64,7 @@ export const start = mutation({
       originalImageStorageId: args.originalImageStorageId,
       updatedAt: now,
     });
+    await ctx.db.patch('roomPhotoUploads', upload._id, { designJobId });
     await setActiveDesignJob(ctx, user._id, designJobId);
     await ctx.scheduler.runAfter(
       0,

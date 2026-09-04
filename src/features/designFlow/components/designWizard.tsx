@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useAuth } from '@clerk/tanstack-react-start';
 import { useForm } from '@tanstack/react-form-start';
 import { useNavigate } from '@tanstack/react-router';
 import { useAction, useMutation, useQuery } from 'convex/react';
@@ -11,7 +12,6 @@ import {
   designFlowDefaultValues,
   designFlowFormSchema,
   designFlowSchema,
-  designUploadResponseSchema,
 } from '@/features/designFlow/designFlowSchema';
 import type { RoomPhoto } from '@/features/designFlow/designFlowSchema';
 import {
@@ -27,42 +27,7 @@ import {
 import { DesignDetailsStep } from './designDetailsStep';
 import { RoomPhotoStep } from './roomPhotoStep';
 import { StyleBriefStep } from './styleBriefStep';
-
-async function uploadRoomPhoto(uploadUrl: string, photo: RoomPhoto) {
-  const photoResponse = await fetch(photo.url);
-
-  if (!photoResponse.ok) {
-    throw new Error('The selected room photo could not be read.');
-  }
-
-  const photoBlob = await photoResponse.blob();
-
-  if (photoBlob.size !== photo.size) {
-    throw new Error('The selected room photo changed before it was uploaded.');
-  }
-
-  const uploadResponse = await fetch(uploadUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': photo.mediaType,
-    },
-    body: photoBlob,
-  });
-
-  if (!uploadResponse.ok) {
-    throw new Error('The room photo could not be uploaded.');
-  }
-
-  const parsedResponse = designUploadResponseSchema.safeParse(
-    await uploadResponse.json(),
-  );
-
-  if (!parsedResponse.success) {
-    throw new Error('The room photo upload returned an invalid response.');
-  }
-
-  return parsedResponse.data.storageId as Id<'_storage'>;
-}
+import { uploadRoomPhoto } from '../uploadRoomPhoto';
 
 function navigateToDesignJob(
   navigate: ReturnType<typeof useNavigate>,
@@ -99,6 +64,7 @@ function getRoomPhotoValidationStatus(args: {
 
 export function DesignWizard() {
   const navigate = useNavigate();
+  const { getToken, sessionClaims } = useAuth();
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
   const validateRoomPhoto = useAction(
     api.designJobs.actions.validateRoomPhoto.validate,
@@ -139,8 +105,6 @@ export function DesignWizard() {
           region,
           budget: request.budget,
           styleName: request.styleName,
-          originalImageBytes: request.photo.size,
-          originalImageMediaType: request.photo.mediaType,
         });
 
         if (uploadPreparation.kind === 'active') {
@@ -148,9 +112,17 @@ export function DesignWizard() {
           return;
         }
 
+        // Match ConvexProviderWithClerk: support both the Clerk integration
+        // and older projects using a named Convex JWT template.
+        const token = await getToken(
+          sessionClaims?.aud === 'convex' ? {} : { template: 'convex' },
+        );
+        if (!token)
+          throw new Error('Sign in again before uploading your room photo.');
         const originalImageStorageId = await uploadRoomPhoto(
           uploadPreparation.uploadUrl,
           request.photo,
+          token,
         );
         const designJobId = await startDesignJob({
           brief: request.brief,
@@ -158,8 +130,6 @@ export function DesignWizard() {
           budget: request.budget,
           styleName: request.styleName,
           originalImageStorageId,
-          originalImageBytes: request.photo.size,
-          originalImageMediaType: request.photo.mediaType,
         });
 
         await navigateToDesignJob(navigate, designJobId);

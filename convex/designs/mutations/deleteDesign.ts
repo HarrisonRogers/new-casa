@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 
 import { mutation } from '../../_generated/server';
 import { requireDesignOwner } from '../functions/requireDesignOwner';
+import { deleteOwnedRoomPhoto } from '../../roomPhotoUploads/functions/deleteOwnedRoomPhoto';
 
 export const remove = mutation({
   args: {
@@ -37,7 +38,12 @@ export const remove = mutation({
     await ctx.storage.delete(design.finalImageStorageId);
 
     if (design.originalImageId) {
-      await ctx.storage.delete(design.originalImageId);
+      await deleteOwnedRoomPhoto(
+        ctx,
+        design.originalImageId,
+        owner._id,
+        designJob?._id,
+      );
     }
 
     if (designJob) {
