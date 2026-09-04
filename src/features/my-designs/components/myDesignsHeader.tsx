@@ -1,14 +1,9 @@
+import { PageHeading } from '@/features/dashboard/components/pageHeading';
+
 export function MyDesignsHeader() {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-          Your spaces
-        </p>
-        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          My designs
-        </h1>
-      </div>
+      <PageHeading eyebrow="Your spaces" title="My designs" />
     </div>
   );
 }

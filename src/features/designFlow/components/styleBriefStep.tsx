@@ -38,9 +38,9 @@ export function StyleBriefStep({
             {styleOptions.length} ideas
           </span>
         </div>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           How should your new room feel?
-        </h1>
+        </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           Pick a palette and mood to start with. You can make it your own in the
           brief below.

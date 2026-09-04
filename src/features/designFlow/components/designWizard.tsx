@@ -8,6 +8,7 @@ import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
 import { defaultCountry } from '../../../../shared/countries';
 import Stepper, { Step } from '@/components/stepper';
+import { PageHeading } from '@/features/dashboard/components/pageHeading';
 import {
   designFlowDefaultValues,
   designFlowFormSchema,
@@ -198,7 +199,10 @@ export function DesignWizard() {
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-background">
-      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:max-w-none xl:px-12">
+      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-7 px-4 py-7 sm:px-6 sm:py-9 lg:max-w-none lg:gap-0 lg:py-8 xl:px-12">
+        <div className="lg:sr-only">
+          <PageHeading eyebrow="Your next space" title="New design" />
+        </div>
         <form.Subscribe
           selector={(state) =>
             [

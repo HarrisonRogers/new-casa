@@ -150,9 +150,9 @@ export function RoomPhotoStep({
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
           Start with your space
         </p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Show us the room you want to redesign
-        </h1>
+        </h2>
       </div>
 
       <input

@@ -27,9 +27,9 @@ export function DesignDetailsStep({
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
           Make it achievable
         </p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Set your room budget
-        </h1>
+        </h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
           We’ll use this amount so the redesigned room looks realistically
           achievable — furniture quality, materials, and how fully the space is
@@ -44,7 +44,7 @@ export function DesignDetailsStep({
               <WalletCards />
             </span>
             <div>
-              <h2 className="text-sm font-semibold">What is your budget?</h2>
+              <h3 className="text-sm font-semibold">What is your budget?</h3>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
                 Set the total target for this room redesign.
               </p>
