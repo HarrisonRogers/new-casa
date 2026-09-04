@@ -1,4 +1,4 @@
-import { HomeFeatureCard } from '@/features/home/components/homeFeatureCard';
+import { HomeFeatureSection } from '@/features/home/components/homeFeatureSection';
 import { homeFeatures } from '@/features/home/homeFeatures';
 
 export function HomeFeatures() {
@@ -8,22 +8,13 @@ export function HomeFeatures() {
       aria-labelledby="home-features-title"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="mb-10 lg:mb-14">
-          <h2
-            id="home-features-title"
-            className="font-heading text-3xl leading-tight tracking-tight text-brand-foreground sm:text-4xl"
-          >
-            From empty room to a new look and feel in minutes.{' '}
-            <span className="text-brand">
-              We give you the tools to create what you could have only ever
-              dreamed of!
-            </span>
-          </h2>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          {homeFeatures.map((feature) => (
-            <HomeFeatureCard key={feature.id} feature={feature} />
+        <div className="space-y-20 sm:space-y-28 lg:space-y-36">
+          {homeFeatures.map((feature, index) => (
+            <HomeFeatureSection
+              key={feature.id}
+              feature={feature}
+              imageOnLeft={index % 2 === 1}
+            />
           ))}
         </div>
       </div>
