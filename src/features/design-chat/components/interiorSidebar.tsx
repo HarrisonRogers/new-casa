@@ -22,6 +22,7 @@ import {
   useSidebar,
 } from '@/components/animate-ui/components/radix/sidebar';
 import { SidebarUserMenu } from './sidebarUserMenu';
+import { SidebarRecentDesigns } from './sidebarRecentDesigns';
 
 export function InteriorSidebar() {
   const { setOpenMobile } = useSidebar();
@@ -85,11 +86,15 @@ export function InteriorSidebar() {
                   <span>My designs</span>
                 </Link>
               </SidebarMenuButton>
+              <SidebarRecentDesigns
+                pathname={pathname}
+                onNavigate={handleNavigation}
+              />
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={pathname.startsWith('/dashboard/room-flythroughs')}
-                tooltip="Room flythroughs"
+                tooltip="Room flythrough"
                 asChild
               >
                 <Link
@@ -97,7 +102,7 @@ export function InteriorSidebar() {
                   onClick={handleNavigation}
                 >
                   <Clapperboard />
-                  <span>Room flythroughs</span>
+                  <span>Room flythrough</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
