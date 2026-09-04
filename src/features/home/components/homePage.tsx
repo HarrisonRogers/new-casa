@@ -4,8 +4,7 @@ import { HomeHero } from '@/features/home/components/homeHero';
 const navItems = [
   {
     label: 'About',
-    bgColor: 'var(--chart-5)',
-    textColor: '#f6f3ea',
+    className: 'bg-brand-dark text-brand-foreground',
     links: [
       { label: 'Company', ariaLabel: 'About Company' },
       { label: 'Careers', ariaLabel: 'About Careers' },
@@ -13,8 +12,7 @@ const navItems = [
   },
   {
     label: 'Projects',
-    bgColor: 'var(--chart-4)',
-    textColor: '#f6f3ea',
+    className: 'bg-brand text-brand-foreground',
     links: [
       { label: 'Featured', ariaLabel: 'Featured Projects' },
       { label: 'Case Studies', ariaLabel: 'Project Case Studies' },
@@ -22,8 +20,7 @@ const navItems = [
   },
   {
     label: 'Contact',
-    bgColor: 'var(--chart-3)',
-    textColor: '#071b14',
+    className: 'bg-brand-light text-brand-light-foreground',
     links: [
       { label: 'Email', ariaLabel: 'Email us' },
       { label: 'Twitter', ariaLabel: 'Twitter' },
@@ -34,15 +31,16 @@ const navItems = [
 
 export function HomePage() {
   return (
-    <main className="relative min-h-svh overflow-hidden text-[#f6f3ea]">
+    <main className="relative min-h-svh overflow-hidden text-brand-foreground">
       <CardNav
         logo="/logo192.png"
         items={navItems}
         ease="power3.out"
         theme="dark"
-        menuColor="#f6f3ea"
+        baseColor="var(--brand-surface)"
+        menuColor="var(--brand-foreground)"
         buttonBgColor="#86efc2"
-        buttonTextColor="#86efc2"
+        buttonTextColor="var(--brand-accent)"
       />
 
       <HomeHero />

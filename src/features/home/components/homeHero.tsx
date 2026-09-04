@@ -1,79 +1,32 @@
-import { useCallback, useState } from 'react';
-
-import LightRays from '@/components/lightRaysEffect';
-import StrokeText from '@/components/strokeText';
-import TextType from '@/components/typingText';
+import { HomeSpiralGallery } from '@/features/home/components/homeSpiralGallery';
 
 export function HomeHero() {
-  const [isTitleComplete, setIsTitleComplete] = useState(false);
-  const handleTitleComplete = useCallback(() => {
-    setIsTitleComplete(true);
-  }, []);
-
   return (
     <section
-      className="relative z-10 flex h-screen items-center justify-center overflow-hidden px-5 sm:px-8"
+      className="relative z-10 flex min-h-svh items-center overflow-hidden px-6 pt-32 pb-10 sm:px-10 lg:px-12 lg:pt-28"
       aria-labelledby="home-title"
       aria-describedby="home-tagline"
     >
-      <div className="absolute inset-0" aria-hidden="true">
-        <LightRays
-          raysOrigin="bottom-center"
-          raysColor="#fff"
-          raysSpeed={1}
-          lightSpread={0.5}
-          rayLength={0.9}
-          followMouse
-          mouseInfluence={0.4}
-          noiseAmount={0}
-          distortion={0}
-          className="custom-rays"
-          pulsating={false}
-          fadeDistance={0.5}
-          saturation={0.4}
-        />
-      </div>
-
-      <div className="relative z-10 flex w-full max-w-5xl flex-col items-center">
-        <h1 id="home-title" className="relative z-10 w-full max-w-5xl">
-          <StrokeText
-            text="NewCasa"
-            trigger="mount"
-            fillMode="wipe"
-            strokeColor="#83f4c4"
-            fillColor="#f6f3ea"
-            strokeWidth={1.15}
-            drawDuration={1}
-            fillDelay={0.14}
-            stagger={0.035}
-            ease="power3.out"
-            fontSize={152}
-            fontWeight={600}
-            letterSpacing={-5}
-            height="clamp(6.5rem, 17vw, 12.5rem)"
-            style={{ fontFamily: "'Merriweather Variable', serif" }}
-            onAnimationComplete={handleTitleComplete}
-          />
-        </h1>
-
-        <p id="home-tagline" className="sr-only">
-          Design your next dream
-        </p>
-
-        <div className="min-h-8 text-center" aria-hidden="true">
-          {isTitleComplete && (
-            <TextType
-              as="p"
-              text="Design your next dream"
-              typingSpeed={80}
-              loop={false}
-              showCursor
-              cursorCharacter="|"
-              className="text-base font-medium tracking-[0.12em] text-[#f6f3ea]/75 sm:text-3xl"
-              cursorClassName="text-[#86efc2]"
-            />
-          )}
+      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-6 md:grid-cols-2 md:gap-8 lg:gap-12">
+        <div className="relative z-10 max-w-xl md:py-12">
+          <h1
+            id="home-title"
+            className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-1400 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none font-heading text-[clamp(3rem,6vw,5.5rem)] leading-[1.12] font-medium tracking-[-0.055em] text-brand-foreground"
+          >
+            Your space
+            <br />
+            <span className="text-brand-accent">Reimagined.</span>
+          </h1>
+          <p
+            id="home-tagline"
+            className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-1400 delay-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none mt-7 max-w-md text-base leading-relaxed text-brand-foreground/65 sm:text-lg lg:mt-9 lg:text-xl"
+          >
+            Turn your room into a home you love, with AI-powered designs and
+            real pieces you can bring home.
+          </p>
         </div>
+
+        <HomeSpiralGallery />
       </div>
     </section>
   );

@@ -15,8 +15,9 @@ type CardNavLink = {
 
 type CardNavItem = {
   label: string;
-  bgColor: string;
-  textColor: string;
+  bgColor?: string;
+  textColor?: string;
+  className?: string;
   links: CardNavLink[];
 };
 
@@ -206,7 +207,7 @@ const CardNav: React.FC<CardNavProps> = ({
         <div className="card-nav-top absolute inset-x-0 top-0 h-[60px] flex items-center justify-between p-2 pl-[1.1rem] z-[2]">
           <div
             className={cn(
-              'hamburger-menu group order-2 flex h-full cursor-pointer flex-col items-center justify-center gap-[6px] md:order-none',
+              'hamburger-menu group order-first flex h-full cursor-pointer flex-col items-center justify-center gap-[6px] md:order-none',
               isHamburgerOpen && 'open',
             )}
             onClick={toggleMenu}
@@ -250,8 +251,23 @@ const CardNav: React.FC<CardNavProps> = ({
             </span>
           </div>
 
-          <Show when="signed-out">
-            <SignUpButton mode="modal">
+          <div className="order-last md:order-none">
+            <Show when="signed-out">
+              <SignUpButton mode="modal">
+                <SpecularButton
+                  size="sm"
+                  radius={12}
+                  textColor={resolvedButtonTextColor}
+                  lineColor={resolvedButtonBgColor}
+                  baseColor={resolvedButtonBgColor}
+                  followMouse
+                  className="h-9 font-sans whitespace-nowrap"
+                >
+                  Get Started
+                </SpecularButton>
+              </SignUpButton>
+            </Show>
+            <Show when="signed-in">
               <SpecularButton
                 size="sm"
                 radius={12}
@@ -259,26 +275,13 @@ const CardNav: React.FC<CardNavProps> = ({
                 lineColor={resolvedButtonBgColor}
                 baseColor={resolvedButtonBgColor}
                 followMouse
-                className="hidden h-9 font-sans whitespace-nowrap md:inline-flex"
+                onClick={() => void navigate({ to: '/dashboard/my-designs' })}
+                className="h-9 font-sans whitespace-nowrap"
               >
-                Get Started
+                Dashboard
               </SpecularButton>
-            </SignUpButton>
-          </Show>
-          <Show when="signed-in">
-            <SpecularButton
-              size="sm"
-              radius={12}
-              textColor={resolvedButtonTextColor}
-              lineColor={resolvedButtonBgColor}
-              baseColor={resolvedButtonBgColor}
-              followMouse
-              onClick={() => void navigate({ to: '/dashboard/my-designs' })}
-              className="hidden h-9 font-sans whitespace-nowrap md:inline-flex"
-            >
-              Go to Dashboard
-            </SpecularButton>
-          </Show>
+            </Show>
+          </div>
         </div>
 
         <div
@@ -293,7 +296,10 @@ const CardNav: React.FC<CardNavProps> = ({
           {items.slice(0, 3).map((item, idx) => (
             <div
               key={`${item.label}-${idx}`}
-              className="nav-card select-none relative flex flex-col gap-2 p-[12px_16px] rounded-[calc(0.75rem-0.2rem)] min-w-0 flex-[1_1_auto] h-auto min-h-[60px] md:h-full md:min-h-0 md:flex-[1_1_0%]"
+              className={cn(
+                'nav-card select-none relative flex flex-col gap-2 p-[12px_16px] rounded-[calc(0.75rem-0.2rem)] min-w-0 flex-[1_1_auto] h-auto min-h-[60px] md:h-full md:min-h-0 md:flex-[1_1_0%]',
+                item.className,
+              )}
               ref={setCardRef(idx)}
               style={{ backgroundColor: item.bgColor, color: item.textColor }}
             >
