@@ -10,11 +10,16 @@ const myDesignsQuery = convexQuery(
   api.designs.queries.listCurrentUserDesigns.list,
   {},
 );
+const flythroughsQuery = convexQuery(
+  api.roomFlythroughs.queries.listCurrentUserFlythroughs.list,
+  {},
+);
 
 function MyDesigns() {
   const { data: designs } = useSuspenseQuery(myDesignsQuery);
+  const { data: flythroughs } = useSuspenseQuery(flythroughsQuery);
 
-  return <MyDesignsPage designs={designs} />;
+  return <MyDesignsPage designs={designs} flythroughs={flythroughs} />;
 }
 
 export const Route = createFileRoute('/_authenticated/dashboard/my-designs')({

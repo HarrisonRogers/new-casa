@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { mutation } from '../../_generated/server';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import { clearActiveDesignJob } from '../functions/findActiveDesignJob';
+import { deleteOwnedRoomPhoto } from '../../roomPhotoUploads/functions/deleteOwnedRoomPhoto';
 
 export const discard = mutation({
   args: {
@@ -22,7 +23,12 @@ export const discard = mutation({
     }
 
     await clearActiveDesignJob(ctx, user._id, job._id);
-    await ctx.storage.delete(job.originalImageStorageId);
+    await deleteOwnedRoomPhoto(
+      ctx,
+      job.originalImageStorageId,
+      user._id,
+      job._id,
+    );
     await ctx.db.delete(job._id);
 
     return null;

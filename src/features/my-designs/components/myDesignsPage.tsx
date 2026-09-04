@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Images, SearchX, WandSparkles } from 'lucide-react';
 
 import type { DesignListItem } from '../../../../convex/designs/validators/design';
+import type { CurrentUserFlythroughs } from '../../../../convex/roomFlythroughs/validators/roomFlythrough';
 import { ButtonLink } from '@/components/ui/link';
 import {
   Empty,
@@ -19,9 +20,10 @@ import type { DesignSort } from '../myDesignsTypes';
 
 type MyDesignsPageProps = {
   designs: Array<DesignListItem>;
+  flythroughs: CurrentUserFlythroughs;
 };
 
-export function MyDesignsPage({ designs }: MyDesignsPageProps) {
+export function MyDesignsPage({ designs, flythroughs }: MyDesignsPageProps) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<DesignSort>('recent');
   const [page, setPage] = useState(1);
@@ -89,7 +91,13 @@ export function MyDesignsPage({ designs }: MyDesignsPageProps) {
                   className="grid grid-cols-1 gap-5"
                 >
                   {pagedDesigns.map((design) => (
-                    <DesignCard key={design._id} design={design} />
+                    <DesignCard
+                      key={design._id}
+                      design={design}
+                      flythrough={flythroughs.previews.find(
+                        (preview) => preview.designId === design._id,
+                      )}
+                    />
                   ))}
                 </section>
 

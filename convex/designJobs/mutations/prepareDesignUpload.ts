@@ -1,22 +1,21 @@
 import { v } from 'convex/values';
 
 import { validateDesignJobRequest } from '../../../shared/designJobRequest';
-import { mutation } from '../../_generated/server';
-import { countryValidator, imageMediaTypeValidator } from '../../schema/shared';
+import { env, mutation } from '../../_generated/server';
+import { countryValidator } from '../../schema/shared';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import {
   findActiveDesignJob,
   setActiveDesignJob,
 } from '../functions/findActiveDesignJob';
 
+/** Validates the design request and returns either the user's active job or the authenticated upload endpoint. */
 export const prepare = mutation({
   args: {
     brief: v.string(),
     region: countryValidator,
     budget: v.number(),
     styleName: v.optional(v.string()),
-    originalImageBytes: v.number(),
-    originalImageMediaType: imageMediaTypeValidator,
   },
   returns: v.union(
     v.object({
@@ -51,7 +50,7 @@ export const prepare = mutation({
 
     return {
       kind: 'upload' as const,
-      uploadUrl: await ctx.storage.generateUploadUrl(),
+      uploadUrl: `${env.CONVEX_SITE_URL}/room-photo`,
     };
   },
 });

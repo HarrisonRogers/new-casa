@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { query } from '../../_generated/server';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import { designDetailValidator } from '../validators/design';
+import { toFlythroughListItem } from '../../roomFlythroughs/functions/toFlythroughListItem';
 
 export const get = query({
   args: {
@@ -28,6 +29,14 @@ export const get = query({
       .withIndex('by_designId', (index) => index.eq('designId', design._id))
       .unique();
 
+    const savedFlythrough = await ctx.db
+      .query('roomFlythroughs')
+      .withIndex('by_designId_and_status', (index) =>
+        index.eq('designId', design._id).eq('status', 'completed'),
+      )
+      .order('desc')
+      .first();
+
     return {
       _id: design._id,
       _creationTime: design._creationTime,
@@ -44,6 +53,9 @@ export const get = query({
       imageAlt: design.imageAlt,
       estimatedTotal: design.estimatedTotal,
       budget: designJob?.budget ?? null,
+      savedFlythrough: savedFlythrough
+        ? await toFlythroughListItem(ctx, savedFlythrough)
+        : null,
       currency: design.currency,
       warnings: design.warnings,
       updatedAt: design.updatedAt,

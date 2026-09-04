@@ -60,3 +60,10 @@ export function getRoomRenderingModel() {
     'openai/gpt-image-2',
   );
 }
+
+export function getFlythroughModel() {
+  return configuredModel(
+    env.AI_GATEWAY_FLYTHROUGH_MODEL,
+    'alibaba/wan-v2.6-i2v-flash',
+  );
+}

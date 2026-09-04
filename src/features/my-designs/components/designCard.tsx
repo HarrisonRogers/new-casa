@@ -1,17 +1,19 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, ImageOff } from 'lucide-react';
+import { ArrowRight, Film, ImageOff } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 
 import type { DesignListItem } from '../../../../convex/designs/validators/design';
+import type { DesignFlythroughPreview } from '../../../../convex/roomFlythroughs/validators/roomFlythrough';
 import { formatDate, formatIsoDateTime } from '@/lib/formatDate';
 import { formatRegionalCurrency } from '@/lib/formatNumber';
 import { DesignActionsMenu } from './designActionsMenu';
 
 type DesignCardProps = {
   design: DesignListItem;
+  flythrough?: DesignFlythroughPreview;
 };
 
-export function DesignCard({ design }: DesignCardProps) {
+export function DesignCard({ design, flythrough }: DesignCardProps) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -65,6 +67,12 @@ export function DesignCard({ design }: DesignCardProps) {
             <p className="mt-3 line-clamp-2 min-h-12 text-sm leading-6 text-muted-foreground md:line-clamp-none md:min-h-0">
               {design.concept}
             </p>
+            {flythrough?.lastCompleted?.videoUrl ? (
+              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-primary">
+                <Film aria-hidden="true" className="size-3.5 shrink-0" />
+                Flythrough video attached
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4 text-xs text-muted-foreground">
