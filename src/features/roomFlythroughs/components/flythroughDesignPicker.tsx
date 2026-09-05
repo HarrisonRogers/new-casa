@@ -42,7 +42,7 @@ export function FlythroughDesignPicker({
               key={design._id}
               aria-pressed={isSelected}
               className={cn(
-                'group relative min-w-44 snap-start overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-[border-color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:min-w-52',
+                'group relative w-44 shrink-0 snap-start overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-[border-color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-52',
                 isSelected
                   ? 'border-primary shadow-md ring-1 ring-primary/20'
                   : 'border-border hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md',
