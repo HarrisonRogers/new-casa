@@ -99,6 +99,11 @@ export const Route = createRootRouteWithContext<{
     ],
   }),
   beforeLoad: async ({ context }) => {
+    // Browser navigation uses the live Clerk/Convex providers in UserSync.
+    if (!import.meta.env.SSR) {
+      return { userId: null };
+    }
+
     const clerkAuth = await getClerkAuth();
 
     if (clerkAuth.token) {
@@ -106,7 +111,7 @@ export const Route = createRootRouteWithContext<{
     }
 
     return {
-      ...clerkAuth,
+      userId: clerkAuth.userId,
     };
   },
   shellComponent: RootDocument,

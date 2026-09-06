@@ -2,7 +2,7 @@ import { Outlet, createFileRoute, redirect } from '@tanstack/react-router';
 
 import { OnboardingGate } from '@/features/onboarding/components/onboardingGate';
 import { UserSync } from '@/features/auth/components/userSync';
-import { getClerkAuth } from '@/features/auth/server/getClerkAuth';
+import { ProfileLoadingState } from '@/features/auth/components/profileLoadingState';
 
 function AuthenticatedLayout() {
   return (
@@ -15,14 +15,12 @@ function AuthenticatedLayout() {
 }
 
 export const Route = createFileRoute('/_authenticated')({
-  beforeLoad: async () => {
-    const clerkAuth = await getClerkAuth();
-
-    if (!clerkAuth.userId) {
+  beforeLoad: ({ context }) => {
+    // Direct requests use the root's server auth result. UserSync gates client visits.
+    if (import.meta.env.SSR && !context.userId) {
       throw redirect({ to: '/' });
     }
-
-    return { userId: clerkAuth.userId };
   },
+  pendingComponent: ProfileLoadingState,
   component: AuthenticatedLayout,
 });

@@ -69,7 +69,7 @@ export function UserSync({ children }: UserSyncProps) {
     syncCurrentUser,
   ]);
 
-  if (!isLoading && !isAuthenticated) {
+  if ((isLoaded && !clerkUserId) || (!isLoading && !isAuthenticated)) {
     return <Navigate replace to="/" />;
   }
 

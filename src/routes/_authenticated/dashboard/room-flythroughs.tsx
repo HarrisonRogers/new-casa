@@ -1,5 +1,5 @@
 import { convexQuery } from '@convex-dev/react-query';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { queryOptions, useSuspenseQueries } from '@tanstack/react-query';
 import { createFileRoute, useSearch } from '@tanstack/react-router';
 import { z } from 'zod';
 
@@ -11,21 +11,20 @@ const roomFlythroughsSearchSchema = z.object({
   design: z.string().optional(),
 });
 
-const designsQuery = convexQuery(
-  api.designs.queries.listCurrentUserDesigns.list,
-  {},
+const designsQuery = queryOptions(
+  convexQuery(api.designs.queries.listCurrentUserDesigns.list, {}),
 );
-const flythroughsQuery = convexQuery(
-  api.roomFlythroughs.queries.listCurrentUserFlythroughs.list,
-  {},
+const flythroughsQuery = queryOptions(
+  convexQuery(api.roomFlythroughs.queries.listCurrentUserFlythroughs.list, {}),
 );
 
 function RoomFlythroughs() {
   const { design } = useSearch({
     from: '/_authenticated/dashboard/room-flythroughs',
   });
-  const { data: designs } = useSuspenseQuery(designsQuery);
-  const { data: flythroughs } = useSuspenseQuery(flythroughsQuery);
+  const [{ data: designs }, { data: flythroughs }] = useSuspenseQueries({
+    queries: [designsQuery, flythroughsQuery],
+  });
 
   return (
     <RoomFlythroughsPage
@@ -41,7 +40,7 @@ export const Route = createFileRoute(
 )({
   validateSearch: roomFlythroughsSearchSchema,
   pendingMs: 0,
-  pendingMinMs: 300,
+  pendingMinMs: 0,
   pendingComponent: RoomFlythroughsPending,
   component: RoomFlythroughs,
 });
