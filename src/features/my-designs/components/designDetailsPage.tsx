@@ -134,41 +134,43 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
         </header>
 
         <div className="grid min-w-0 items-start gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,0.8fr)]">
-          <DesignImageComparison
-            actions={
-              <DesignActionsMenu
-                designId={design._id}
-                designTitle={design.title}
-                onDeleted={() => {
-                  void navigate({
-                    to: '/dashboard/my-designs',
-                    replace: true,
-                  });
-                }}
-              />
-            }
-            generatedImageUrl={design.imageUrl}
-            imageAlt={design.imageAlt}
-            originalImageUrl={design.originalImageUrl}
-          />
+          <div className="grid min-w-0 gap-4">
+            <DesignImageComparison
+              actions={
+                <DesignActionsMenu
+                  designId={design._id}
+                  designTitle={design.title}
+                  onDeleted={() => {
+                    void navigate({
+                      to: '/dashboard/my-designs',
+                      replace: true,
+                    });
+                  }}
+                />
+              }
+              generatedImageUrl={design.imageUrl}
+              imageAlt={design.imageAlt}
+              originalImageUrl={design.originalImageUrl}
+            />
 
-          <p className="mt-3 max-w-4xl text-sm leading-7 text-muted-foreground sm:text-base xl:col-start-1 xl:row-start-4">
-            {design.summary}
-          </p>
-
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 xl:col-start-1 xl:row-start-5">
-            <div className="flex items-center gap-2 text-primary">
-              <WandSparkles className="size-4" />
-              <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
-                Your design brief
-              </h2>
-            </div>
-            <p className="mt-3 text-sm leading-7 text-card-foreground">
-              {design.concept}
+            <p className="mt-3 max-w-4xl text-sm leading-7 text-muted-foreground sm:text-base">
+              {design.summary}
             </p>
-          </section>
 
-          <aside className="mt-2 space-y-5 xl:col-start-2 xl:row-start-3 xl:mt-0">
+            <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+              <div className="flex items-center gap-2 text-primary">
+                <WandSparkles className="size-4" />
+                <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
+                  Your design brief
+                </h2>
+              </div>
+              <p className="mt-3 text-sm leading-7 text-card-foreground">
+                {design.concept}
+              </p>
+            </section>
+          </div>
+
+          <aside className="mt-2 min-w-0 space-y-5 xl:mt-0">
             <section className="rounded-2xl border border-primary/20 bg-primary/6 p-5 shadow-sm">
               <div className="flex items-center gap-2 text-primary">
                 <ReceiptText className="size-4" />

@@ -53,7 +53,7 @@ export function DesignImageComparison({
       <Tabs className="contents" defaultValue="design">
         <TabsList
           aria-label="Choose a room image"
-          className="grid w-full grid-cols-2 sm:w-80 xl:col-start-1 xl:row-start-2"
+          className="grid w-full grid-cols-2 sm:w-80"
         >
           <TabsTab value="design">
             <Sparkles />
@@ -61,7 +61,7 @@ export function DesignImageComparison({
           </TabsTab>
           <TabsTab value="original">Original room</TabsTab>
         </TabsList>
-        <TabsPanels className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm xl:col-start-1 xl:row-start-3">
+        <TabsPanels className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm">
           {actions ? (
             <div className="absolute top-3 right-3 z-20">{actions}</div>
           ) : null}
