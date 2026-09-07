@@ -1,11 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import {
-  Clapperboard,
-  Images,
-  MoreHorizontal,
-  Palette,
-  WandSparkles,
-} from 'lucide-react';
+import { Clapperboard, Images, WandSparkles } from 'lucide-react';
 
 import {
   Sidebar,
@@ -15,7 +9,6 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -105,21 +98,6 @@ export function InteriorSidebar() {
                   <span>Room flythrough</span>
                 </Link>
               </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Discover</SidebarGroupLabel>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Moodboards">
-                <Palette />
-                <span>Moodboards</span>
-              </SidebarMenuButton>
-              <SidebarMenuAction showOnHover>
-                <MoreHorizontal />
-                <span className="sr-only">Moodboard actions</span>
-              </SidebarMenuAction>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
