@@ -37,7 +37,6 @@ export function useInspirationAnalysis({
     'idle',
   );
   const [error, setError] = useState<string>();
-  const [hasSuggestion, setHasSuggestion] = useState(Boolean(styleId));
   const request = useRef(0);
   const busy = useRef(false);
   const localId = styleId ?? 'draft';
@@ -77,11 +76,10 @@ export function useInspirationAnalysis({
       if (current !== request.current) return;
       const next = {
         image,
-        saveKey: sessionImage?.saveKey ?? crypto.randomUUID(),
+        saveKey: crypto.randomUUID(),
       };
       writeSessionImage(userId, localId, next);
       setSessionImage(next);
-      setHasSuggestion(false);
     } catch (caught) {
       if (current === request.current)
         setError(styleErrorMessage(caught, 'Choose another image.'));
@@ -94,7 +92,7 @@ export function useInspirationAnalysis({
   }
 
   async function analyzeImage(
-    onSuggestion: (style: CustomStyleContent) => void,
+    onSuggestion: (style: CustomStyleContent) => void | Promise<void>,
   ) {
     if (busy.current || !sessionImage) return;
     busy.current = true;
@@ -114,8 +112,7 @@ export function useInspirationAnalysis({
         setError(result.message);
         return;
       }
-      onSuggestion(result.style);
-      setHasSuggestion(true);
+      await onSuggestion(result.style);
     } catch (caught) {
       if (current === request.current)
         setError(styleErrorMessage(caught, 'Analysis failed. Try again.'));
@@ -131,7 +128,6 @@ export function useInspirationAnalysis({
     sessionImage,
     phase,
     error,
-    hasSuggestion,
     chooseImage,
     analyzeImage,
   };

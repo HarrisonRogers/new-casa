@@ -33,8 +33,13 @@ export function InspirationUpload({
         }}
       />
       <p className="text-xs text-muted-foreground">
+        Choose a file or paste an image anywhere in this window with ⌘V or
+        Ctrl+V.
+      </p>
+      <p className="text-xs text-muted-foreground">
         One interior, moodboard or material collage. JPEG, PNG or WebP, up to 12
-        MB. Kept in this tab’s session only; separate from your room photo.
+        MB. Kept in this tab until your style is saved; separate from your room
+        photo.
       </p>
       {image && (
         <img
@@ -52,8 +57,8 @@ export function InspirationUpload({
         {analysing
           ? 'Analysing your image…'
           : error
-            ? 'Retry analysis'
-            : 'Analyse image'}
+            ? 'Try again'
+            : 'Create style'}
       </Button>
       {analysing && (
         <p
@@ -61,8 +66,7 @@ export function InspirationUpload({
           aria-live="polite"
           className="text-sm text-muted-foreground"
         >
-          Analysing your image… Please stay here. Navigation will return when
-          the request finishes or times out.
+          AI is creating your style. It will be saved automatically when ready.
         </p>
       )}
     </section>

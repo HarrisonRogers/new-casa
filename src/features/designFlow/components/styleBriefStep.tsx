@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Tabs,
   TabsList,
@@ -31,6 +32,16 @@ export function StyleBriefStep({
   onBriefChange,
   onStyleChange,
 }: StyleBriefStepProps) {
+  const selectedCategory = selectedStyleKey?.startsWith('custom:')
+    ? 'my-styles'
+    : (styleOptions.find((style) => `preset:${style.id}` === selectedStyleKey)
+        ?.category ?? styleCategories[0].id);
+  const [activeTab, setActiveTab] = useState<string>(selectedCategory);
+
+  useEffect(() => {
+    setActiveTab(selectedCategory);
+  }, [selectedCategory]);
+
   return (
     <div>
       <div className="mb-7 max-w-2xl">
@@ -46,21 +57,15 @@ export function StyleBriefStep({
           How should your new room feel?
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Pick a palette and mood to start with. You can make it your own in the
-          brief below.
+          Choose a style or create one from an inspiration image. AI handles the
+          colours, materials and lighting; add any room-specific needs below.
         </p>
       </div>
 
-      <Tabs
-        defaultValue={
-          styleOptions.find(
-            (style) => `preset:${style.id}` === selectedStyleKey,
-          )?.category ?? styleCategories[0].id
-        }
-      >
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList
           aria-label="Design idea categories"
-          className="grid h-auto w-full grid-cols-3 rounded-xl p-1 sm:w-fit"
+          className="grid h-auto w-full grid-cols-2 rounded-xl p-1 sm:w-fit sm:grid-cols-4"
         >
           {styleCategories.map((category) => (
             <TabsTab
@@ -77,6 +82,12 @@ export function StyleBriefStep({
               </span>
             </TabsTab>
           ))}
+          <TabsTab
+            className="h-9 rounded-lg px-3 text-xs sm:min-w-32"
+            value="my-styles"
+          >
+            My styles
+          </TabsTab>
         </TabsList>
         <TabsPanels className="mt-2">
           {styleCategories.map((category) => (
@@ -100,20 +111,19 @@ export function StyleBriefStep({
               </div>
             </TabsPanel>
           ))}
+          <TabsPanel value="my-styles">
+            <CustomStyleLibrary
+              compact
+              selectedId={
+                selectedStyleKey?.startsWith('custom:')
+                  ? selectedStyleKey.slice(7)
+                  : undefined
+              }
+              onUse={(style) => onStyleChange(presentCustomStyle(style))}
+            />
+          </TabsPanel>
         </TabsPanels>
       </Tabs>
-
-      <div className="mt-7">
-        <CustomStyleLibrary
-          compact
-          selectedId={
-            selectedStyleKey?.startsWith('custom:')
-              ? selectedStyleKey.slice(7)
-              : undefined
-          }
-          onUse={(style) => onStyleChange(presentCustomStyle(style))}
-        />
-      </div>
 
       <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

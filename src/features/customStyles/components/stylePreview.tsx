@@ -21,7 +21,7 @@ export function StylePreview({
       ) : (
         <p className="text-sm text-muted-foreground">
           Your saved palette and notes are always available. Inspiration images
-          are kept only for this browser session.
+          are removed after saving.
         </p>
       )}
       <div className="grid grid-cols-3 gap-2">

@@ -1,11 +1,15 @@
 import { z } from 'zod';
 import { maximumOriginalImageBytes } from '../../../shared/designJobRequest';
-import { maximumInspirationImageBytes } from '../../../shared/customStyle';
+import {
+  customStyleSchema,
+  maximumInspirationImageBytes,
+} from '../../../shared/customStyle';
 import { matchesImageMediaType } from '../../../convex/lib/imageFile';
 import { createImageThumbnail } from '@/lib/imageThumbnail';
 
 const sessionImageSchema = z.object({
   saveKey: z.string().uuid(),
+  completedStyle: customStyleSchema.optional(),
   image: z
     .string()
     .startsWith('data:image/jpeg;base64,')
@@ -18,6 +22,20 @@ const storageError =
 function key(userId: string, styleId: string) {
   return `newcasa:inspiration:${userId}:${styleId}`;
 }
+
+function removeSavedSessionImages(userId: string) {
+  const prefix = key(userId, '');
+  const draftKey = key(userId, 'draft');
+  // Older versions retained a preview per saved style. Reclaim that space
+  // without removing the pending draft or another account's session data.
+  for (let index = sessionStorage.length - 1; index >= 0; index--) {
+    const storageKey = sessionStorage.key(index);
+    if (storageKey?.startsWith(prefix) && storageKey !== draftKey) {
+      sessionStorage.removeItem(storageKey);
+    }
+  }
+}
+
 export function readSessionImage(
   userId: string,
   styleId: string,
@@ -38,10 +56,9 @@ export function writeSessionImage(
   image: SessionImage,
 ) {
   try {
-    sessionStorage.setItem(
-      key(userId, styleId),
-      JSON.stringify(sessionImageSchema.parse(image)),
-    );
+    const value = JSON.stringify(sessionImageSchema.parse(image));
+    if (styleId === 'draft') removeSavedSessionImages(userId);
+    sessionStorage.setItem(key(userId, styleId), value);
   } catch {
     throw new Error(storageError);
   }
@@ -55,23 +72,6 @@ export function removeSessionImage(userId: string, styleId: string) {
     );
   }
 }
-export function moveSessionImage(
-  userId: string,
-  sourceId: string,
-  styleId: string,
-  image: SessionImage,
-) {
-  if (sourceId === styleId) return;
-  // Free the draft's space first so saving near quota does not require two copies.
-  removeSessionImage(userId, sourceId);
-  try {
-    writeSessionImage(userId, styleId, image);
-  } catch (error) {
-    writeSessionImage(userId, sourceId, image);
-    throw error;
-  }
-}
-
 export async function prepareInspirationImage(file: File) {
   const mediaType = z
     .enum(['image/jpeg', 'image/png', 'image/webp'])
