@@ -9,8 +9,13 @@ export function validateDesignJobRequest(args: {
   brief: string;
   budget: number;
   styleName?: string;
+  customStyleId?: string;
 }) {
   requireBoundedText(args.brief, 'design brief', 1, 4_000);
+
+  if (args.customStyleId !== undefined) {
+    requireBoundedText(args.customStyleId, 'custom style', 1, 100);
+  }
 
   if (args.styleName !== undefined) {
     requireBoundedText(args.styleName, 'style name', 1, 100);

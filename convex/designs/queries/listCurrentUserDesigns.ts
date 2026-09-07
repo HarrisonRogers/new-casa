@@ -32,6 +32,8 @@ export const list = query({
         title: design.title,
         concept: design.concept,
         styleName: design.styleName,
+        customStyleId: design.customStyleId,
+        styleSnapshot: design.styleSnapshot,
         originalImageUrl: design.originalImageId
           ? await ctx.storage.getUrl(design.originalImageId)
           : null,

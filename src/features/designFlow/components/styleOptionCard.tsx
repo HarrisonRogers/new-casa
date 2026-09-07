@@ -1,12 +1,12 @@
 import { Check, Sparkles } from 'lucide-react';
 
-import type { StyleOption } from '@/features/design-chat/styleOptions';
+import type { StylePresentation } from '@/features/customStyles/stylePresentation';
 import { cn } from '@/lib/utils';
 
 interface StyleOptionCardProps {
   isSelected: boolean;
   onSelect: () => void;
-  style: StyleOption;
+  style: StylePresentation;
 }
 
 export function StyleOptionCard({
@@ -28,11 +28,11 @@ export function StyleOptionCard({
     >
       <div
         aria-label={`Colour palette: ${style.paletteLabel}`}
-        className="grid h-9 grid-cols-3 border-b border-black/5"
+        className="grid h-9 grid-flow-col auto-cols-fr border-b border-black/5"
         role="img"
       >
-        {style.palette.map((colour) => (
-          <span key={colour} style={{ backgroundColor: colour }} />
+        {style.palette.map((colour, index) => (
+          <span key={index} style={{ backgroundColor: colour }} />
         ))}
       </div>
       <div className="p-3">

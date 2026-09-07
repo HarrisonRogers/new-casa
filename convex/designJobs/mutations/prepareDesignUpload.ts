@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 
+import { resolveStyleSnapshot } from '../../customStyles/functions/resolveStyleSnapshot';
 import { validateDesignJobRequest } from '../../../shared/designJobRequest';
 import { env, mutation } from '../../_generated/server';
 import { countryValidator } from '../../schema/shared';
@@ -16,6 +17,7 @@ export const prepare = mutation({
     region: countryValidator,
     budget: v.number(),
     styleName: v.optional(v.string()),
+    customStyleId: v.optional(v.id('customStyles')),
   },
   returns: v.union(
     v.object({
@@ -43,6 +45,7 @@ export const prepare = mutation({
     }
 
     validateDesignJobRequest(args);
+    await resolveStyleSnapshot(ctx, user._id, args.customStyleId);
 
     if (user.activeDesignJobId) {
       await ctx.db.patch(user._id, { activeDesignJobId: undefined });

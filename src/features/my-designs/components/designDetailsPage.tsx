@@ -11,6 +11,7 @@ import {
 import { useNavigate } from '@tanstack/react-router';
 
 import type { DesignDetail } from '../../../../convex/designs/validators/design';
+import { StylePreview } from '@/features/customStyles/components/stylePreview';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/link';
 import { formatDate } from '@/lib/formatDate';
@@ -236,6 +237,19 @@ export function DesignDetailsPage({ design }: DesignDetailsPageProps) {
               </dl>
             </section>
 
+            {design.styleSnapshot && (
+              <details className="rounded-2xl border bg-card p-5">
+                <summary className="cursor-pointer font-medium">
+                  Saved style · revision {design.styleSnapshot.revision}
+                </summary>
+                <div className="mt-4 space-y-3">
+                  <StylePreview style={design.styleSnapshot} />
+                  <p className="whitespace-pre-wrap text-sm">
+                    {design.styleSnapshot.prompt}
+                  </p>
+                </div>
+              </details>
+            )}
             <DesignFeedback />
           </aside>
         </div>

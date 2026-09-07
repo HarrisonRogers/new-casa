@@ -10,20 +10,24 @@ import {
   styleCategories,
   styleOptions,
 } from '@/features/design-chat/styleOptions';
-import type { StyleOption } from '@/features/design-chat/styleOptions';
+import { CustomStyleLibrary } from '@/features/customStyles/components/customStyleLibrary';
+import { presentCustomStyle } from '@/features/customStyles/stylePresentation';
+import type { StyleSelection } from '@/features/customStyles/stylePresentation';
 
 import { StyleOptionCard } from './styleOptionCard';
 
 interface StyleBriefStepProps {
   brief: string;
   styleName?: string;
+  selectedStyleKey?: string;
   onBriefChange: (brief: string) => void;
-  onStyleChange: (style: StyleOption) => void;
+  onStyleChange: (style: StyleSelection) => void;
 }
 
 export function StyleBriefStep({
   brief,
   styleName,
+  selectedStyleKey,
   onBriefChange,
   onStyleChange,
 }: StyleBriefStepProps) {
@@ -49,8 +53,9 @@ export function StyleBriefStep({
 
       <Tabs
         defaultValue={
-          styleOptions.find((style) => style.name === styleName)?.category ??
-          styleCategories[0].id
+          styleOptions.find(
+            (style) => `preset:${style.id}` === selectedStyleKey,
+          )?.category ?? styleCategories[0].id
         }
       >
         <TabsList
@@ -84,9 +89,11 @@ export function StyleBriefStep({
                   .filter((style) => style.category === category.id)
                   .map((style) => (
                     <StyleOptionCard
-                      isSelected={styleName === style.name}
+                      isSelected={selectedStyleKey === `preset:${style.id}`}
                       key={style.id}
-                      onSelect={() => onStyleChange(style)}
+                      onSelect={() =>
+                        onStyleChange({ ...style, source: 'preset' })
+                      }
                       style={style}
                     />
                   ))}
@@ -95,6 +102,18 @@ export function StyleBriefStep({
           ))}
         </TabsPanels>
       </Tabs>
+
+      <div className="mt-7">
+        <CustomStyleLibrary
+          compact
+          selectedId={
+            selectedStyleKey?.startsWith('custom:')
+              ? selectedStyleKey.slice(7)
+              : undefined
+          }
+          onUse={(style) => onStyleChange(presentCustomStyle(style))}
+        />
+      </div>
 
       <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
