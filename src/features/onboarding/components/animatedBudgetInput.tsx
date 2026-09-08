@@ -16,6 +16,8 @@ const budgetPresets = [500, 1_000, 2_500, 5_000];
 const maximumBudgetDigits = String(maximumAverageRoomBudget).length;
 
 type AnimatedBudgetInputProps = {
+  currencyCode?: string;
+  currencySymbol?: string;
   describedBy: string;
   id: string;
   value: number | null;
@@ -36,6 +38,8 @@ function cursorAfterDigits(text: string, digitCount: number) {
 }
 
 export function AnimatedBudgetInput({
+  currencyCode = 'USD',
+  currencySymbol = '$',
   describedBy,
   id,
   value,
@@ -65,7 +69,7 @@ export function AnimatedBudgetInput({
       <div className="group mx-auto flex w-fit max-w-full flex-col items-center pt-5 pb-2">
         <div className="flex max-w-full items-baseline justify-center gap-1.5 font-sans text-[clamp(2rem,9vw,4.75rem)] leading-[1.2] font-medium tracking-[-0.055em] tabular-nums [font-kerning:none]">
           <span aria-hidden="true" className="font-normal tracking-normal text-primary">
-            $
+            {currencySymbol}
           </span>
           <div className="relative inline-grid min-w-[0.7em] pr-[3px]">
             <span
@@ -179,7 +183,7 @@ export function AnimatedBudgetInput({
         {budgetPresets.map((budget) => (
           <Button
             key={budget}
-            aria-label={`Set budget to USD $${formatWholeNumber(budget)}`}
+            aria-label={`Set budget to ${currencyCode} ${currencySymbol}${formatWholeNumber(budget)}`}
             aria-pressed={value === budget}
             className={cn(
               'h-9 rounded-full px-3.5 tabular-nums motion-reduce:transition-none',
@@ -193,7 +197,7 @@ export function AnimatedBudgetInput({
             type="button"
             variant="outline"
           >
-            ${formatWholeNumber(budget)}
+            {currencySymbol}{formatWholeNumber(budget)}
           </Button>
         ))}
       </div>
