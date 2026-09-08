@@ -45,6 +45,8 @@ export const get = query({
       summary: design.summary,
       region: design.region,
       styleName: design.styleName,
+      customStyleId: design.customStyleId,
+      styleSnapshot: design.styleSnapshot,
       originalImageUrl: design.originalImageId
         ? await ctx.storage.getUrl(design.originalImageId)
         : null,

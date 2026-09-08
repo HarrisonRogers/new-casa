@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '@clerk/tanstack-react-start';
 import { useForm } from '@tanstack/react-form-start';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useAction, useMutation, useQuery } from 'convex/react';
 
 import { api } from '../../../../convex/_generated/api';
@@ -65,6 +65,14 @@ function getRoomPhotoValidationStatus(args: {
 
 export function DesignWizard() {
   const navigate = useNavigate();
+  const { customStyle } = useSearch({
+    from: '/_authenticated/dashboard/new-design',
+  });
+  const initialStyle = useQuery(
+    api.customStyles.queries.getStyle.get,
+    customStyle ? { styleId: customStyle } : 'skip',
+  );
+  const appliedStyle = useRef<string | undefined>(undefined);
   const { getToken, sessionClaims } = useAuth();
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
   const validateRoomPhoto = useAction(
@@ -106,6 +114,7 @@ export function DesignWizard() {
           region,
           budget: request.budget,
           styleName: request.styleName,
+          customStyleId: request.customStyleId,
         });
 
         if (uploadPreparation.kind === 'active') {
@@ -130,6 +139,7 @@ export function DesignWizard() {
           region,
           budget: request.budget,
           styleName: request.styleName,
+          customStyleId: request.customStyleId,
           originalImageStorageId,
         });
 
@@ -145,6 +155,15 @@ export function DesignWizard() {
       }
     },
   });
+
+  useEffect(() => {
+    if (!initialStyle || appliedStyle.current === initialStyle._id) return;
+    appliedStyle.current = initialStyle._id;
+    form.setFieldValue('customStyleId', initialStyle._id);
+    form.setFieldValue('selectedStyleKey', `custom:${initialStyle._id}`);
+    form.setFieldValue('styleName', initialStyle.name);
+    form.setFieldValue('brief', initialStyle.prompt);
+  }, [initialStyle, form]);
 
   const validateSelectedPhoto = async ({
     value,
@@ -203,12 +222,19 @@ export function DesignWizard() {
         <div className="lg:sr-only">
           <PageHeading eyebrow="Your next space" title="New design" />
         </div>
+        {customStyle && initialStyle === null && (
+          <p role="alert" className="mb-4 text-sm text-destructive">
+            That custom style is no longer available. You can select another
+            style in the next step.
+          </p>
+        )}
         <form.Subscribe
           selector={(state) =>
             [
               state.values.photo,
               state.values.brief,
               state.values.styleName,
+              state.values.selectedStyleKey,
               state.values.budget,
               state.values.isPhotoValidating,
               state.isSubmitting,
@@ -221,6 +247,7 @@ export function DesignWizard() {
             photo,
             brief,
             styleName,
+            selectedStyleKey,
             budget,
             isPhotoValidating,
             isSubmitting,
@@ -322,10 +349,21 @@ export function DesignWizard() {
                 <StyleBriefStep
                   brief={brief}
                   styleName={styleName}
+                  selectedStyleKey={selectedStyleKey}
                   onBriefChange={(nextBrief) =>
                     form.setFieldValue('brief', nextBrief)
                   }
                   onStyleChange={(style) => {
+                    form.setFieldValue(
+                      'selectedStyleKey',
+                      `${style.source}:${style.id}`,
+                    );
+                    form.setFieldValue(
+                      'customStyleId',
+                      style.source === 'custom'
+                        ? style.customStyleId
+                        : undefined,
+                    );
                     form.setFieldValue('styleName', style.name);
                     form.setFieldValue('brief', style.prompt);
                   }}

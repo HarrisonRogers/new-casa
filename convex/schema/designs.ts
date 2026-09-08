@@ -1,6 +1,7 @@
 import { defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
+import { customStyleReferenceFields } from './customStyles';
 import {
   countryValidator,
   currencyValidator,
@@ -14,6 +15,7 @@ export const designFieldsValidator = v.object({
   summary: v.string(),
   region: countryValidator,
   styleName: v.optional(v.string()),
+  ...customStyleReferenceFields,
   originalImageId: v.optional(v.id('_storage')),
   finalImageStorageId: v.id('_storage'),
   finalImageMediaType: imageMediaTypeValidator,

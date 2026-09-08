@@ -11,7 +11,7 @@ const wholeNumberFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,
 });
 
-export function formatCurrency(
+function formatCurrency(
   amount: number,
   currency: string,
   {

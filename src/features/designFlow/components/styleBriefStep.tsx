@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Tabs,
   TabsList,
@@ -10,23 +11,37 @@ import {
   styleCategories,
   styleOptions,
 } from '@/features/design-chat/styleOptions';
-import type { StyleOption } from '@/features/design-chat/styleOptions';
+import { CustomStyleLibrary } from '@/features/customStyles/components/customStyleLibrary';
+import { presentCustomStyle } from '@/features/customStyles/stylePresentation';
+import type { StyleSelection } from '@/features/customStyles/stylePresentation';
 
 import { StyleOptionCard } from './styleOptionCard';
 
 interface StyleBriefStepProps {
   brief: string;
   styleName?: string;
+  selectedStyleKey?: string;
   onBriefChange: (brief: string) => void;
-  onStyleChange: (style: StyleOption) => void;
+  onStyleChange: (style: StyleSelection) => void;
 }
 
 export function StyleBriefStep({
   brief,
   styleName,
+  selectedStyleKey,
   onBriefChange,
   onStyleChange,
 }: StyleBriefStepProps) {
+  const selectedCategory = selectedStyleKey?.startsWith('custom:')
+    ? 'my-styles'
+    : (styleOptions.find((style) => `preset:${style.id}` === selectedStyleKey)
+        ?.category ?? styleCategories[0].id);
+  const [activeTab, setActiveTab] = useState<string>(selectedCategory);
+
+  useEffect(() => {
+    setActiveTab(selectedCategory);
+  }, [selectedCategory]);
+
   return (
     <div>
       <div className="mb-7 max-w-2xl">
@@ -42,20 +57,15 @@ export function StyleBriefStep({
           How should your new room feel?
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Pick a palette and mood to start with. You can make it your own in the
-          brief below.
+          Choose a style or create one from an inspiration image. AI handles the
+          colours, materials and lighting; add any room-specific needs below.
         </p>
       </div>
 
-      <Tabs
-        defaultValue={
-          styleOptions.find((style) => style.name === styleName)?.category ??
-          styleCategories[0].id
-        }
-      >
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList
           aria-label="Design idea categories"
-          className="grid h-auto w-full grid-cols-3 rounded-xl p-1 sm:w-fit"
+          className="grid h-auto w-full grid-cols-2 rounded-xl p-1 sm:w-fit sm:grid-cols-4"
         >
           {styleCategories.map((category) => (
             <TabsTab
@@ -72,6 +82,12 @@ export function StyleBriefStep({
               </span>
             </TabsTab>
           ))}
+          <TabsTab
+            className="h-9 rounded-lg px-3 text-xs sm:min-w-32"
+            value="my-styles"
+          >
+            My styles
+          </TabsTab>
         </TabsList>
         <TabsPanels className="mt-2">
           {styleCategories.map((category) => (
@@ -84,15 +100,28 @@ export function StyleBriefStep({
                   .filter((style) => style.category === category.id)
                   .map((style) => (
                     <StyleOptionCard
-                      isSelected={styleName === style.name}
+                      isSelected={selectedStyleKey === `preset:${style.id}`}
                       key={style.id}
-                      onSelect={() => onStyleChange(style)}
+                      onSelect={() =>
+                        onStyleChange({ ...style, source: 'preset' })
+                      }
                       style={style}
                     />
                   ))}
               </div>
             </TabsPanel>
           ))}
+          <TabsPanel value="my-styles">
+            <CustomStyleLibrary
+              compact
+              selectedId={
+                selectedStyleKey?.startsWith('custom:')
+                  ? selectedStyleKey.slice(7)
+                  : undefined
+              }
+              onUse={(style) => onStyleChange(presentCustomStyle(style))}
+            />
+          </TabsPanel>
         </TabsPanels>
       </Tabs>
 

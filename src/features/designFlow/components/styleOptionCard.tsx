@@ -1,22 +1,26 @@
 import { Check, Sparkles } from 'lucide-react';
 
-import type { StyleOption } from '@/features/design-chat/styleOptions';
+import type { StylePresentation } from '@/features/customStyles/stylePresentation';
 import { cn } from '@/lib/utils';
 
 interface StyleOptionCardProps {
   isSelected: boolean;
   onSelect: () => void;
-  style: StyleOption;
+  opensDetails?: boolean;
+  style: StylePresentation;
 }
 
 export function StyleOptionCard({
   isSelected,
   onSelect,
+  opensDetails = false,
   style,
 }: StyleOptionCardProps) {
   return (
     <button
-      aria-pressed={isSelected}
+      aria-pressed={opensDetails ? undefined : isSelected}
+      aria-haspopup={opensDetails ? 'dialog' : undefined}
+      aria-label={opensDetails ? `View details for ${style.name}` : undefined}
       className={cn(
         'group relative overflow-hidden rounded-xl border bg-card text-left transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30',
         isSelected
@@ -28,11 +32,11 @@ export function StyleOptionCard({
     >
       <div
         aria-label={`Colour palette: ${style.paletteLabel}`}
-        className="grid h-9 grid-cols-3 border-b border-black/5"
+        className="grid h-9 grid-flow-col auto-cols-fr border-b border-black/5"
         role="img"
       >
-        {style.palette.map((colour) => (
-          <span key={colour} style={{ backgroundColor: colour }} />
+        {style.palette.map((colour, index) => (
+          <span key={index} style={{ backgroundColor: colour }} />
         ))}
       </div>
       <div className="p-3">

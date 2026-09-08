@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 
+import { resolveStyleSnapshot } from '../../customStyles/functions/resolveStyleSnapshot';
 import { validateDesignJobRequest } from '../../../shared/designJobRequest';
 import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
@@ -20,6 +21,7 @@ export const start = mutation({
     region: countryValidator,
     budget: v.number(),
     styleName: v.optional(v.string()),
+    customStyleId: v.optional(v.id('customStyles')),
     originalImageStorageId: v.id('_storage'),
   },
   returns: v.id('designJobs'),
@@ -37,6 +39,11 @@ export const start = mutation({
     }
 
     validateDesignJobRequest(args);
+    const styleSnapshot = await resolveStyleSnapshot(
+      ctx,
+      user._id,
+      args.customStyleId,
+    );
 
     const upload = await ctx.db
       .query('roomPhotoUploads')
@@ -60,7 +67,9 @@ export const start = mutation({
       brief: args.brief.trim(),
       region: args.region,
       budget: args.budget,
-      styleName: args.styleName?.trim(),
+      styleName: styleSnapshot?.name ?? args.styleName?.trim(),
+      customStyleId: args.customStyleId,
+      styleSnapshot,
       originalImageStorageId: args.originalImageStorageId,
       updatedAt: now,
     });

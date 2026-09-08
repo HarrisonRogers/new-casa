@@ -141,6 +141,8 @@ export const finish = internalMutation({
       summary: args.result.summary,
       region: job.region,
       styleName: job.styleName,
+      customStyleId: job.customStyleId,
+      styleSnapshot: job.styleSnapshot,
       originalImageId: job.originalImageStorageId,
       finalImageStorageId: args.result.finalImageStorageId,
       finalImageMediaType: args.result.finalImageMediaType,

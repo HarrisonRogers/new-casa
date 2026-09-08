@@ -1,6 +1,7 @@
 import type { Infer } from 'convex/values';
 import { v } from 'convex/values';
 
+import { customStyleReferenceFields } from '../../schema/customStyles';
 import {
   designJobFailureCodeValidator,
   designJobStatusValidator,
@@ -9,6 +10,7 @@ import { imageMediaTypeValidator } from '../../schema/shared';
 
 export const designJobViewValidator = v.object({
   _id: v.id('designJobs'),
+  ...customStyleReferenceFields,
   _creationTime: v.number(),
   status: designJobStatusValidator,
   failureCode: v.optional(designJobFailureCodeValidator),

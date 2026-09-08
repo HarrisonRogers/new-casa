@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Clapperboard, Images, WandSparkles } from 'lucide-react';
+import { Clapperboard, Images, Palette, WandSparkles } from 'lucide-react';
 
 import {
   Sidebar,
@@ -96,6 +96,18 @@ export function InteriorSidebar() {
                 >
                   <Clapperboard />
                   <span>Room flythrough</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={pathname.startsWith('/dashboard/moodboards')}
+                tooltip="Moodboards"
+                asChild
+              >
+                <Link to="/dashboard/moodboards" onClick={handleNavigation}>
+                  <Palette />
+                  <span>Moodboards</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

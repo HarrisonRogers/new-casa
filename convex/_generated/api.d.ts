@@ -8,6 +8,13 @@
  * @module
  */
 
+import type * as customStyles_actions_analyzeInspiration from "../customStyles/actions/analyzeInspiration.js";
+import type * as customStyles_functions_requireStyleOwner from "../customStyles/functions/requireStyleOwner.js";
+import type * as customStyles_functions_resolveStyleSnapshot from "../customStyles/functions/resolveStyleSnapshot.js";
+import type * as customStyles_mutations_deleteStyle from "../customStyles/mutations/deleteStyle.js";
+import type * as customStyles_mutations_saveStyle from "../customStyles/mutations/saveStyle.js";
+import type * as customStyles_queries_getStyle from "../customStyles/queries/getStyle.js";
+import type * as customStyles_queries_listStyles from "../customStyles/queries/listStyles.js";
 import type * as designJobs_actions_generateDesign from "../designJobs/actions/generateDesign.js";
 import type * as designJobs_actions_validateRoomPhoto from "../designJobs/actions/validateRoomPhoto.js";
 import type * as designJobs_functions_designAiConfiguration from "../designJobs/functions/designAiConfiguration.js";
@@ -29,6 +36,7 @@ import type * as designs_queries_getCurrentUserDesign from "../designs/queries/g
 import type * as designs_queries_listCurrentUserDesigns from "../designs/queries/listCurrentUserDesigns.js";
 import type * as designs_validators_design from "../designs/validators/design.js";
 import type * as http from "../http.js";
+import type * as lib_decodeJpegDataUrl from "../lib/decodeJpegDataUrl.js";
 import type * as lib_imageFile from "../lib/imageFile.js";
 import type * as roomFlythroughs_actions_generateFlythrough from "../roomFlythroughs/actions/generateFlythrough.js";
 import type * as roomFlythroughs_actions_storeFlythroughVideo from "../roomFlythroughs/actions/storeFlythroughVideo.js";
@@ -52,6 +60,7 @@ import type * as roomPhotoUploads_functions_readRoomPhoto from "../roomPhotoUplo
 import type * as roomPhotoUploads_functions_uploadCorsHeaders from "../roomPhotoUploads/functions/uploadCorsHeaders.js";
 import type * as roomPhotoUploads_mutations_recordUpload from "../roomPhotoUploads/mutations/recordUpload.js";
 import type * as roomPhotoUploads_mutations_removeAbandonedUpload from "../roomPhotoUploads/mutations/removeAbandonedUpload.js";
+import type * as schema_customStyles from "../schema/customStyles.js";
 import type * as schema_designJobs from "../schema/designJobs.js";
 import type * as schema_designs from "../schema/designs.js";
 import type * as schema_products from "../schema/products.js";
@@ -74,6 +83,13 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "customStyles/actions/analyzeInspiration": typeof customStyles_actions_analyzeInspiration;
+  "customStyles/functions/requireStyleOwner": typeof customStyles_functions_requireStyleOwner;
+  "customStyles/functions/resolveStyleSnapshot": typeof customStyles_functions_resolveStyleSnapshot;
+  "customStyles/mutations/deleteStyle": typeof customStyles_mutations_deleteStyle;
+  "customStyles/mutations/saveStyle": typeof customStyles_mutations_saveStyle;
+  "customStyles/queries/getStyle": typeof customStyles_queries_getStyle;
+  "customStyles/queries/listStyles": typeof customStyles_queries_listStyles;
   "designJobs/actions/generateDesign": typeof designJobs_actions_generateDesign;
   "designJobs/actions/validateRoomPhoto": typeof designJobs_actions_validateRoomPhoto;
   "designJobs/functions/designAiConfiguration": typeof designJobs_functions_designAiConfiguration;
@@ -95,6 +111,7 @@ declare const fullApi: ApiFromModules<{
   "designs/queries/listCurrentUserDesigns": typeof designs_queries_listCurrentUserDesigns;
   "designs/validators/design": typeof designs_validators_design;
   http: typeof http;
+  "lib/decodeJpegDataUrl": typeof lib_decodeJpegDataUrl;
   "lib/imageFile": typeof lib_imageFile;
   "roomFlythroughs/actions/generateFlythrough": typeof roomFlythroughs_actions_generateFlythrough;
   "roomFlythroughs/actions/storeFlythroughVideo": typeof roomFlythroughs_actions_storeFlythroughVideo;
@@ -118,6 +135,7 @@ declare const fullApi: ApiFromModules<{
   "roomPhotoUploads/functions/uploadCorsHeaders": typeof roomPhotoUploads_functions_uploadCorsHeaders;
   "roomPhotoUploads/mutations/recordUpload": typeof roomPhotoUploads_mutations_recordUpload;
   "roomPhotoUploads/mutations/removeAbandonedUpload": typeof roomPhotoUploads_mutations_removeAbandonedUpload;
+  "schema/customStyles": typeof schema_customStyles;
   "schema/designJobs": typeof schema_designJobs;
   "schema/designs": typeof schema_designs;
   "schema/products": typeof schema_products;
@@ -160,4 +178,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+};

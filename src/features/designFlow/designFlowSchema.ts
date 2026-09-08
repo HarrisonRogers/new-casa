@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Id } from '../../../convex/_generated/dataModel';
 
 import {
   maximumAverageRoomBudget,
@@ -31,6 +32,12 @@ export const designFlowSchema = z.object({
     .trim()
     .min(1, 'Describe how you want the room to feel.')
     .max(4_000, 'Keep your design brief under 4,000 characters.'),
+  customStyleId: z
+    .custom<Id<'customStyles'>>(
+      (value) =>
+        typeof value === 'string' && value.length > 0 && value.length <= 100,
+    )
+    .optional(),
   styleName: z.string().trim().min(1).max(100).optional(),
   budget: z
     .union([z.number(), z.null()])
@@ -52,6 +59,7 @@ export const designFlowSchema = z.object({
 
 export const designFlowFormSchema = designFlowSchema.extend({
   isPhotoValidating: z.boolean(),
+  selectedStyleKey: z.string().optional(),
 });
 
 export type DesignFlowFormValues = z.input<typeof designFlowFormSchema>;
@@ -60,6 +68,8 @@ export const designFlowDefaultValues: DesignFlowFormValues = {
   photo: null,
   brief: '',
   styleName: undefined,
+  customStyleId: undefined,
+  selectedStyleKey: undefined,
   budget: 1200,
   isPhotoValidating: false,
 };

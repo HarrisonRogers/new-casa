@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedDashboardRouteRouteImport } from './routes/_authenticated/dashboard/route'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
+import { Route as AuthenticatedDashboardMoodboardsRouteImport } from './routes/_authenticated/dashboard/moodboards'
 import { Route as AuthenticatedDashboardMyDesignsRouteImport } from './routes/_authenticated/dashboard/my-designs'
 import { Route as AuthenticatedDashboardNewDesignRouteImport } from './routes/_authenticated/dashboard/new-design'
 import { Route as AuthenticatedDashboardRoomFlythroughsRouteImport } from './routes/_authenticated/dashboard/room-flythroughs'
@@ -38,6 +39,12 @@ const AuthenticatedDashboardIndexRoute =
   AuthenticatedDashboardIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardMoodboardsRoute =
+  AuthenticatedDashboardMoodboardsRouteImport.update({
+    id: '/moodboards',
+    path: '/moodboards',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardMyDesignsRoute =
@@ -74,6 +81,7 @@ const AuthenticatedDashboardNewDesignDesignJobIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
+  '/dashboard/moodboards': typeof AuthenticatedDashboardMoodboardsRoute
   '/dashboard/my-designs': typeof AuthenticatedDashboardMyDesignsRoute
   '/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
   '/dashboard/room-flythroughs': typeof AuthenticatedDashboardRoomFlythroughsRoute
@@ -83,6 +91,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard/moodboards': typeof AuthenticatedDashboardMoodboardsRoute
   '/dashboard/my-designs': typeof AuthenticatedDashboardMyDesignsRoute
   '/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
   '/dashboard/room-flythroughs': typeof AuthenticatedDashboardRoomFlythroughsRoute
@@ -95,6 +104,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
+  '/_authenticated/dashboard/moodboards': typeof AuthenticatedDashboardMoodboardsRoute
   '/_authenticated/dashboard/my-designs': typeof AuthenticatedDashboardMyDesignsRoute
   '/_authenticated/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
   '/_authenticated/dashboard/room-flythroughs': typeof AuthenticatedDashboardRoomFlythroughsRoute
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/dashboard/moodboards'
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
     | '/dashboard/room-flythroughs'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/dashboard/moodboards'
     | '/dashboard/my-designs'
     | '/dashboard/new-design'
     | '/dashboard/room-flythroughs'
@@ -127,6 +139,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/_authenticated/dashboard'
+    | '/_authenticated/dashboard/moodboards'
     | '/_authenticated/dashboard/my-designs'
     | '/_authenticated/dashboard/new-design'
     | '/_authenticated/dashboard/room-flythroughs'
@@ -170,6 +183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/moodboards': {
+      id: '/_authenticated/dashboard/moodboards'
+      path: '/moodboards'
+      fullPath: '/dashboard/moodboards'
+      preLoaderRoute: typeof AuthenticatedDashboardMoodboardsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/my-designs': {
       id: '/_authenticated/dashboard/my-designs'
       path: '/my-designs'
@@ -209,6 +229,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedDashboardRouteRouteChildren {
+  AuthenticatedDashboardMoodboardsRoute: typeof AuthenticatedDashboardMoodboardsRoute
   AuthenticatedDashboardMyDesignsRoute: typeof AuthenticatedDashboardMyDesignsRoute
   AuthenticatedDashboardNewDesignRoute: typeof AuthenticatedDashboardNewDesignRoute
   AuthenticatedDashboardRoomFlythroughsRoute: typeof AuthenticatedDashboardRoomFlythroughsRoute
@@ -219,6 +240,8 @@ interface AuthenticatedDashboardRouteRouteChildren {
 
 const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRouteChildren =
   {
+    AuthenticatedDashboardMoodboardsRoute:
+      AuthenticatedDashboardMoodboardsRoute,
     AuthenticatedDashboardMyDesignsRoute: AuthenticatedDashboardMyDesignsRoute,
     AuthenticatedDashboardNewDesignRoute: AuthenticatedDashboardNewDesignRoute,
     AuthenticatedDashboardRoomFlythroughsRoute:

@@ -3,13 +3,24 @@
   "tags": [
     "-lintignore"
   ],
+  "ignoreDependencies": ["@clerk/backend"],
   "ignoreIssues": {
+    "src/components/animate-ui/components/base/accordion.tsx": ["types"],
+    "src/components/animate-ui/components/base/dialog.tsx": ["types"],
     "src/components/animate-ui/components/base/tabs.tsx": ["types"],
     "src/components/animate-ui/components/buttons/button.tsx": [
       "exports",
       "types"
     ],
     "src/components/animate-ui/components/radix/alert-dialog.tsx": ["types"],
+    "src/components/animate-ui/primitives/base/accordion.tsx": [
+      "exports",
+      "types"
+    ],
+    "src/components/animate-ui/primitives/base/dialog.tsx": [
+      "exports",
+      "types"
+    ],
     "src/components/animate-ui/primitives/base/tabs.tsx": ["types"],
     "src/components/animate-ui/primitives/radix/alert-dialog.tsx": [
       "exports",

@@ -1,6 +1,7 @@
 import { defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
+import { customStyleReferenceFields } from './customStyles';
 import { countryValidator } from './shared';
 
 export const designJobStatusValidator = v.union(
@@ -18,6 +19,7 @@ export const designJobs = defineTable({
   region: countryValidator,
   budget: v.number(),
   styleName: v.optional(v.string()),
+  ...customStyleReferenceFields,
   originalImageStorageId: v.id('_storage'),
   designId: v.optional(v.id('designs')),
   failureCode: v.optional(designJobFailureCodeValidator),
