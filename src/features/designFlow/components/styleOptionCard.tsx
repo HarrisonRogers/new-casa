@@ -6,17 +6,21 @@ import { cn } from '@/lib/utils';
 interface StyleOptionCardProps {
   isSelected: boolean;
   onSelect: () => void;
+  opensDetails?: boolean;
   style: StylePresentation;
 }
 
 export function StyleOptionCard({
   isSelected,
   onSelect,
+  opensDetails = false,
   style,
 }: StyleOptionCardProps) {
   return (
     <button
-      aria-pressed={isSelected}
+      aria-pressed={opensDetails ? undefined : isSelected}
+      aria-haspopup={opensDetails ? 'dialog' : undefined}
+      aria-label={opensDetails ? `View details for ${style.name}` : undefined}
       className={cn(
         'group relative overflow-hidden rounded-xl border bg-card text-left transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30',
         isSelected

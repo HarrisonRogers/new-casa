@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { useIsMobile } from '@/hooks/useMobile';
 
 export function InspirationUpload({
   image,
@@ -15,6 +16,7 @@ export function InspirationUpload({
   onFile: (file: File) => void;
   onAnalyze: () => void;
 }) {
+  const isMobile = useIsMobile();
   return (
     <section className="space-y-3 rounded-xl border p-4" aria-busy={busy}>
       <label htmlFor="style-inspiration" className="block text-sm font-medium">
@@ -32,10 +34,12 @@ export function InspirationUpload({
           if (file) onFile(file);
         }}
       />
-      <p className="text-xs text-muted-foreground">
-        Choose a file or paste an image anywhere in this window with ⌘V or
-        Ctrl+V.
-      </p>
+      {!isMobile && (
+        <p className="text-xs text-muted-foreground">
+          Choose a file or paste an image anywhere in this window with ⌘V or
+          Ctrl+V.
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
         One interior, moodboard or material collage. JPEG, PNG or WebP, up to 12
         MB. Kept in this tab until your style is saved; separate from your room

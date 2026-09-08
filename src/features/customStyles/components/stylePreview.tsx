@@ -6,11 +6,7 @@ export function StylePreview({
   style: CustomStyleContent;
 }) {
   return (
-    <div className="space-y-4 rounded-2xl border bg-muted/20 p-4">
-      <p className="text-sm text-muted-foreground">
-        Your saved palette and notes are always available. Inspiration images
-        are removed after saving.
-      </p>
+    <div className="space-y-4 break-words rounded-2xl border bg-muted/20 p-4">
       <div className="grid grid-cols-3 gap-2">
         {style.palette.map((colour, index) => (
           <div
@@ -27,7 +23,7 @@ export function StylePreview({
           </div>
         ))}
       </div>
-      <p className="text-sm">{style.description}</p>
+      <p className="whitespace-pre-wrap text-sm leading-6">{style.description}</p>
       <p className="text-sm">
         <strong>Materials & textures: </strong>
         {style.materials.join(', ')}

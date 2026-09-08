@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { currentUserQuery } from '@/features/auth/currentUserQuery';
 import { customStylesQuery } from '../customStylesQuery';
 import { readSessionImage, removeSessionImage } from '../sessionImage';
-import { styleErrorMessage } from '../useInspirationAnalysis';
 import { CustomStyleCard } from './customStyleCard';
 import { CustomStyleSkeleton } from './customStyleSkeleton';
 import { StyleCreator } from './styleCreator';
@@ -67,10 +66,6 @@ export function CustomStyleLibrary({
           'Style deleted. Its local inspiration preview could not be cleared from this tab.',
         );
       }
-    } catch (error) {
-      setMessage(
-        styleErrorMessage(error, 'Could not delete this style. Try again.'),
-      );
     } finally {
       setDeleting(undefined);
     }
@@ -101,43 +96,41 @@ export function CustomStyleLibrary({
           {message}
         </p>
       )}
-      {!isPending && results.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
-          Turn an interior photo or moodboard into your first custom style.
-        </p>
-      ) : (
-        <div
-          aria-busy={isPending}
-          className={
-            compact
-              ? 'grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5'
-              : 'grid gap-5 md:grid-cols-2 xl:grid-cols-3'
-          }
-        >
-          {isPending ? (
-            <>
-              <span role="status" className="sr-only">
-                Loading your styles…
-              </span>
-              {Array.from({ length: compact ? 5 : 3 }, (_, index) => (
-                <CustomStyleSkeleton key={index} compact={compact} />
-              ))}
-            </>
-          ) : (
-            results.map((style) => (
-              <CustomStyleCard
-                key={style._id}
-                style={style}
-                compact={compact}
-                selected={selectedId === style._id}
-                deleting={deleting === style._id}
-                onUse={() => onUse(style)}
-                onDelete={() => void deleteStyle(style)}
-              />
-            ))
-          )}
-        </div>
-      )}
+      <div
+        aria-busy={isPending}
+        className={
+          compact
+            ? 'grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5'
+            : 'grid gap-5 md:grid-cols-2 xl:grid-cols-3'
+        }
+      >
+        {isPending ? (
+          <>
+            <span role="status" className="sr-only">
+              Loading your styles…
+            </span>
+            {Array.from({ length: compact ? 5 : 3 }, (_, index) => (
+              <CustomStyleSkeleton key={index} compact={compact} />
+            ))}
+          </>
+        ) : results.length === 0 ? (
+          <p className="col-span-full rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+            Turn an interior photo or moodboard into your first custom style.
+          </p>
+        ) : (
+          results.map((style) => (
+            <CustomStyleCard
+              key={style._id}
+              style={style}
+              compact={compact}
+              selected={selectedId === style._id}
+              deleting={deleting === style._id}
+              onUse={() => onUse(style)}
+              onDelete={() => deleteStyle(style)}
+            />
+          ))
+        )}
+      </div>
       {creating && (
         <StyleCreator
           userId={userId}
