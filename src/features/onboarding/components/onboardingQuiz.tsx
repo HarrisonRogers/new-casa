@@ -14,7 +14,6 @@ import {
 import { createSubmitErrorMap, getSubmitErrorMessage } from '@/lib/formError';
 import { BudgetQuestion } from './budgetQuestion';
 import { ChangeFlexibilityQuestion } from './changeFlexibilityQuestion';
-import { CountryQuestion } from './countryQuestion';
 
 export function OnboardingQuiz() {
   const completeOnboarding = useMutation(
@@ -93,12 +92,11 @@ export function OnboardingQuiz() {
             ]) => (
               <Stepper
                 canContinue={(step) =>
-                  (step === 1 && country !== null) ||
-                  (step === 2 &&
+                  (step === 1 &&
                     averageRoomBudget !== null &&
                     averageRoomBudget >= minimumAverageRoomBudget &&
                     averageRoomBudget <= maximumAverageRoomBudget) ||
-                  (step === 3 && changeFlexibility !== null)
+                  (step === 2 && changeFlexibility !== null)
                 }
                 completeButtonText="Finish setup"
                 disableStepIndicators
@@ -112,17 +110,6 @@ export function OnboardingQuiz() {
                   }
                 }}
               >
-                <Step>
-                  <form.Field name="country">
-                    {(field) => (
-                      <CountryQuestion
-                        value={field.state.value}
-                        onChange={field.handleChange}
-                      />
-                    )}
-                  </form.Field>
-                </Step>
-
                 <Step>
                   {country ? (
                     <form.Field name="averageRoomBudget">

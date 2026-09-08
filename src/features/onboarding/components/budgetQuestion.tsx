@@ -26,7 +26,8 @@ export function BudgetQuestion({
           What&apos;s your average room budget?
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Enter one amount you&apos;re usually comfortable spending on a room.
+          Enter one amount in US dollars (USD) you&apos;re usually comfortable
+          spending on a room.
         </p>
       </div>
 
