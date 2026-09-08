@@ -64,7 +64,8 @@ export const onboardingSchema = z.object({
 });
 
 export const onboardingDefaultValues: z.input<typeof onboardingSchema> = {
-  country: null,
+  // The existing region-based currency mapping uses the US for USD budgets.
+  country: 'United States',
   averageRoomBudget: null,
   changeFlexibility: null,
 };

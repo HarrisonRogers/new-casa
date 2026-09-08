@@ -1,6 +1,5 @@
 import { useForm } from '@tanstack/react-form-start';
 import { useMutation } from 'convex/react';
-import { WandSparkles } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
 import Stepper, { Step } from '@/components/stepper';
@@ -15,7 +14,6 @@ import {
 import { createSubmitErrorMap, getSubmitErrorMessage } from '@/lib/formError';
 import { BudgetQuestion } from './budgetQuestion';
 import { ChangeFlexibilityQuestion } from './changeFlexibilityQuestion';
-import { CountryQuestion } from './countryQuestion';
 
 export function OnboardingQuiz() {
   const completeOnboarding = useMutation(
@@ -51,12 +49,18 @@ export function OnboardingQuiz() {
       </div>
 
       <div className="relative mx-auto flex w-full max-w-3xl flex-col">
-        <header className="mb-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <WandSparkles className="size-4" />
+        <header className="mb-8 flex items-center justify-center py-2 sm:mb-10">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <img
+              alt=""
+              className="size-12 shrink-0 object-contain sm:size-14"
+              height={56}
+              src="/newCasaLogoWebsiteColors.png"
+              width={56}
+            />
+            <span className="font-heading text-2xl font-semibold tracking-wide text-foreground sm:text-3xl">
+              NewCasa
             </span>
-            <span className="text-sm font-semibold">NewCasa</span>
           </div>
         </header>
 
@@ -71,7 +75,6 @@ export function OnboardingQuiz() {
           <form.Subscribe
             selector={(state) =>
               [
-                state.values.country,
                 state.values.averageRoomBudget,
                 state.values.changeFlexibility,
                 state.isSubmitting,
@@ -80,7 +83,6 @@ export function OnboardingQuiz() {
             }
           >
             {([
-              country,
               averageRoomBudget,
               changeFlexibility,
               isSubmitting,
@@ -88,12 +90,11 @@ export function OnboardingQuiz() {
             ]) => (
               <Stepper
                 canContinue={(step) =>
-                  (step === 1 && country !== null) ||
-                  (step === 2 &&
+                  (step === 1 &&
                     averageRoomBudget !== null &&
                     averageRoomBudget >= minimumAverageRoomBudget &&
                     averageRoomBudget <= maximumAverageRoomBudget) ||
-                  (step === 3 && changeFlexibility !== null)
+                  (step === 2 && changeFlexibility !== null)
                 }
                 completeButtonText="Finish setup"
                 disableStepIndicators
@@ -108,28 +109,14 @@ export function OnboardingQuiz() {
                 }}
               >
                 <Step>
-                  <form.Field name="country">
+                  <form.Field name="averageRoomBudget">
                     {(field) => (
-                      <CountryQuestion
+                      <BudgetQuestion
                         value={field.state.value}
                         onChange={field.handleChange}
                       />
                     )}
                   </form.Field>
-                </Step>
-
-                <Step>
-                  {country ? (
-                    <form.Field name="averageRoomBudget">
-                      {(field) => (
-                        <BudgetQuestion
-                          country={country}
-                          value={field.state.value}
-                          onChange={field.handleChange}
-                        />
-                      )}
-                    </form.Field>
-                  ) : null}
                 </Step>
 
                 <Step>
