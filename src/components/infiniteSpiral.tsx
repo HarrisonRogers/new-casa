@@ -10,7 +10,7 @@ export interface InfiniteSpiralItem {
   label?: string;
 }
 
-export interface InfiniteSpiralProps {
+interface InfiniteSpiralProps {
   items?: Array<string | InfiniteSpiralItem>;
   speed?: number;
   direction?: 'up' | 'down';

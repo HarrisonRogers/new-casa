@@ -24,10 +24,8 @@ export function styleErrorMessage(error: unknown, fallback: string) {
 
 export function useInspirationAnalysis({
   userId,
-  styleId,
 }: {
   userId: Id<'users'>;
-  styleId?: Id<'customStyles'>;
 }) {
   const analyze = useAction(
     api.customStyles.actions.analyzeInspiration.analyze,
@@ -39,7 +37,6 @@ export function useInspirationAnalysis({
   const [error, setError] = useState<string>();
   const request = useRef(0);
   const busy = useRef(false);
-  const localId = styleId ?? 'draft';
 
   useBlocker({
     shouldBlockFn: () => busy.current,
@@ -49,7 +46,7 @@ export function useInspirationAnalysis({
 
   useEffect(() => {
     try {
-      setSessionImage(readSessionImage(userId, localId));
+      setSessionImage(readSessionImage(userId, 'draft'));
     } catch (caught) {
       setError(
         styleErrorMessage(caught, 'Choose your inspiration image again.'),
@@ -59,7 +56,7 @@ export function useInspirationAnalysis({
       request.current++;
       busy.current = false;
     };
-  }, [userId, localId]);
+  }, [userId]);
 
   async function chooseImage(file: File) {
     if (busy.current) return;
@@ -78,7 +75,7 @@ export function useInspirationAnalysis({
         image,
         saveKey: crypto.randomUUID(),
       };
-      writeSessionImage(userId, localId, next);
+      writeSessionImage(userId, 'draft', next);
       setSessionImage(next);
     } catch (caught) {
       if (current === request.current)
@@ -103,7 +100,7 @@ export function useInspirationAnalysis({
       // A local deadline also covers connection loss before the server starts.
       // Late results are never applied or saved after timeout/unmount.
       const result = await withTimeout(
-        analyze({ imageDataUrl: sessionImage.image, styleId }),
+        analyze({ imageDataUrl: sessionImage.image }),
         inspirationAnalysisTimeoutMs + 10_000,
         'Analysis timed out. Your image is still here; try again.',
       );

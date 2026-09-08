@@ -37,7 +37,7 @@ const analysisSchema = z.object({
 /** Await one bounded model call using transient bytes. Only rate-limit counters
  * persist: no image, suggestion, error, draft row or scheduled work is stored. */
 export const analyze = action({
-  args: { imageDataUrl: v.string(), styleId: v.optional(v.id('customStyles')) },
+  args: { imageDataUrl: v.string() },
   returns: v.union(
     v.object({
       kind: v.literal('success'),
@@ -48,14 +48,6 @@ export const analyze = action({
   handler: async (ctx, args) => {
     const user = await ctx.runQuery(api.users.queries.getCurrentUser.get, {});
     if (!user) throw new ConvexError('Sign in before analysing an image.');
-    if (
-      args.styleId &&
-      !(await ctx.runQuery(api.customStyles.queries.getStyle.get, {
-        styleId: args.styleId,
-      }))
-    ) {
-      throw new ConvexError('This style is no longer available.');
-    }
     let bytes: Uint8Array;
     try {
       bytes = decodeJpegDataUrl(

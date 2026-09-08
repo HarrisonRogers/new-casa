@@ -218,6 +218,3 @@ export const styleOptions = [
       'Style this room for an autumn harvest gathering with cinnamon, ochre, and olive accents, layered natural textures, seasonal foliage, and a warm sociable layout. Keep the decor versatile and avoid cluttering surfaces with novelty items.',
   },
 ] as const;
-
-export type StyleOption = (typeof styleOptions)[number];
-export type StyleCategory = (typeof styleCategories)[number];

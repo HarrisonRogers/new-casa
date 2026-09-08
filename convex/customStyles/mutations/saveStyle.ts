@@ -26,7 +26,7 @@ export const save = mutation({
         JSON.stringify(customStyleSchema.parse(existing))
       ) {
         throw new ConvexError(
-          'This draft was already saved. Open it in My styles to edit it, or discard this draft to start a new style.',
+          'This draft was already saved with different content. Your saved style is available in My styles.',
         );
       }
       return existing._id;

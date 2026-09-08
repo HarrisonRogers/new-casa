@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const flythroughCameraPathSchema = z.enum([
+const flythroughCameraPathSchema = z.enum([
   'glideForward',
   'revealLeft',
   'revealRight',

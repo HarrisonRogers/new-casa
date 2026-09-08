@@ -3,7 +3,7 @@ import type { QueryCtx } from '../../_generated/server';
 import { requireStyleOwner } from './requireStyleOwner';
 
 /** Resolve ownership and copy saved content inside the job-start transaction.
- * Generation never looks up the live style, so editing/deleting it cannot change retries. */
+ * Generation never looks up the live style, so deleting it cannot change retries. */
 export async function resolveStyleSnapshot(
   ctx: Pick<QueryCtx, 'db'>,
   userId: Id<'users'>,

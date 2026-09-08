@@ -13,7 +13,6 @@ import type * as customStyles_functions_requireStyleOwner from "../customStyles/
 import type * as customStyles_functions_resolveStyleSnapshot from "../customStyles/functions/resolveStyleSnapshot.js";
 import type * as customStyles_mutations_deleteStyle from "../customStyles/mutations/deleteStyle.js";
 import type * as customStyles_mutations_saveStyle from "../customStyles/mutations/saveStyle.js";
-import type * as customStyles_mutations_updateStyle from "../customStyles/mutations/updateStyle.js";
 import type * as customStyles_queries_getStyle from "../customStyles/queries/getStyle.js";
 import type * as customStyles_queries_listStyles from "../customStyles/queries/listStyles.js";
 import type * as designJobs_actions_generateDesign from "../designJobs/actions/generateDesign.js";
@@ -89,7 +88,6 @@ declare const fullApi: ApiFromModules<{
   "customStyles/functions/resolveStyleSnapshot": typeof customStyles_functions_resolveStyleSnapshot;
   "customStyles/mutations/deleteStyle": typeof customStyles_mutations_deleteStyle;
   "customStyles/mutations/saveStyle": typeof customStyles_mutations_saveStyle;
-  "customStyles/mutations/updateStyle": typeof customStyles_mutations_updateStyle;
   "customStyles/queries/getStyle": typeof customStyles_queries_getStyle;
   "customStyles/queries/listStyles": typeof customStyles_queries_listStyles;
   "designJobs/actions/generateDesign": typeof designJobs_actions_generateDesign;

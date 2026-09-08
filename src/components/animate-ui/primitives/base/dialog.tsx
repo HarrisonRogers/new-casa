@@ -10,7 +10,6 @@ import { getStrictContext } from '@/lib/get-strict-context';
 
 type DialogContextType = {
   isOpen: boolean;
-  setIsOpen: DialogProps['onOpenChange'];
   onExitComplete?: () => void;
 };
 
@@ -33,7 +32,7 @@ function Dialog({ onExitComplete, ...props }: DialogProps) {
   };
 
   return (
-    <DialogProvider value={{ isOpen, setIsOpen, onExitComplete }}>
+    <DialogProvider value={{ isOpen, onExitComplete }}>
       <DialogPrimitive.Root
         data-slot="dialog"
         {...props}
@@ -160,18 +159,6 @@ function DialogClose(props: DialogCloseProps) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-type DialogHeaderProps = React.ComponentProps<'div'>;
-
-function DialogHeader(props: DialogHeaderProps) {
-  return <div data-slot="dialog-header" {...props} />;
-}
-
-type DialogFooterProps = React.ComponentProps<'div'>;
-
-function DialogFooter(props: DialogFooterProps) {
-  return <div data-slot="dialog-footer" {...props} />;
-}
-
 type DialogTitleProps = React.ComponentProps<typeof DialogPrimitive.Title>;
 
 function DialogTitle(props: DialogTitleProps) {
@@ -195,8 +182,6 @@ export {
   DialogClose,
   DialogTrigger,
   DialogPopup,
-  DialogHeader,
-  DialogFooter,
   DialogTitle,
   DialogDescription,
   useDialog,
@@ -206,8 +191,6 @@ export {
   type DialogCloseProps,
   type DialogBackdropProps,
   type DialogPopupProps,
-  type DialogHeaderProps,
-  type DialogFooterProps,
   type DialogTitleProps,
   type DialogDescriptionProps,
   type DialogContextType,

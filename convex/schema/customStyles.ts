@@ -1,7 +1,7 @@
 import { defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
-export const paletteValidator = v.array(
+const paletteValidator = v.array(
   v.object({
     label: v.string(),
     hex: v.string(),

@@ -4,8 +4,6 @@ import {
   Dialog as DialogPrimitive,
   DialogPopup as DialogPopupPrimitive,
   DialogDescription as DialogDescriptionPrimitive,
-  DialogFooter as DialogFooterPrimitive,
-  DialogHeader as DialogHeaderPrimitive,
   DialogTitle as DialogTitlePrimitive,
   DialogTrigger as DialogTriggerPrimitive,
   DialogPortal as DialogPortalPrimitive,
@@ -16,8 +14,6 @@ import type {
   DialogProps as DialogPrimitiveProps,
   DialogPopupProps as DialogPopupPrimitiveProps,
   DialogDescriptionProps as DialogDescriptionPrimitiveProps,
-  DialogFooterProps as DialogFooterPrimitiveProps,
-  DialogHeaderProps as DialogHeaderPrimitiveProps,
   DialogTitleProps as DialogTitlePrimitiveProps,
   DialogTriggerProps as DialogTriggerPrimitiveProps,
   DialogBackdropProps as DialogBackdropPrimitiveProps,
@@ -86,31 +82,6 @@ function DialogPopup({
   );
 }
 
-type DialogHeaderProps = DialogHeaderPrimitiveProps;
-
-function DialogHeader({ className, ...props }: DialogHeaderProps) {
-  return (
-    <DialogHeaderPrimitive
-      className={cn('flex flex-col gap-2 text-center sm:text-left', className)}
-      {...props}
-    />
-  );
-}
-
-type DialogFooterProps = DialogFooterPrimitiveProps;
-
-function DialogFooter({ className, ...props }: DialogFooterProps) {
-  return (
-    <DialogFooterPrimitive
-      className={cn(
-        'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
 type DialogTitleProps = DialogTitlePrimitiveProps;
 
 function DialogTitle({ className, ...props }: DialogTitleProps) {
@@ -138,16 +109,12 @@ export {
   DialogTrigger,
   DialogClose,
   DialogPopup,
-  DialogHeader,
-  DialogFooter,
   DialogTitle,
   DialogDescription,
   type DialogProps,
   type DialogTriggerProps,
   type DialogCloseProps,
   type DialogPopupProps,
-  type DialogHeaderProps,
-  type DialogFooterProps,
   type DialogTitleProps,
   type DialogDescriptionProps,
 };

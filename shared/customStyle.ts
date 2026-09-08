@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const maximumInspirationImageBytes = 384 * 1024;
 export const inspirationAnalysisTimeoutMs = 35_000;
 
-export const paletteSchema = z
+const paletteSchema = z
   .array(
     z.object({
       label: z.string().trim().min(1).max(60),
@@ -42,23 +42,10 @@ export const customStyleSchema = customStyleContentSchema.superRefine(
         code: 'custom',
         path: ['prompt'],
         message:
-          'Include every palette HEX colour in the prompt and remove old colours, or refresh the proposed prompt.',
+          'The generated prompt must include every palette HEX colour and no additional colours.',
       });
     }
   },
 );
 
 export type CustomStyleContent = z.infer<typeof customStyleContentSchema>;
-
-export function buildStylePrompt(style: Omit<CustomStyleContent, 'prompt'>) {
-  return `Create a ${style.name} interior. ${style.description}\nPalette: ${style.palette.map((colour) => `${colour.role}: ${colour.label} (${colour.hex})`).join('; ')}.\nMaterials and textures: ${style.materials.join(', ')}.\nMood and lighting: ${style.mood}\nAdapt this aesthetic to the actual room, its function and budget. Preserve its architecture and camera position. This is aesthetic guidance, not product identification.`;
-}
-
-export function styleNotesKey(style: CustomStyleContent) {
-  return JSON.stringify([
-    style.description,
-    style.palette,
-    style.materials,
-    style.mood,
-  ]);
-}
