@@ -75,7 +75,6 @@ export function OnboardingQuiz() {
           <form.Subscribe
             selector={(state) =>
               [
-                state.values.country,
                 state.values.averageRoomBudget,
                 state.values.changeFlexibility,
                 state.isSubmitting,
@@ -84,7 +83,6 @@ export function OnboardingQuiz() {
             }
           >
             {([
-              country,
               averageRoomBudget,
               changeFlexibility,
               isSubmitting,
@@ -111,17 +109,14 @@ export function OnboardingQuiz() {
                 }}
               >
                 <Step>
-                  {country ? (
-                    <form.Field name="averageRoomBudget">
-                      {(field) => (
-                        <BudgetQuestion
-                          country={country}
-                          value={field.state.value}
-                          onChange={field.handleChange}
-                        />
-                      )}
-                    </form.Field>
-                  ) : null}
+                  <form.Field name="averageRoomBudget">
+                    {(field) => (
+                      <BudgetQuestion
+                        value={field.state.value}
+                        onChange={field.handleChange}
+                      />
+                    )}
+                  </form.Field>
                 </Step>
 
                 <Step>
