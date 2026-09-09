@@ -67,25 +67,6 @@ export function InteriorSidebar() {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
-                isActive={
-                  pathname === '/dashboard/my-designs' ||
-                  pathname.startsWith('/dashboard/my-designs/')
-                }
-                tooltip="My designs"
-                asChild
-              >
-                <Link to="/dashboard/my-designs" onClick={handleNavigation}>
-                  <Images />
-                  <span>My designs</span>
-                </Link>
-              </SidebarMenuButton>
-              <SidebarRecentDesigns
-                pathname={pathname}
-                onNavigate={handleNavigation}
-              />
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
                 isActive={pathname.startsWith('/dashboard/room-flythroughs')}
                 tooltip="Room flythrough"
                 asChild
@@ -110,6 +91,25 @@ export function InteriorSidebar() {
                   <span>Moodboards</span>
                 </Link>
               </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={
+                  pathname === '/dashboard/my-designs' ||
+                  pathname.startsWith('/dashboard/my-designs/')
+                }
+                tooltip="My designs"
+                asChild
+              >
+                <Link to="/dashboard/my-designs" onClick={handleNavigation}>
+                  <Images />
+                  <span>My designs</span>
+                </Link>
+              </SidebarMenuButton>
+              <SidebarRecentDesigns
+                pathname={pathname}
+                onNavigate={handleNavigation}
+              />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
