@@ -15,7 +15,7 @@ function AuthenticatedLayout() {
 }
 
 export const Route = createFileRoute('/_authenticated')({
-  beforeLoad: ({ context }) => {
+  beforeLoad: ({ context }: { context: { userId: string } }) => {
     // Direct requests use the root's server auth result. UserSync gates client visits.
     if (import.meta.env.SSR && !context.userId) {
       throw redirect({ to: '/' });
