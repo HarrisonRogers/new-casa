@@ -1,6 +1,6 @@
 import { useForm } from '@tanstack/react-form-start';
 import { useMutation } from 'convex/react';
-import { Clapperboard, Images, WandSparkles } from 'lucide-react';
+import { Images, WandSparkles } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
 import type { DesignListItem } from '../../../../convex/designs/validators/design';
@@ -150,58 +150,53 @@ export function RoomFlythroughsPage({
           selector={(state) =>
             [
               state.values.designId,
-              state.values.cameraPath,
               state.isSubmitting,
               getSubmitErrorMessage(state.errorMap.onSubmit),
             ] as const
           }
         >
-          {([designId, cameraPath, isSubmitting, submitError]) => {
+          {([designId, isSubmitting, submitError]) => {
             const selectedDesign =
               availableDesigns.find((design) => design._id === designId) ??
               availableDesigns[0];
             return (
-              <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(19rem,0.7fr)]">
-                <DesignFlythroughPreview
-                  cameraPath={cameraPath}
-                  design={selectedDesign}
-                  preview={previews.find(
-                    (preview) => preview.designId === selectedDesign._id,
-                  )}
-                  isFlythroughRunning={Boolean(activeFlythrough)}
-                />
-
+              <section
+                className="w-full max-w-5xl space-y-4"
+                aria-labelledby="flythrough-movement-heading"
+              >
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                    Step 2
+                  </p>
+                  <h2
+                    className="mt-1 font-heading text-xl font-semibold"
+                    id="flythrough-movement-heading"
+                  >
+                    Choose your camera movement
+                  </h2>
+                </div>
                 <form.Field name="cameraPath">
                   {(field) => (
-                    <FlythroughControls
+                    <DesignFlythroughPreview
                       cameraPath={field.state.value}
-                      isGenerating={Boolean(activeFlythrough)}
-                      isSubmitting={isSubmitting}
                       onCameraPathChange={field.handleChange}
-                      submitError={submitError ?? undefined}
+                      design={selectedDesign}
+                      preview={previews.find(
+                        (preview) => preview.designId === selectedDesign._id,
+                      )}
+                      isFlythroughRunning={Boolean(activeFlythrough)}
                     />
                   )}
                 </form.Field>
-              </div>
+                <FlythroughControls
+                  isGenerating={Boolean(activeFlythrough)}
+                  isSubmitting={isSubmitting}
+                  submitError={submitError ?? undefined}
+                />
+              </section>
             );
           }}
         </form.Subscribe>
-
-        <section className="rounded-2xl border border-border bg-card px-4 py-4 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-4 sm:px-5">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Clapperboard className="size-4" />
-            </span>
-            <div>
-              <h2 className="text-sm font-semibold">Designed for realism</h2>
-              <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">
-                The generator is told to preserve the exact architecture,
-                furniture, materials, colours, lighting, and placement from your
-                saved design, adding only the depth needed for the camera move.
-              </p>
-            </div>
-          </div>
-        </section>
       </form>
     </main>
   );

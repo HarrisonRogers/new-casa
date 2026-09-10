@@ -17,9 +17,11 @@ export function RoomFlythroughsPending() {
             ))}
           </div>
         </div>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(19rem,0.7fr)]">
+        <div className="w-full max-w-5xl space-y-4">
+          <Skeleton className="h-7 w-64" />
+          <Skeleton className="h-9 w-full rounded-lg sm:w-96" />
           <Skeleton className="aspect-video rounded-3xl" />
-          <Skeleton className="h-112 rounded-3xl" />
+          <Skeleton className="h-11 w-full rounded-full sm:ml-auto sm:w-44" />
         </div>
         <span className="sr-only" role="status">
           Loading room flythroughs

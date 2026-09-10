@@ -1,3 +1,4 @@
+import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import type { DesignListItem } from '../../../../convex/designs/validators/design';
 import type { DesignFlythroughPreview as DesignFlythroughPreviewData } from '../../../../convex/roomFlythroughs/validators/roomFlythrough';
 import type { FlythroughCameraPath } from '../roomFlythroughSchema';
@@ -5,11 +6,23 @@ import { FlythroughPreview } from './flythroughPreview';
 import { RetrySavingButton } from './retrySavingButton';
 import { LoaderCircle } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/link';
+import {
+  Tabs,
+  TabsList,
+  TabsTab,
+} from '@/components/animate-ui/components/base/tabs';
+
+const cameraPaths = [
+  { value: 'glideForward', label: 'Glide forward' },
+  { value: 'revealLeft', label: 'Reveal left' },
+  { value: 'revealRight', label: 'Reveal right' },
+] satisfies Array<{ value: FlythroughCameraPath; label: string }>;
 
 interface DesignFlythroughPreviewProps {
   design: DesignListItem;
   cameraPath: FlythroughCameraPath;
   isFlythroughRunning: boolean;
+  onCameraPathChange: (cameraPath: FlythroughCameraPath) => void;
   preview?: DesignFlythroughPreviewData;
 }
 
@@ -17,6 +30,7 @@ export function DesignFlythroughPreview({
   design,
   cameraPath,
   isFlythroughRunning,
+  onCameraPathChange,
   preview,
 }: DesignFlythroughPreviewProps) {
   const latestAttempt = preview?.latestAttempt;
@@ -24,11 +38,42 @@ export function DesignFlythroughPreview({
 
   return (
     <div>
-      <FlythroughPreview
-        cameraPath={cameraPath}
-        imageAlt={design.imageAlt}
-        imageUrl={design.imageUrl!}
-      />
+      <Tabs
+        className="gap-4"
+        value={cameraPath}
+        onValueChange={(value) => {
+          const selectedPath = cameraPaths.find((path) => path.value === value);
+          if (selectedPath) onCameraPathChange(selectedPath.value);
+        }}
+      >
+        <TabsList
+          aria-label="Choose a camera path"
+          className="grid w-full grid-cols-3 sm:w-96"
+        >
+          {cameraPaths.map((path) => (
+            <TabsTab
+              key={path.value}
+              value={path.value}
+              className="text-xs sm:text-sm"
+            >
+              {path.label}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {cameraPaths.map((path) => (
+          <BaseTabs.Panel
+            key={path.value}
+            value={path.value}
+            className="outline-none"
+          >
+            <FlythroughPreview
+              cameraPath={path.value}
+              imageAlt={design.imageAlt}
+              imageUrl={design.imageUrl!}
+            />
+          </BaseTabs.Panel>
+        ))}
+      </Tabs>
       {latestAttempt?.status === 'running' ? (
         <p
           className="mt-3 flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-xs leading-5"

@@ -32,22 +32,8 @@ export function FlythroughPreview({
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section aria-labelledby="flythrough-preview-heading">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            Step 2
-          </p>
-          <h2
-            className="mt-1 font-heading text-xl font-semibold"
-            id="flythrough-preview-heading"
-          >
-            Frame the movement
-          </h2>
-        </div>
-      </div>
-
-      <div className="relative mt-4 aspect-video overflow-hidden rounded-3xl border border-border bg-neutral-950 shadow-lg">
+    <div>
+      <div className="relative aspect-video overflow-hidden rounded-3xl border border-border bg-neutral-950 shadow-lg">
         <motion.img
           key={`${imageUrl}-${cameraPath}`}
           alt={imageAlt}
@@ -68,28 +54,12 @@ export function FlythroughPreview({
           <Clapperboard className="size-3" />
           Motion preview
         </div>
-
-        <div className="pointer-events-none absolute inset-x-4 bottom-4">
-          <div className="h-0.5 overflow-hidden rounded-full bg-white/25">
-            <motion.div
-              animate={shouldReduceMotion ? undefined : { x: ['-100%', '0%'] }}
-              className="h-full w-full bg-white"
-              transition={{
-                duration: 5,
-                ease: 'linear',
-                repeat: Number.POSITIVE_INFINITY,
-                repeatDelay: 0.8,
-                repeatType: 'reverse',
-              }}
-            />
-          </div>
-        </div>
       </div>
 
       <p className="mt-3 text-xs leading-5 text-muted-foreground">
         This motion preview shows the direction and pace. Your generated
         flythrough will be saved with this design in My Designs.
       </p>
-    </section>
+    </div>
   );
 }
