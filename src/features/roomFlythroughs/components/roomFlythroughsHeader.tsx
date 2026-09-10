@@ -10,8 +10,7 @@ export function RoomFlythroughsHeader() {
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
           Turn a finished design into a slow, cinematic camera move through the
-          room while keeping its layout, furniture, and atmosphere intact.
-          Finished flythroughs are saved with their room in My Designs.
+          room!
         </p>
       </div>
     </header>
