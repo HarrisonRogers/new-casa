@@ -6,7 +6,7 @@ import {
   minimumAverageRoomBudget,
 } from '@/features/onboarding/onboardingOptions';
 
-const roomPhotoSchema = z.object({
+export const roomPhotoSchema = z.object({
   id: z.string().min(1),
   filename: z.string().min(1),
   mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),

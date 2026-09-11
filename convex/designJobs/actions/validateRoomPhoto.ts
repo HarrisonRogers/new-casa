@@ -8,7 +8,7 @@ import { decodeJpegDataUrl } from '../../lib/decodeJpegDataUrl';
 import {
   roomPhotoValidationResultValidator,
   validateRoomPhotoBytes,
-} from '../functions/roomPhotoValidation';
+} from '../../lib/imageValidation';
 
 export const validate = action({
   args: {

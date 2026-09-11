@@ -55,6 +55,7 @@ export const start = mutation({
       !upload ||
       upload.userId !== user._id ||
       upload.designJobId ||
+      upload.sketchRenderId ||
       upload.expiresAt <= Date.now()
     ) {
       throw new Error('Upload a new room photo before starting this design.');

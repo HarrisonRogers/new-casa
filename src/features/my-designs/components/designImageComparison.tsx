@@ -37,29 +37,37 @@ function ComparisonImage({ alt, imageUrl }: ComparisonImageProps) {
 
 interface DesignImageComparisonProps {
   actions?: React.ReactNode;
+  defaultImage?: 'design' | 'original';
+  generatedLabel?: string;
   generatedImageUrl: string | null;
   imageAlt: string;
+  originalLabel?: string;
+  originalImageAlt?: string;
   originalImageUrl: string | null;
 }
 
 export function DesignImageComparison({
   actions,
+  defaultImage = 'design',
+  generatedLabel = 'New design',
   generatedImageUrl,
   imageAlt,
+  originalLabel = 'Original room',
+  originalImageAlt = 'Original uploaded room',
   originalImageUrl,
 }: DesignImageComparisonProps) {
   return (
-    <section className="contents" aria-labelledby="comparison-heading">
-      <Tabs className="contents" defaultValue="design">
+    <section className="contents" aria-label="Image comparison">
+      <Tabs className="contents" defaultValue={defaultImage}>
         <TabsList
-          aria-label="Choose a room image"
+          aria-label="Choose an image"
           className="grid w-full grid-cols-2 sm:w-80"
         >
           <TabsTab value="design">
             <Sparkles />
-            New design
+            {generatedLabel}
           </TabsTab>
-          <TabsTab value="original">Original room</TabsTab>
+          <TabsTab value="original">{originalLabel}</TabsTab>
         </TabsList>
         <TabsPanels className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm">
           {actions ? (
@@ -74,7 +82,7 @@ export function DesignImageComparison({
           </TabsPanel>
           <TabsPanel value="original">
             <ComparisonImage
-              alt="Original uploaded room"
+              alt={originalImageAlt}
               imageUrl={originalImageUrl}
             />
           </TabsPanel>

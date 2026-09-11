@@ -16,7 +16,7 @@ import {
   requireAiGatewayApiKey,
 } from '../functions/designAiConfiguration';
 import { formatBudget } from '../functions/formatBudget';
-import { validateRoomPhotoBytes } from '../functions/roomPhotoValidation';
+import { validateRoomPhotoBytes } from '../../lib/imageValidation';
 
 const maximumGeneratedImageBytes = 12 * 1024 * 1024;
 const failureMessage =

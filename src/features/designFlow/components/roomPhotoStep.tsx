@@ -29,6 +29,8 @@ function isAcceptedImageType(
 }
 
 interface RoomPhotoStepProps {
+  purpose?: 'room' | 'sketch';
+  disabled?: boolean;
   photo: RoomPhoto | null;
   validationError?: string;
   validationStatus: RoomPhotoValidationStatus;
@@ -76,11 +78,15 @@ function PhotoValidationErrorOverlay({
 }
 
 export function RoomPhotoStep({
+  purpose = 'room',
+  disabled = false,
   photo,
   validationError,
   validationStatus,
   onChange,
 }: RoomPhotoStepProps) {
+  const isSketch = purpose === 'sketch';
+  const readVersion = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [fileError, setFileError] = useState<string>();
@@ -88,6 +94,8 @@ export function RoomPhotoStep({
 
   const addPhoto = useCallback(
     async (files: File[] | FileList) => {
+      if (disabled) return;
+      const version = ++readVersion.current;
       const file = [...files].find((candidate) =>
         isAcceptedImageType(candidate.type),
       );
@@ -97,13 +105,15 @@ export function RoomPhotoStep({
         return;
       }
 
-      if (file.size > maximumOriginalImageBytes) {
+      if (file.size === 0 || file.size > maximumOriginalImageBytes) {
         setFileError('Choose an image smaller than 12 MB.');
         return;
       }
 
+      onChange(null);
       try {
         const url = await readFileAsDataUrl(file);
+        if (version !== readVersion.current) return;
         onChange({
           id: nanoid(),
           filename: file.name || 'Pasted room photo',
@@ -114,15 +124,16 @@ export function RoomPhotoStep({
         });
         setFileError(undefined);
       } catch {
+        if (version !== readVersion.current) return;
         setFileError('We could not read that image. Please try another one.');
       }
     },
-    [onChange],
+    [onChange, disabled],
   );
 
   useEffect(() => {
     const handlePaste = (event: ClipboardEvent) => {
-      if (validationStatus === 'validating') return;
+      if (disabled || validationStatus === 'validating') return;
 
       const pastedFiles = [...(event.clipboardData?.items ?? [])]
         .filter((item) => item.kind === 'file')
@@ -137,7 +148,7 @@ export function RoomPhotoStep({
 
     document.addEventListener('paste', handlePaste);
     return () => document.removeEventListener('paste', handlePaste);
-  }, [addPhoto, validationStatus]);
+  }, [addPhoto, validationStatus, disabled]);
 
   const displayedError = fileError ?? (photo ? undefined : validationError);
   const hasValidationError =
@@ -146,19 +157,28 @@ export function RoomPhotoStep({
 
   return (
     <div>
-      <div className="mb-7 max-w-2xl">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-          Start with your space
-        </p>
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Show us the room you want to redesign
-        </h2>
-      </div>
+      {isSketch ? (
+        <h2 className="mb-3 text-sm font-semibold">1. Upload your sketch</h2>
+      ) : (
+        <div className="mb-7 max-w-2xl">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            Start with your space
+          </p>
+          <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Show us the room you want to redesign
+          </h2>
+        </div>
+      )}
 
       <input
         ref={inputRef}
         accept={acceptedImageTypes.join(',')}
-        aria-label="Choose a room photo"
+        aria-label={
+          isSketch
+            ? 'Choose a room sketch or floor plan'
+            : 'Choose a room photo'
+        }
+        disabled={disabled}
         className="sr-only"
         onChange={(event) => {
           if (event.currentTarget.files) {
@@ -174,12 +194,16 @@ export function RoomPhotoStep({
           aria-busy={validationStatus === 'validating'}
           className={cn(
             'relative overflow-hidden rounded-3xl border border-border bg-muted shadow-sm',
-            photoAreaClassName,
+            isSketch ? 'h-80' : photoAreaClassName,
           )}
         >
           <img
             src={photo.url}
-            alt="Room selected for redesign"
+            alt={
+              isSketch
+                ? 'Sketch selected for rendering'
+                : 'Room selected for redesign'
+            }
             className="size-full object-contain"
           />
           {validationStatus === 'validating' ? (
@@ -205,14 +229,17 @@ export function RoomPhotoStep({
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{photo.filename}</p>
                 <p className="mt-0.5 text-xs text-white/70">
-                  {validationStatus === 'valid'
-                    ? 'Ready to redesign'
-                    : 'Press Continue to validate this photo'}
+                  {isSketch
+                    ? 'AI checks your sketch before rendering'
+                    : validationStatus === 'valid'
+                      ? 'Ready to redesign'
+                      : 'Press Continue to validate this photo'}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
                 <Button
                   className="rounded-full border-white/25 bg-black/25 text-white backdrop-blur hover:bg-black/45 hover:text-white"
+                  disabled={disabled}
                   onClick={() => inputRef.current?.click()}
                   type="button"
                   variant="outline"
@@ -221,9 +248,12 @@ export function RoomPhotoStep({
                   Replace
                 </Button>
                 <Button
-                  aria-label="Remove room photo"
+                  aria-label={isSketch ? 'Remove sketch' : 'Remove room photo'}
                   className="rounded-full bg-black/25 text-white backdrop-blur hover:bg-black/45 hover:text-white"
-                  onClick={() => onChange(null)}
+                  onClick={() => {
+                    readVersion.current++;
+                    onChange(null);
+                  }}
                   type="button"
                   variant="ghost"
                 >
@@ -237,11 +267,12 @@ export function RoomPhotoStep({
         <button
           className={cn(
             'group flex w-full flex-col items-center justify-center rounded-3xl border border-dashed px-6 py-12 text-center transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30',
-            photoAreaClassName,
+            isSketch ? 'h-80' : photoAreaClassName,
             isDragging
               ? 'scale-[1.01] border-primary bg-primary/10'
               : 'border-border bg-card hover:border-primary/45 hover:bg-primary/[0.035]',
           )}
+          disabled={disabled}
           onClick={() => inputRef.current?.click()}
           onDragEnter={(event) => {
             event.preventDefault();
@@ -264,9 +295,11 @@ export function RoomPhotoStep({
             <Upload className="size-7" />
           </span>
           <span className="mt-5 font-heading text-xl font-semibold text-foreground">
-            {isMobile || isDragging
-              ? 'Upload your room photo here'
-              : 'Drag your photo here'}
+            {isSketch
+              ? 'Upload your room sketch'
+              : isMobile || isDragging
+                ? 'Upload your room photo here'
+                : 'Drag your photo here'}
           </span>
           <span className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
             or click to browse · paste from your clipboard with ⌘V or Ctrl+V
@@ -275,6 +308,13 @@ export function RoomPhotoStep({
             JPG, PNG, or WebP · up to 12 MB
           </span>
         </button>
+      )}
+
+      {isSketch && (
+        <p className="mt-3 text-xs leading-5 text-muted-foreground">
+          Hand-drawn sketches and floor plans of one room or a whole house.
+          Include clear walls and openings.
+        </p>
       )}
 
       {displayedError ? (

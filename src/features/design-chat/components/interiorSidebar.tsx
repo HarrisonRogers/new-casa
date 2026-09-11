@@ -1,5 +1,11 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Clapperboard, Images, Palette, WandSparkles } from 'lucide-react';
+import {
+  Clapperboard,
+  Images,
+  Palette,
+  PencilRuler,
+  WandSparkles,
+} from 'lucide-react';
 
 import {
   Sidebar,
@@ -60,6 +66,18 @@ export function InteriorSidebar() {
                 <Link to="/dashboard/new-design" onClick={handleNavigation}>
                   <WandSparkles />
                   <span>New design</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={pathname.startsWith('/dashboard/sketch-renders')}
+                tooltip="Sketch to render"
+                asChild
+              >
+                <Link to="/dashboard/sketch-renders" onClick={handleNavigation}>
+                  <PencilRuler />
+                  <span>Sketch to render</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

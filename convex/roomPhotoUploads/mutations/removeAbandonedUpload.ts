@@ -9,7 +9,12 @@ export const remove = internalMutation({
   handler: async (ctx, args) => {
     const upload = await ctx.db.get('roomPhotoUploads', args.uploadId);
     // Claiming the upload and attaching it to a job happen in one transaction.
-    if (!upload || upload.designJobId || upload.expiresAt > Date.now()) {
+    if (
+      !upload ||
+      upload.designJobId ||
+      upload.sketchRenderId ||
+      upload.expiresAt > Date.now()
+    ) {
       return null;
     }
     await ctx.storage.delete(upload.storageId);
