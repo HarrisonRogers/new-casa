@@ -8,10 +8,11 @@ This change adds public `/privacy` and `/terms` routes and homepage footer links
 
 - NewCasa AI operates under Htech, a registered sole trader name based in New Zealand.
 - Planned launch markets are the USA and New Zealand.
+- Use `harrison@newcasaai.com` for support and privacy requests for now.
 
 ## Required before publication
 
-- Supply the public privacy/support email and the operator identity/address details needed for the final notice. Do not infer an email or publish a personal address from account metadata. The shared email is currently unset in `src/features/legal/legalPolicy.ts`.
+- Supply the operator identity/address details needed for the final notice. Do not publish a personal address from account metadata. The shared contact email is set in `src/features/legal/legalPolicy.ts`; confirm the mailbox receives requests before publication.
 - Confirm the proposed 18+ eligibility rule and permitted personal/professional use. No age gate is added by this change.
 - Confirm free/paid launch access, credits, renewals, cancellation/refunds and any affiliate relationships. The draft does not invent prices or refund restrictions.
 - Verify live hosting/authentication/AI providers and routing, processing locations, contracts and overseas safeguards. Clerk, Convex and gateway-mediated AI are visible in code, but deployment settings and provider agreements have not been audited.

@@ -31,8 +31,8 @@ export function LegalPage({ policy }: { policy: LegalPolicy }) {
           aria-label="Publication status"
           className="mt-8 rounded-xl border border-brand-accent/25 bg-brand-accent/5 p-5 text-sm leading-relaxed text-brand-foreground/80"
         >
-          Draft for review — not yet in effect. Contact details and launch
-          policies are being finalised before publication.
+          Draft for review — not yet in effect. Launch policies are being
+          finalised before publication.
         </aside>
         <article className="mt-12 space-y-10" aria-label={policy.title}>
           {policy.sections.map((section) => (
@@ -55,21 +55,15 @@ export function LegalPage({ policy }: { policy: LegalPolicy }) {
               Contact Htech
             </h2>
             <p className="mt-4 text-base leading-7 text-brand-foreground/75">
-              {policyPublication.contactEmail ? (
-                <>
-                  For support, privacy requests or questions about these terms,
-                  email{' '}
-                  <a
-                    className="text-brand-accent underline underline-offset-4"
-                    href={`mailto:${policyPublication.contactEmail}`}
-                  >
-                    {policyPublication.contactEmail}
-                  </a>
-                  .
-                </>
-              ) : (
-                'Htech is based in New Zealand. A support and privacy contact will be added before these draft policies take effect.'
-              )}
+              For support, privacy requests or questions about these terms,
+              email{' '}
+              <a
+                className="text-brand-accent underline underline-offset-4"
+                href={`mailto:${policyPublication.contactEmail}`}
+              >
+                {policyPublication.contactEmail}
+              </a>
+              .
             </p>
           </section>
         </article>
