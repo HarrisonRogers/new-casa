@@ -47,7 +47,7 @@ export function DesignDetailsSummary({ design }: { design: DesignDetail }) {
         )}
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
           {estimateAvailable
-            ? 'An AI estimate for recreating the visible design with typical products and materials in your shopping region. Retailer prices and availability can change.'
+            ? 'An indicative AI estimate for recreating the visible changes in your region. Actual costs can vary.'
             : design.refinementRequest
               ? 'A new cost estimate has not been calculated for this iteration.'
               : 'This design was created before visual cost estimates were available.'}
@@ -74,7 +74,7 @@ export function DesignDetailsSummary({ design }: { design: DesignDetail }) {
           />
           <DesignFact
             icon={<MapPin />}
-            label="Shopping region"
+            label="Region"
             value={`${design.region} (${design.currency})`}
           />
           <DesignFact

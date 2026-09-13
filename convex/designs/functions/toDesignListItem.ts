@@ -25,6 +25,5 @@ export async function toDesignListItem(ctx: QueryCtx, design: Doc<'designs'>) {
     refinementRequest: design.refinementRequest,
     versionNumber: design.versionNumber,
     refinementCount: design.refinementCount,
-    refinementProductIds: design.refinementProductIds,
   };
 }

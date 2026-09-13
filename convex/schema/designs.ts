@@ -30,7 +30,6 @@ export const designFieldsValidator = v.object({
   refinementRequest: v.optional(v.string()),
   versionNumber: v.optional(v.number()),
   refinementCount: v.optional(v.number()),
-  refinementProductIds: v.optional(v.array(v.id('products'))),
 });
 
 export const designs = defineTable(

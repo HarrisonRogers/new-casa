@@ -2,10 +2,10 @@ import { v } from 'convex/values';
 
 import { resolveStyleSnapshot } from '../../customStyles/functions/resolveStyleSnapshot';
 import { validateDesignJobRequest } from '../../../shared/designJobRequest';
-import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
 import { countryValidator } from '../../schema/shared';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
+import { scheduleDesignGeneration } from '../functions/scheduleDesignGeneration';
 import {
   findActiveDesignJob,
   setActiveDesignJob,
@@ -75,11 +75,7 @@ export const start = mutation({
     });
     await ctx.db.patch('roomPhotoUploads', upload._id, { designJobId });
     await setActiveDesignJob(ctx, user._id, designJobId);
-    await ctx.scheduler.runAfter(
-      0,
-      internal.designJobs.actions.generateDesign.generate,
-      { designJobId },
-    );
+    await scheduleDesignGeneration(ctx, { _id: designJobId, updatedAt: now });
 
     return designJobId;
   },

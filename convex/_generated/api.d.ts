@@ -24,8 +24,10 @@ import type * as designJobs_functions_getConversationJobId from "../designJobs/f
 import type * as designJobs_functions_prepareRefinement from "../designJobs/functions/prepareRefinement.js";
 import type * as designJobs_functions_renderRoomImage from "../designJobs/functions/renderRoomImage.js";
 import type * as designJobs_functions_roomPhotoValidation from "../designJobs/functions/roomPhotoValidation.js";
+import type * as designJobs_functions_scheduleDesignGeneration from "../designJobs/functions/scheduleDesignGeneration.js";
 import type * as designJobs_functions_scheduleRefinement from "../designJobs/functions/scheduleRefinement.js";
 import type * as designJobs_mutations_discardFailedDesignJob from "../designJobs/mutations/discardFailedDesignJob.js";
+import type * as designJobs_mutations_expireDesignJob from "../designJobs/mutations/expireDesignJob.js";
 import type * as designJobs_mutations_expireRefinement from "../designJobs/mutations/expireRefinement.js";
 import type * as designJobs_mutations_finishDesignJob from "../designJobs/mutations/finishDesignJob.js";
 import type * as designJobs_mutations_prepareDesignUpload from "../designJobs/mutations/prepareDesignUpload.js";
@@ -81,7 +83,6 @@ import type * as roomPhotoUploads_mutations_removeAbandonedUpload from "../roomP
 import type * as schema_customStyles from "../schema/customStyles.js";
 import type * as schema_designJobs from "../schema/designJobs.js";
 import type * as schema_designs from "../schema/designs.js";
-import type * as schema_products from "../schema/products.js";
 import type * as schema_roomFlythroughs from "../schema/roomFlythroughs.js";
 import type * as schema_roomPhotoUploads from "../schema/roomPhotoUploads.js";
 import type * as schema_shared from "../schema/shared.js";
@@ -117,8 +118,10 @@ declare const fullApi: ApiFromModules<{
   "designJobs/functions/prepareRefinement": typeof designJobs_functions_prepareRefinement;
   "designJobs/functions/renderRoomImage": typeof designJobs_functions_renderRoomImage;
   "designJobs/functions/roomPhotoValidation": typeof designJobs_functions_roomPhotoValidation;
+  "designJobs/functions/scheduleDesignGeneration": typeof designJobs_functions_scheduleDesignGeneration;
   "designJobs/functions/scheduleRefinement": typeof designJobs_functions_scheduleRefinement;
   "designJobs/mutations/discardFailedDesignJob": typeof designJobs_mutations_discardFailedDesignJob;
+  "designJobs/mutations/expireDesignJob": typeof designJobs_mutations_expireDesignJob;
   "designJobs/mutations/expireRefinement": typeof designJobs_mutations_expireRefinement;
   "designJobs/mutations/finishDesignJob": typeof designJobs_mutations_finishDesignJob;
   "designJobs/mutations/prepareDesignUpload": typeof designJobs_mutations_prepareDesignUpload;
@@ -174,7 +177,6 @@ declare const fullApi: ApiFromModules<{
   "schema/customStyles": typeof schema_customStyles;
   "schema/designJobs": typeof schema_designJobs;
   "schema/designs": typeof schema_designs;
-  "schema/products": typeof schema_products;
   "schema/roomFlythroughs": typeof schema_roomFlythroughs;
   "schema/roomPhotoUploads": typeof schema_roomPhotoUploads;
   "schema/shared": typeof schema_shared;

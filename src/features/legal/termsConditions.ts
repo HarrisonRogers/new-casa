@@ -25,7 +25,6 @@ export const termsConditions: LegalPolicy = {
       title: 'What NewCasa AI provides',
       paragraphs: [
         'NewCasa AI uses room photographs, briefs, budgets and style preferences to generate visual redesigns, style suggestions, cost estimates and optional flythrough videos. Features may change as the service develops, and generation can fail or produce results that need correction.',
-        'Our product goal is achievable designs grounded in real catalogue products. A generated picture alone does not establish an exact product match or prove that every pictured item is available to buy. Only rely on an identified retailer listing for the details of a particular product.',
       ],
     },
     {
@@ -34,7 +33,7 @@ export const termsConditions: LegalPolicy = {
       paragraphs: [
         'You retain the rights you hold in photographs, briefs and other material you submit. You must have permission to upload and process that material, including any necessary permissions from people whose information appears in it. Do not submit confidential material you are not authorised to share with the service and its processing providers.',
         'You give NewCasa AI permission to host, copy, transmit, analyse and transform your submissions, and to use service providers for those activities, as needed to provide the features you request and maintain the service. This permission does not, by itself, grant a right to publish your private room photos in marketing or authorise unrelated model training.',
-        'You may use and download the results made available to you, subject to applicable law and any third-party rights. AI results may resemble other results or existing material; we do not promise exclusivity, copyright protection or clearance of all third-party rights. These terms do not transfer ownership of retailer photographs, brands or product designs.',
+        'You may use and download the results made available to you, subject to applicable law and any third-party rights. AI results may resemble other results or existing material; we do not promise exclusivity, copyright protection or clearance of all third-party rights.',
       ],
     },
     {
@@ -51,15 +50,7 @@ export const termsConditions: LegalPolicy = {
       paragraphs: [
         'AI images and videos can misrepresent room geometry, dimensions, colours, materials, lighting and furniture. They are visual planning aids, not measured plans, construction documents or professional architectural, engineering, electrical or safety advice.',
         'Estimates are indicative, not quotes or guaranteed maximums. A result may exceed your budget, omit necessary work or fail to account for taxes, delivery, installation, labour, exchange rates or local requirements. Confirm the full cost independently.',
-        'Measure your space and products, confirm suitability and installation requirements, and obtain qualified advice before construction or changes affecting structure, utilities or safety. Obtain any landlord approvals, permits or other permissions needed for your project.',
-      ],
-    },
-    {
-      id: 'retailers-and-purchases',
-      title: 'Retailers and purchases',
-      paragraphs: [
-        'Product listings and retailer links, where available, are provided to help you investigate options. Prices, stock, specifications, images and delivery coverage can change. Check the retailer’s current listing before purchasing.',
-        'A purchase made on a retailer’s website is subject to your agreement with that retailer. NewCasa AI does not make that retailer’s delivery, return or product-warranty commitments. A listing does not imply a partnership or endorsement. Any affiliate relationship must be disclosed alongside the relevant recommendation.',
+        'Measure your space and furnishings, confirm suitability and installation requirements, and obtain qualified advice before construction or changes affecting structure, utilities or safety. Obtain any landlord approvals, permits or other permissions needed for your project.',
       ],
     },
     {

@@ -13,13 +13,6 @@ export const currencyValidator = v.union(
   v.literal('EUR'),
 );
 
-export const productAvailabilityValidator = v.union(
-  v.literal('inStock'),
-  v.literal('limited'),
-  v.literal('unknown'),
-  v.literal('unavailable'),
-);
-
 export const imageMediaTypeValidator = v.union(
   v.literal('image/jpeg'),
   v.literal('image/png'),

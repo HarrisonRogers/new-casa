@@ -1,9 +1,9 @@
 import { v } from 'convex/values';
 
-import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import { scheduleRefinement } from '../functions/scheduleRefinement';
+import { scheduleDesignGeneration } from '../functions/scheduleDesignGeneration';
 import {
   findActiveDesignJob,
   setActiveDesignJob,
@@ -61,11 +61,7 @@ export const retry = mutation({
       await scheduleRefinement(ctx, { ...job, updatedAt });
     } else {
       await setActiveDesignJob(ctx, user._id, job._id);
-      await ctx.scheduler.runAfter(
-        0,
-        internal.designJobs.actions.generateDesign.generate,
-        { designJobId: job._id },
-      );
+      await scheduleDesignGeneration(ctx, { _id: job._id, updatedAt });
     }
 
     return null;
