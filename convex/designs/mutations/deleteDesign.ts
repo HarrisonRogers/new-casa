@@ -1,9 +1,15 @@
 import { v } from 'convex/values';
 
+import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
-import { requireDesignOwner } from '../functions/requireDesignOwner';
+import { clearActiveDesignJob } from '../../designJobs/functions/findActiveDesignJob';
 import { deleteOwnedRoomPhoto } from '../../roomPhotoUploads/functions/deleteOwnedRoomPhoto';
+import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
+import { requireDesignRoot } from '../functions/requireDesignRoot';
 
+/** Deleting any version removes the whole history. Remove the root and its
+ * generation job atomically so late renders cannot recreate the conversation,
+ * then clean up its descendants and files in bounded, durable batches. */
 export const remove = mutation({
   args: {
     designId: v.id('designs'),
@@ -11,47 +17,34 @@ export const remove = mutation({
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const owner = await requireDesignOwner(ctx);
+    const owner = await requireCurrentUser(ctx);
     const design = await ctx.db.get('designs', args.designId);
-
     if (!design || design.userId !== owner._id) {
       throw new Error('Design not found');
     }
-
-    const designJob = await ctx.db
+    const root = await requireDesignRoot(ctx, design);
+    const job = await ctx.db
       .query('designJobs')
-      .withIndex('by_designId', (index) => index.eq('designId', design._id))
+      .withIndex('by_designId', (q) => q.eq('designId', root._id))
       .unique();
 
-    const flythroughs = ctx.db
-      .query('roomFlythroughs')
-      .withIndex('by_designId', (index) => index.eq('designId', design._id));
-
-    for await (const flythrough of flythroughs) {
-      if (flythrough.videoStorageId) {
-        await ctx.storage.delete(flythrough.videoStorageId);
-      }
-
-      await ctx.db.delete(flythrough._id);
+    const originalImageId = root.originalImageId ?? job?.originalImageStorageId;
+    if (originalImageId) {
+      await deleteOwnedRoomPhoto(ctx, originalImageId, owner._id, job?._id);
     }
-
-    await ctx.storage.delete(design.finalImageStorageId);
-
-    if (design.originalImageId) {
-      await deleteOwnedRoomPhoto(
-        ctx,
-        design.originalImageId,
-        owner._id,
-        designJob?._id,
-      );
+    await ctx.storage.delete(root.finalImageStorageId);
+    if (job) {
+      await clearActiveDesignJob(ctx, owner._id, job._id);
+      await ctx.db.delete(job._id);
     }
-
-    if (designJob) {
-      await ctx.db.delete(designJob._id);
-    }
-
-    await ctx.db.delete('designs', design._id);
-
+    await ctx.db.delete(root._id);
+    await ctx.runMutation(
+      internal.designs.mutations.deleteDesignHistory.remove,
+      {
+        rootDesignId: root._id,
+        userId: owner._id,
+      },
+    );
     return null;
   },
 });

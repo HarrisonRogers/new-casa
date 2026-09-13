@@ -1,5 +1,18 @@
 export type SupportedImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
 
+export function requireSupportedImageMediaType(
+  mediaType: string,
+): SupportedImageMediaType {
+  if (
+    mediaType !== 'image/jpeg' &&
+    mediaType !== 'image/png' &&
+    mediaType !== 'image/webp'
+  ) {
+    throw new Error('The image format is not supported');
+  }
+  return mediaType;
+}
+
 export function matchesImageMediaType(
   bytes: Uint8Array,
   mediaType: SupportedImageMediaType,

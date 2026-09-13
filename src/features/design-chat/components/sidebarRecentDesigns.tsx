@@ -27,7 +27,7 @@ export function SidebarRecentDesigns({
 }: SidebarRecentDesignsProps) {
   const [expanded, setExpanded] = useState(false);
   const { data: designs } = useQuery(
-    convexQuery(api.designs.queries.listCurrentUserDesigns.list, {}),
+    convexQuery(api.designs.queries.listSidebarDesigns.list, {}),
   );
 
   if (!designs?.length) {

@@ -25,8 +25,25 @@ export const designFieldsValidator = v.object({
   warnings: v.array(v.string()),
   saveKey: v.string(),
   updatedAt: v.number(),
+  conversationId: v.optional(v.id('designJobs')),
+  rootDesignId: v.optional(v.id('designs')),
+  parentDesignId: v.optional(v.id('designs')),
+  refinementRequest: v.optional(v.string()),
+  versionNumber: v.optional(v.number()),
+  refinementCount: v.optional(v.number()),
 });
 
-export const designs = defineTable(designFieldsValidator)
+export const designs = defineTable(
+  designFieldsValidator.extend({
+    sidebarActivityAt: v.optional(v.number()),
+    unseenRefinementId: v.optional(v.id('designs')),
+  }),
+)
   .index('by_userId_and_updatedAt', ['userId', 'updatedAt'])
-  .index('by_userId_and_saveKey', ['userId', 'saveKey']);
+  .index('by_userId_and_saveKey', ['userId', 'saveKey'])
+  .index('by_userId_and_rootDesignId', ['userId', 'rootDesignId'])
+  .index('by_userId_and_rootDesignId_and_sidebarActivityAt', [
+    'userId',
+    'rootDesignId',
+    'sidebarActivityAt',
+  ]);

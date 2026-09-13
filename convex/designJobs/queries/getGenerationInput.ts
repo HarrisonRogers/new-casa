@@ -1,22 +1,17 @@
 import { v } from 'convex/values';
 
-import { customStyleReferenceFields } from '../../schema/customStyles';
 import { internalQuery } from '../../_generated/server';
-import { designJobStatusValidator } from '../../schema/designJobs';
-import { countryValidator } from '../../schema/shared';
+import schema from '../../schema';
 
+/** Load the job and its owned refinement source in one snapshot so generation
+ * does not need a second query to reconstruct the same editing context. */
 export const get = internalQuery({
   args: {
     designJobId: v.id('designJobs'),
   },
   returns: v.object({
-    status: designJobStatusValidator,
-    brief: v.string(),
-    region: countryValidator,
-    budget: v.number(),
-    styleName: v.optional(v.string()),
-    ...customStyleReferenceFields,
-    originalImageStorageId: v.id('_storage'),
+    job: schema.doc('designJobs'),
+    source: v.union(schema.doc('designs'), v.null()),
   }),
   handler: async (ctx, args) => {
     const job = await ctx.db.get('designJobs', args.designJobId);
@@ -25,15 +20,9 @@ export const get = internalQuery({
       throw new Error('Design job not found');
     }
 
-    return {
-      status: job.status,
-      brief: job.brief,
-      region: job.region,
-      budget: job.budget,
-      styleName: job.styleName,
-      customStyleId: job.customStyleId,
-      styleSnapshot: job.styleSnapshot,
-      originalImageStorageId: job.originalImageStorageId,
-    };
+    const source = job.refinement
+      ? await ctx.db.get('designs', job.refinement.sourceDesignId)
+      : null;
+    return { job, source: source?.userId === job.userId ? source : null };
   },
 });

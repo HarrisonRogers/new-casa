@@ -38,7 +38,7 @@ export const privacyPolicy: LegalPolicy = {
         'NewCasa AI uses Clerk for authentication and Convex for application data and file storage. AI requests are routed through an AI gateway to model providers to perform the analysis, image generation or video generation you request. The relevant images and instructions must be sent to those services to produce a result.',
         'Inspiration-image analysis uses the submitted image to suggest a style. The analysis feature does not save that image in our application database, although a temporary draft can remain in your browser. Saving a custom style saves its description, colours, materials and design instructions. Temporary processing by our app does not mean that a provider keeps no copies or logs.',
         'AI providers may differ between features and requests. Their processing, retention and any model-training use depend on the provider agreements and settings that apply to the service. This draft does not promise zero retention or that every provider excludes training; those arrangements must be confirmed before publication.',
-        'We may disclose information where required by law or where lawfully necessary to respond to abuse, protect people or resolve a dispute. Visiting an external retailer takes you to a separate service with its own privacy practices.',
+        'We may disclose information where required by law or where lawfully necessary to respond to abuse, protect people or resolve a dispute.',
       ],
     },
     {

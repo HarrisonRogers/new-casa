@@ -72,7 +72,7 @@ export function DesignDeleteDialog({
         toast.add({
           id: `design-deleted-${designId}`,
           title: 'Design deleted',
-          description: `${designTitle} and its generated image were removed.`,
+          description: `${designTitle} was deleted. All versions and their files are being removed.`,
           type: 'success',
         });
         onDeleted?.();
@@ -126,7 +126,9 @@ export function DesignDeleteDialog({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this design?</AlertDialogTitle>
             <AlertDialogDescription className="leading-6">
-              This permanently deletes “{designTitle}” and its generated image.
+              This permanently deletes the entire design containing “
+              {designTitle}”, including the original version, all refinements,
+              their images, the uploaded room photo, and any flythrough videos.
               This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

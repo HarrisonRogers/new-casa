@@ -7,7 +7,9 @@ import { MyDesignsPage } from '@/features/my-designs/components/myDesignsPage';
 import { MyDesignsPending } from '@/features/my-designs/components/myDesignsPending';
 
 const myDesignsQuery = queryOptions(
-  convexQuery(api.designs.queries.listCurrentUserDesigns.list, {}),
+  convexQuery(api.designs.queries.listCurrentUserDesigns.list, {
+    conversationsOnly: true,
+  }),
 );
 const flythroughsQuery = queryOptions(
   convexQuery(api.roomFlythroughs.queries.listCurrentUserFlythroughs.list, {}),

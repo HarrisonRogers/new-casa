@@ -1,4 +1,4 @@
-import { ImageOff, Sparkles } from 'lucide-react';
+import { ImageOff, Sparkles, LoaderCircle } from 'lucide-react';
 
 import {
   Tabs,
@@ -11,7 +11,6 @@ import {
 interface ComparisonImageProps {
   alt: string;
   imageUrl: string | null;
-  isGenerated?: boolean;
 }
 
 function ComparisonImage({ alt, imageUrl }: ComparisonImageProps) {
@@ -40,6 +39,8 @@ interface DesignImageComparisonProps {
   generatedImageUrl: string | null;
   imageAlt: string;
   originalImageUrl: string | null;
+  isGenerating?: boolean;
+  isSelectingVersion?: boolean;
 }
 
 export function DesignImageComparison({
@@ -47,13 +48,15 @@ export function DesignImageComparison({
   generatedImageUrl,
   imageAlt,
   originalImageUrl,
+  isGenerating,
+  isSelectingVersion,
 }: DesignImageComparisonProps) {
   return (
-    <section className="contents" aria-labelledby="comparison-heading">
-      <Tabs className="contents" defaultValue="design">
+    <section className="contents" aria-label="Compare room designs">
+      <Tabs key={generatedImageUrl} className="contents" defaultValue="design">
         <TabsList
           aria-label="Choose a room image"
-          className="grid w-full grid-cols-2 sm:w-80"
+          className="flex w-full sm:w-fit"
         >
           <TabsTab value="design">
             <Sparkles />
@@ -62,15 +65,20 @@ export function DesignImageComparison({
           <TabsTab value="original">Original room</TabsTab>
         </TabsList>
         <TabsPanels className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm">
+          {(isGenerating || isSelectingVersion) && (
+            <div
+              className="absolute bottom-3 left-3 z-20 flex items-center gap-2 rounded-full bg-black/70 px-3 py-2 text-xs text-white backdrop-blur-sm"
+              role="status"
+            >
+              <LoaderCircle className="size-3.5 animate-spin" />
+              {isGenerating ? 'Refining your room…' : 'Loading version…'}
+            </div>
+          )}
           {actions ? (
             <div className="absolute top-3 right-3 z-20">{actions}</div>
           ) : null}
           <TabsPanel value="design">
-            <ComparisonImage
-              alt={imageAlt}
-              imageUrl={generatedImageUrl}
-              isGenerated
-            />
+            <ComparisonImage alt={imageAlt} imageUrl={generatedImageUrl} />
           </TabsPanel>
           <TabsPanel value="original">
             <ComparisonImage
