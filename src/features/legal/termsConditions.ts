@@ -8,7 +8,7 @@ export const termsConditions: LegalPolicy = {
       id: 'about-these-terms',
       title: 'About these terms',
       paragraphs: [
-        'NewCasa AI is operated under Htech, a sole trader business based in New Zealand. “We”, “us” and “our” refer to the operator trading as Htech. These terms describe use of NewCasa AI by users in New Zealand and the United States.',
+        'NewCasa AI is operated under NewCasa AI, a sole trader business based in New Zealand. “We”, “us” and “our” refer to the operator trading as NewCasa AI. These terms describe use of NewCasa AI by users in New Zealand and the United States.',
         'These terms are a draft for review and are not yet in effect. Once finalised, the published version will identify its effective date and explain how users are asked to accept it.',
       ],
     },
@@ -33,7 +33,7 @@ export const termsConditions: LegalPolicy = {
       title: 'Your uploads and generated content',
       paragraphs: [
         'You retain the rights you hold in photographs, briefs and other material you submit. You must have permission to upload and process that material, including any necessary permissions from people whose information appears in it. Do not submit confidential material you are not authorised to share with the service and its processing providers.',
-        'You give Htech permission to host, copy, transmit, analyse and transform your submissions, and to use service providers for those activities, as needed to provide the features you request and maintain the service. This permission does not, by itself, grant a right to publish your private room photos in marketing or authorise unrelated model training.',
+        'You give NewCasa AI permission to host, copy, transmit, analyse and transform your submissions, and to use service providers for those activities, as needed to provide the features you request and maintain the service. This permission does not, by itself, grant a right to publish your private room photos in marketing or authorise unrelated model training.',
         'You may use and download the results made available to you, subject to applicable law and any third-party rights. AI results may resemble other results or existing material; we do not promise exclusivity, copyright protection or clearance of all third-party rights. These terms do not transfer ownership of retailer photographs, brands or product designs.',
       ],
     },

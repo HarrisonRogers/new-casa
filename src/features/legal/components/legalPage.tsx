@@ -52,7 +52,7 @@ export function LegalPage({ policy }: { policy: LegalPolicy }) {
           ))}
           <section aria-labelledby="contact">
             <h2 id="contact" className="text-xl font-semibold tracking-tight">
-              Contact Htech
+              Contact
             </h2>
             <p className="mt-4 text-base leading-7 text-brand-foreground/75">
               For support, privacy requests or questions about these terms,

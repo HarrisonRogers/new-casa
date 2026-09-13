@@ -9,7 +9,7 @@ export const privacyPolicy: LegalPolicy = {
       id: 'who-we-are',
       title: 'Who we are',
       paragraphs: [
-        'NewCasa AI is operated under Htech, a sole trader business based in New Zealand, for users in New Zealand and the United States. In this policy, “we”, “us” and “our” refer to the operator trading as Htech.',
+        'NewCasa AI is operated under NewCasa AI, a sole trader business based in New Zealand, for users in New Zealand and the United States. In this policy, “we”, “us” and “our” refer to the operator trading as NewCasa AI.',
         'This policy covers personal information handled when you use NewCasa AI. A room photograph can reveal personal details about you, your household and your home, even when no person appears in it.',
       ],
     },
@@ -46,7 +46,7 @@ export const privacyPolicy: LegalPolicy = {
       title: 'Processing outside New Zealand',
       paragraphs: [
         'Hosting, authentication and AI processing may involve service providers outside New Zealand, including in the United States. Serving users in New Zealand does not mean their information is stored only in New Zealand.',
-        'Before publication, Htech must confirm the processing locations and arrangements used to protect information sent overseas. Using this website is not, by itself, an authorisation to waive applicable privacy protections.',
+        'Before publication, NewCasa AI must confirm the processing locations and arrangements used to protect information sent overseas. Using this website is not, by itself, an authorisation to waive applicable privacy protections.',
       ],
     },
     {
