@@ -25,6 +25,7 @@ export const designFieldsValidator = v.object({
   warnings: v.array(v.string()),
   saveKey: v.string(),
   updatedAt: v.number(),
+  conversationId: v.optional(v.id('designJobs')),
   rootDesignId: v.optional(v.id('designs')),
   parentDesignId: v.optional(v.id('designs')),
   refinementRequest: v.optional(v.string()),

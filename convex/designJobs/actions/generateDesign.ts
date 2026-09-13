@@ -122,9 +122,10 @@ export const generate = internalAction({
             expectedUpdatedAt,
             result: {
               kind: 'failed',
-              failureCode: 'invalidRoomPhoto',
-              errorMessage:
-                'The uploaded file is not a valid room image. Choose another photo and try again.',
+              failureCode: input.refinement ? undefined : 'invalidRoomPhoto',
+              errorMessage: input.refinement
+                ? 'This saved design image could not be read. Choose another saved version and try your edit again.'
+                : 'The uploaded file is not a valid room image. Choose another photo and try again.',
             },
           },
         );

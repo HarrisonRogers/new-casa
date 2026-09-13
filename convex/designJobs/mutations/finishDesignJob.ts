@@ -6,6 +6,7 @@ import { internalMutation } from '../../_generated/server';
 import { designJobFailureCodeValidator } from '../../schema/designJobs';
 import { imageMediaTypeValidator } from '../../schema/shared';
 import { clearActiveDesignJob } from '../functions/findActiveDesignJob';
+import { getDesignConversationId } from '../../designs/functions/getDesignConversationId';
 
 const generationResultValidator = v.union(
   v.object({
@@ -26,20 +27,23 @@ const generationResultValidator = v.union(
   }),
 );
 
-function validateSuccessfulResult(result: {
-  title: string;
-  summary: string;
-  estimatedTotal: number;
-  imageAlt: string;
-  warnings: string[];
-}) {
+function validateSuccessfulResult(
+  result: {
+    title: string;
+    summary: string;
+    estimatedTotal: number;
+    imageAlt: string;
+    warnings: string[];
+  },
+  isRefinement: boolean,
+) {
   requireBoundedText(result.title, 'design title', 1, 160);
   requireBoundedText(result.summary, 'design summary', 1, 4_000);
   requireBoundedText(result.imageAlt, 'image alt text', 1, 500);
 
   if (
     !Number.isSafeInteger(result.estimatedTotal) ||
-    result.estimatedTotal < 0 ||
+    result.estimatedTotal < (isRefinement ? 0 : 1) ||
     result.estimatedTotal > 1_000_000_000
   ) {
     throw new Error('The estimated design total is invalid');
@@ -120,12 +124,12 @@ export const finish = internalMutation({
       return null;
     }
 
-    validateSuccessfulResult(args.result);
-
     if (!job) {
       await ctx.storage.delete(args.result.finalImageStorageId);
       return null;
     }
+
+    validateSuccessfulResult(args.result, Boolean(job.refinement));
 
     if (job.status === 'completed') {
       await clearActiveDesignJob(ctx, job.userId, job._id);
@@ -191,6 +195,7 @@ export const finish = internalMutation({
       saveKey,
       updatedAt: now,
       sidebarActivityAt: root ? undefined : now,
+      conversationId: root ? await getDesignConversationId(ctx, root) : job._id,
       rootDesignId: job.refinement?.rootDesignId,
       parentDesignId: job.refinement?.sourceDesignId,
       refinementRequest: job.refinement?.request,
