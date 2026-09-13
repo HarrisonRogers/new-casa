@@ -19,7 +19,7 @@ import { Route as AuthenticatedDashboardMoodboardsRouteImport } from './routes/_
 import { Route as AuthenticatedDashboardMyDesignsRouteImport } from './routes/_authenticated/dashboard/my-designs'
 import { Route as AuthenticatedDashboardNewDesignRouteImport } from './routes/_authenticated/dashboard/new-design'
 import { Route as AuthenticatedDashboardRoomFlythroughsRouteImport } from './routes/_authenticated/dashboard/room-flythroughs'
-import { Route as AuthenticatedDashboardMyDesignsDesignIdRouteImport } from './routes/_authenticated/dashboard/my-designs_.$designId'
+import { Route as AuthenticatedDashboardMyDesignsChatIdRouteImport } from './routes/_authenticated/dashboard/my-designs_.$chatId'
 import { Route as AuthenticatedDashboardNewDesignDesignJobIdRouteImport } from './routes/_authenticated/dashboard/new-design_.$designJobId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -77,10 +77,10 @@ const AuthenticatedDashboardRoomFlythroughsRoute =
     path: '/room-flythroughs',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
-const AuthenticatedDashboardMyDesignsDesignIdRoute =
-  AuthenticatedDashboardMyDesignsDesignIdRouteImport.update({
-    id: '/my-designs_/$designId',
-    path: '/my-designs/$designId',
+const AuthenticatedDashboardMyDesignsChatIdRoute =
+  AuthenticatedDashboardMyDesignsChatIdRouteImport.update({
+    id: '/my-designs_/$chatId',
+    path: '/my-designs/$chatId',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardNewDesignDesignJobIdRoute =
@@ -100,7 +100,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
   '/dashboard/room-flythroughs': typeof AuthenticatedDashboardRoomFlythroughsRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
-  '/dashboard/my-designs/$designId': typeof AuthenticatedDashboardMyDesignsDesignIdRoute
+  '/dashboard/my-designs/$chatId': typeof AuthenticatedDashboardMyDesignsChatIdRoute
   '/dashboard/new-design/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
 }
 export interface FileRoutesByTo {
@@ -112,7 +112,7 @@ export interface FileRoutesByTo {
   '/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
   '/dashboard/room-flythroughs': typeof AuthenticatedDashboardRoomFlythroughsRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
-  '/dashboard/my-designs/$designId': typeof AuthenticatedDashboardMyDesignsDesignIdRoute
+  '/dashboard/my-designs/$chatId': typeof AuthenticatedDashboardMyDesignsChatIdRoute
   '/dashboard/new-design/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
 }
 export interface FileRoutesById {
@@ -127,7 +127,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/new-design': typeof AuthenticatedDashboardNewDesignRoute
   '/_authenticated/dashboard/room-flythroughs': typeof AuthenticatedDashboardRoomFlythroughsRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
-  '/_authenticated/dashboard/my-designs_/$designId': typeof AuthenticatedDashboardMyDesignsDesignIdRoute
+  '/_authenticated/dashboard/my-designs_/$chatId': typeof AuthenticatedDashboardMyDesignsChatIdRoute
   '/_authenticated/dashboard/new-design_/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
 }
 export interface FileRouteTypes {
@@ -142,7 +142,7 @@ export interface FileRouteTypes {
     | '/dashboard/new-design'
     | '/dashboard/room-flythroughs'
     | '/dashboard/'
-    | '/dashboard/my-designs/$designId'
+    | '/dashboard/my-designs/$chatId'
     | '/dashboard/new-design/$designJobId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -154,7 +154,7 @@ export interface FileRouteTypes {
     | '/dashboard/new-design'
     | '/dashboard/room-flythroughs'
     | '/dashboard'
-    | '/dashboard/my-designs/$designId'
+    | '/dashboard/my-designs/$chatId'
     | '/dashboard/new-design/$designJobId'
   id:
     | '__root__'
@@ -168,7 +168,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/new-design'
     | '/_authenticated/dashboard/room-flythroughs'
     | '/_authenticated/dashboard/'
-    | '/_authenticated/dashboard/my-designs_/$designId'
+    | '/_authenticated/dashboard/my-designs_/$chatId'
     | '/_authenticated/dashboard/new-design_/$designJobId'
   fileRoutesById: FileRoutesById
 }
@@ -251,11 +251,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRoomFlythroughsRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
-    '/_authenticated/dashboard/my-designs_/$designId': {
-      id: '/_authenticated/dashboard/my-designs_/$designId'
-      path: '/my-designs/$designId'
-      fullPath: '/dashboard/my-designs/$designId'
-      preLoaderRoute: typeof AuthenticatedDashboardMyDesignsDesignIdRouteImport
+    '/_authenticated/dashboard/my-designs_/$chatId': {
+      id: '/_authenticated/dashboard/my-designs_/$chatId'
+      path: '/my-designs/$chatId'
+      fullPath: '/dashboard/my-designs/$chatId'
+      preLoaderRoute: typeof AuthenticatedDashboardMyDesignsChatIdRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/new-design_/$designJobId': {
@@ -274,7 +274,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardNewDesignRoute: typeof AuthenticatedDashboardNewDesignRoute
   AuthenticatedDashboardRoomFlythroughsRoute: typeof AuthenticatedDashboardRoomFlythroughsRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
-  AuthenticatedDashboardMyDesignsDesignIdRoute: typeof AuthenticatedDashboardMyDesignsDesignIdRoute
+  AuthenticatedDashboardMyDesignsChatIdRoute: typeof AuthenticatedDashboardMyDesignsChatIdRoute
   AuthenticatedDashboardNewDesignDesignJobIdRoute: typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
 }
 
@@ -287,8 +287,8 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardRoomFlythroughsRoute:
       AuthenticatedDashboardRoomFlythroughsRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
-    AuthenticatedDashboardMyDesignsDesignIdRoute:
-      AuthenticatedDashboardMyDesignsDesignIdRoute,
+    AuthenticatedDashboardMyDesignsChatIdRoute:
+      AuthenticatedDashboardMyDesignsChatIdRoute,
     AuthenticatedDashboardNewDesignDesignJobIdRoute:
       AuthenticatedDashboardNewDesignDesignJobIdRoute,
   }

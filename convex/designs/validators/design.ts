@@ -21,6 +21,7 @@ export const designDetailValidator = designFieldsValidator
     imageMediaType: imageMediaTypeValidator,
     budget: v.union(v.number(), v.null()),
     savedFlythrough: v.union(roomFlythroughListItemValidator, v.null()),
+    conversationId: v.optional(v.id('designJobs')),
   });
 
 export const designListItemValidator = designDetailValidator.omit(
@@ -35,3 +36,11 @@ export const designListItemValidator = designDetailValidator.omit(
 
 export type DesignDetail = Infer<typeof designDetailValidator>;
 export type DesignListItem = Infer<typeof designListItemValidator>;
+
+export const sidebarDesignListItemValidator = designListItemValidator
+  .pick('_id', 'title', 'conversationId')
+  .extend({ isRefining: v.boolean(), hasUnseenRefinement: v.boolean() });
+
+export type SidebarDesignListItem = Infer<
+  typeof sidebarDesignListItemValidator
+>;

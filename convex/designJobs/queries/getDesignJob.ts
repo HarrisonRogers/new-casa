@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { query } from '../../_generated/server';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import { designJobViewValidator } from '../validators/designJobView';
+import { getConversationJobId } from '../functions/getConversationJobId';
 
 export const get = query({
   args: {
@@ -29,6 +30,7 @@ export const get = query({
 
     return {
       _id: job._id,
+      conversationId: await getConversationJobId(ctx, job),
       _creationTime: job._creationTime,
       status: job.status,
       customStyleId: job.customStyleId,

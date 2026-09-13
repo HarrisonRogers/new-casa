@@ -39,7 +39,7 @@ function validateSuccessfulResult(result: {
 
   if (
     !Number.isSafeInteger(result.estimatedTotal) ||
-    result.estimatedTotal <= 0 ||
+    result.estimatedTotal < 0 ||
     result.estimatedTotal > 1_000_000_000
   ) {
     throw new Error('The estimated design total is invalid');
@@ -68,10 +68,26 @@ export const finish = internalMutation({
   args: {
     designJobId: v.id('designJobs'),
     result: generationResultValidator,
+    expectedUpdatedAt: v.optional(v.number()),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
     const job = await ctx.db.get('designJobs', args.designJobId);
+
+    // A late result from a timed-out attempt must not replace a newer retry.
+    if (
+      args.expectedUpdatedAt !== undefined &&
+      job?.updatedAt !== args.expectedUpdatedAt
+    ) {
+      if (args.result.finalImageStorageId) {
+        const saved = job?.designId
+          ? await ctx.db.get('designs', job.designId)
+          : null;
+        if (saved?.finalImageStorageId !== args.result.finalImageStorageId)
+          await ctx.storage.delete(args.result.finalImageStorageId);
+      }
+      return null;
+    }
 
     if (args.result.kind === 'failed') {
       requireBoundedText(args.result.errorMessage, 'error message', 1, 1_000);
@@ -127,6 +143,26 @@ export const finish = internalMutation({
     }
 
     const now = Date.now();
+    const source = job.refinement
+      ? await ctx.db.get('designs', job.refinement.sourceDesignId)
+      : null;
+    const root = job.refinement
+      ? await ctx.db.get('designs', job.refinement.rootDesignId)
+      : null;
+    if (
+      job.refinement &&
+      (!source ||
+        !root ||
+        source.userId !== job.userId ||
+        root.userId !== job.userId)
+    ) {
+      // The root may have been deleted while rendering. Discard the late
+      // upload instead of leaving an orphan or recreating a deleted version.
+      await ctx.storage.delete(args.result.finalImageStorageId);
+      await clearActiveDesignJob(ctx, job.userId, job._id);
+      await ctx.db.delete(job._id);
+      return null;
+    }
     const saveKey = String(job._id);
     const existingDesign = await ctx.db
       .query('designs')
@@ -143,7 +179,9 @@ export const finish = internalMutation({
       styleName: job.styleName,
       customStyleId: job.customStyleId,
       styleSnapshot: job.styleSnapshot,
-      originalImageId: job.originalImageStorageId,
+      originalImageId: job.refinement
+        ? source?.originalImageId
+        : job.originalImageStorageId,
       finalImageStorageId: args.result.finalImageStorageId,
       finalImageMediaType: args.result.finalImageMediaType,
       imageAlt: args.result.imageAlt,
@@ -152,20 +190,33 @@ export const finish = internalMutation({
       warnings: args.result.warnings,
       saveKey,
       updatedAt: now,
+      sidebarActivityAt: root ? undefined : now,
+      rootDesignId: job.refinement?.rootDesignId,
+      parentDesignId: job.refinement?.sourceDesignId,
+      refinementRequest: job.refinement?.request,
+      versionNumber: root ? (root.refinementCount ?? 0) + 2 : undefined,
     };
     let designId;
 
     if (existingDesign) {
-      await ctx.db.patch(existingDesign._id, designResult);
       designId = existingDesign._id;
 
       if (
         existingDesign.finalImageStorageId !== args.result.finalImageStorageId
       ) {
-        await ctx.storage.delete(existingDesign.finalImageStorageId);
+        await ctx.storage.delete(args.result.finalImageStorageId);
       }
     } else {
       designId = await ctx.db.insert('designs', designResult);
+      if (root) {
+        // Keep the finished room near the top and unread until this exact image
+        // is viewed. Store activity separately from the library's design order.
+        await ctx.db.patch(root._id, {
+          refinementCount: (root.refinementCount ?? 0) + 1,
+          sidebarActivityAt: now,
+          unseenRefinementId: designId,
+        });
+      }
     }
 
     await ctx.db.patch(job._id, {

@@ -12,7 +12,7 @@ export type HomeFeature = {
   images: FeatureImage[];
 };
 
-// Swap these demo image paths for the final room, redesign, and sketch images.
+// Swap these demo image paths for the final room and redesign images.
 const demoImage = '/images/spiralPlaceholder.jpg';
 
 export const homeFeatures: HomeFeature[] = [
@@ -38,25 +38,6 @@ export const homeFeatures: HomeFeature[] = [
         src: demoImage,
         alt: 'Demo room for a video fly-through',
         label: 'Video fly-throughs',
-      },
-    ],
-  },
-  {
-    id: 'sketch-to-reality',
-    title: 'Bring your plans to life',
-    description:
-      'Bring a sketch or floor plan, and we’ll bring it to life. Turn the ideas on your page into a realistic view of the home you have in mind.',
-    preview: 'comparison',
-    images: [
-      {
-        src: demoImage,
-        alt: 'Demo image standing in for your sketch or floor plan',
-        label: 'Your sketch',
-      },
-      {
-        src: demoImage,
-        alt: 'Demo room visualisation',
-        label: 'Brought to life',
       },
     ],
   },

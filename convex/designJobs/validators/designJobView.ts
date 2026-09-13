@@ -10,6 +10,7 @@ import { imageMediaTypeValidator } from '../../schema/shared';
 
 export const designJobViewValidator = v.object({
   _id: v.id('designJobs'),
+  conversationId: v.id('designJobs'),
   ...customStyleReferenceFields,
   _creationTime: v.number(),
   status: designJobStatusValidator,

@@ -4,13 +4,14 @@ import { query } from '../../_generated/server';
 import { getUserByTokenIdentifier } from '../../users/functions/getUserByTokenIdentifier';
 import { requireUserIdentity } from '../../users/functions/requireUserIdentity';
 import { designListItemValidator } from '../validators/design';
+import { toDesignListItem } from '../functions/toDesignListItem';
 
 const maximumDesigns = 50;
 
 export const list = query({
-  args: {},
+  args: { conversationsOnly: v.optional(v.boolean()) },
   returns: v.array(designListItemValidator),
-  handler: async (ctx) => {
+  handler: async (ctx, args) => {
     const identity = await requireUserIdentity(ctx);
     const user = await getUserByTokenIdentifier(ctx, identity.tokenIdentifier);
 
@@ -18,31 +19,21 @@ export const list = query({
       return [];
     }
 
-    const designs = await ctx.db
-      .query('designs')
-      .withIndex('by_userId_and_updatedAt', (index) =>
-        index.eq('userId', user._id),
-      )
+    const designsQuery = ctx.db.query('designs');
+    const designs = await (
+      args.conversationsOnly
+        ? designsQuery.withIndex('by_userId_and_rootDesignId', (q) =>
+            q.eq('userId', user._id).eq('rootDesignId', undefined),
+          )
+        : designsQuery.withIndex('by_userId_and_updatedAt', (q) =>
+            q.eq('userId', user._id),
+          )
+    )
       .order('desc')
       .take(maximumDesigns);
 
     return await Promise.all(
-      designs.map(async (design) => ({
-        _id: design._id,
-        title: design.title,
-        concept: design.concept,
-        styleName: design.styleName,
-        customStyleId: design.customStyleId,
-        styleSnapshot: design.styleSnapshot,
-        originalImageUrl: design.originalImageId
-          ? await ctx.storage.getUrl(design.originalImageId)
-          : null,
-        imageUrl: await ctx.storage.getUrl(design.finalImageStorageId),
-        imageAlt: design.imageAlt,
-        estimatedTotal: design.estimatedTotal,
-        currency: design.currency,
-        updatedAt: design.updatedAt,
-      })),
+      designs.map((design) => toDesignListItem(ctx, design)),
     );
   },
 });

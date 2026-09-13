@@ -38,7 +38,7 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
     return (
       <DesignGenerationState
         isImageReady={false}
-        statusText="Checking your design…"
+        statusText="Generating your redesigned room…"
       />
     );
   }
@@ -66,12 +66,15 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
     );
   }
 
-  if (job.status === 'completed' && job.design) {
+  if (
+    job.conversationId !== job._id ||
+    (job.status === 'completed' && job.design)
+  ) {
     return (
       <Navigate
-        params={{ designId: job.design._id }}
+        to="/dashboard/my-designs/$chatId"
+        params={{ chatId: job.conversationId }}
         replace
-        to="/dashboard/my-designs/$designId"
       />
     );
   }

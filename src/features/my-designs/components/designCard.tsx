@@ -7,6 +7,7 @@ import type { DesignFlythroughPreview } from '../../../../convex/roomFlythroughs
 import { formatDate, formatIsoDateTime } from '@/lib/formatDate';
 import { formatRegionalCurrency } from '@/lib/formatNumber';
 import { DesignActionsMenu } from './designActionsMenu';
+import { designDestination } from '../designDestination';
 
 type DesignCardProps = {
   design: DesignListItem;
@@ -32,9 +33,8 @@ export function DesignCard({ design, flythrough }: DesignCardProps) {
     >
       <Link
         className="group block overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[border-color,box-shadow] duration-300 ease-out hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none md:grid md:grid-cols-[minmax(15rem,22rem)_1fr]"
-        params={{ designId: design._id }}
+        {...designDestination(design)}
         preload="intent"
-        to="/dashboard/my-designs/$designId"
       >
         <div className="relative aspect-2/1 overflow-hidden bg-muted md:aspect-auto md:min-h-52">
           {design.imageUrl ? (
@@ -60,6 +60,9 @@ export function DesignCard({ design, flythrough }: DesignCardProps) {
                 </h2>
                 <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-primary">
                   {design.styleName ?? 'Personal design'}
+                  {design.versionNumber
+                    ? ` · Version ${design.versionNumber}`
+                    : ''}
                 </p>
               </div>
             </div>

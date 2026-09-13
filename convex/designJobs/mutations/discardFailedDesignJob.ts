@@ -23,12 +23,13 @@ export const discard = mutation({
     }
 
     await clearActiveDesignJob(ctx, user._id, job._id);
-    await deleteOwnedRoomPhoto(
-      ctx,
-      job.originalImageStorageId,
-      user._id,
-      job._id,
-    );
+    if (!job.refinement)
+      await deleteOwnedRoomPhoto(
+        ctx,
+        job.originalImageStorageId,
+        user._id,
+        job._id,
+      );
     await ctx.db.delete(job._id);
 
     return null;

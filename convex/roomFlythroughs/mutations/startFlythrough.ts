@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 
 import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
+import { requireDesignRoot } from '../../designs/functions/requireDesignRoot';
 import { getFlythroughModel } from '../../designJobs/functions/designAiConfiguration';
 import { flythroughCameraPathValidator } from '../../schema/roomFlythroughs';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
@@ -25,6 +26,7 @@ export const start = mutation({
     if (!design || design.userId !== user._id) {
       throw new Error('Design not found');
     }
+    await requireDesignRoot(ctx, design);
 
     const activeFlythrough = await ctx.db
       .query('roomFlythroughs')
