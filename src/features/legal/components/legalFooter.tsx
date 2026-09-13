@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Fragment } from 'react';
 
 const legalLinks = [
   { to: '/privacy', label: 'Privacy Policy' },
@@ -7,24 +8,23 @@ const legalLinks = [
 
 export function LegalFooter() {
   return (
-    <footer className="relative border-t border-brand-foreground/10 bg-brand-surface px-6 py-6 text-brand-foreground/65 sm:px-10 lg:px-12">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-sm sm:flex-row">
-        <p>NewCasa AI · Htech, New Zealand</p>
-        <nav
-          aria-label="Legal"
-          className="flex flex-wrap justify-center gap-x-6 gap-y-2"
-        >
-          {legalLinks.map((link) => (
+    <footer className="relative px-6 py-6 text-sm text-brand-foreground/65">
+      <nav
+        aria-label="Legal"
+        className="flex items-center justify-center gap-3"
+      >
+        {legalLinks.map((link, index) => (
+          <Fragment key={link.to}>
+            {index > 0 && <span aria-hidden="true">·</span>}
             <Link
-              key={link.to}
               to={link.to}
-              className="rounded-sm underline-offset-4 hover:text-brand-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-accent"
+              className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-accent"
             >
               {link.label}
             </Link>
-          ))}
-        </nav>
-      </div>
+          </Fragment>
+        ))}
+      </nav>
     </footer>
   );
 }
