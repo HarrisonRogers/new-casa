@@ -1,6 +1,7 @@
 import CardNav from '@/components/cardNav';
 import { HomeFeatures } from '@/features/home/components/homeFeatures';
 import { HomeHero } from '@/features/home/components/homeHero';
+import { LegalFooter } from '@/features/legal/components/legalFooter';
 
 const navItems = [
   {
@@ -32,7 +33,7 @@ const navItems = [
 
 export function HomePage() {
   return (
-    <main className="relative min-h-svh overflow-hidden text-brand-foreground">
+    <div className="relative min-h-svh overflow-hidden text-brand-foreground">
       <CardNav
         logo="/logo192.png"
         items={navItems}
@@ -44,8 +45,11 @@ export function HomePage() {
         buttonTextColor="var(--brand-accent)"
       />
 
-      <HomeHero />
-      <HomeFeatures />
-    </main>
+      <main>
+        <HomeHero />
+        <HomeFeatures />
+      </main>
+      <LegalFooter />
+    </div>
   );
 }
