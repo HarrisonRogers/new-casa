@@ -24,45 +24,46 @@ function DesignFact({ icon, label, value }: DesignFactProps) {
 }
 
 export function DesignDetailsSummary({ design }: { design: DesignDetail }) {
-  const estimateAvailable = design.estimatedTotal > 0;
+  const { estimatedTotal } = design;
+  const estimateAvailable = estimatedTotal !== undefined && estimatedTotal > 0;
   return (
     <>
-      <section className="rounded-2xl border border-primary/20 bg-primary/6 p-5 shadow-sm">
-        <div className="flex items-center gap-2 text-primary">
-          <ReceiptText className="size-4" />
-          <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
-            Estimated total
-          </h2>
-        </div>
-        {estimateAvailable ? (
-          <p className="mt-3 font-heading text-3xl font-semibold text-foreground">
-            {formatRegionalCurrency(design.estimatedTotal, design.currency, {
-              maximumFractionDigits: 0,
-            })}
-          </p>
-        ) : (
-          <p className="mt-3 font-heading text-xl font-semibold text-foreground">
-            Estimate unavailable
-          </p>
-        )}
-        <p className="mt-2 text-xs leading-5 text-muted-foreground">
-          {estimateAvailable
-            ? 'An indicative AI estimate for recreating the visible changes in your region. Actual costs can vary.'
-            : design.refinementRequest
-              ? 'A new cost estimate has not been calculated for this iteration.'
-              : 'This design was created before visual cost estimates were available.'}
-        </p>
-        {design.budget !== null ? (
-          <div className="mt-4 border-t border-primary/15 pt-4 text-sm">
-            <span className="text-muted-foreground">Room budget</span>
-            <span className="float-right font-semibold text-foreground">
-              {formatRegionalCurrency(design.budget, design.currency, {
+      {!design.rootDesignId && (
+        <section className="rounded-2xl border border-primary/20 bg-primary/6 p-5 shadow-sm">
+          <div className="flex items-center gap-2 text-primary">
+            <ReceiptText className="size-4" />
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
+              Estimated total
+            </h2>
+          </div>
+          {estimateAvailable ? (
+            <p className="mt-3 font-heading text-3xl font-semibold text-foreground">
+              {formatRegionalCurrency(estimatedTotal, design.currency, {
                 maximumFractionDigits: 0,
               })}
-            </span>
-          </div>
-        ) : null}
-      </section>
+            </p>
+          ) : (
+            <p className="mt-3 font-heading text-xl font-semibold text-foreground">
+              Estimate unavailable
+            </p>
+          )}
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            {estimateAvailable
+              ? 'An indicative AI estimate for recreating the visible changes in your region. Actual costs can vary.'
+              : 'This design was created before visual cost estimates were available.'}
+          </p>
+          {design.budget !== null ? (
+            <div className="mt-4 border-t border-primary/15 pt-4 text-sm">
+              <span className="text-muted-foreground">Room budget</span>
+              <span className="float-right font-semibold text-foreground">
+                {formatRegionalCurrency(design.budget, design.currency, {
+                  maximumFractionDigits: 0,
+                })}
+              </span>
+            </div>
+          ) : null}
+        </section>
+      )}
 
       <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
         <h2 className="font-heading text-lg font-semibold">Design details</h2>

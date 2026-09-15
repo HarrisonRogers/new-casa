@@ -20,7 +20,7 @@ export const designFieldsValidator = v.object({
   finalImageStorageId: v.id('_storage'),
   finalImageMediaType: imageMediaTypeValidator,
   imageAlt: v.string(),
-  estimatedTotal: v.number(),
+  estimatedTotal: v.optional(v.number()),
   currency: currencyValidator,
   warnings: v.array(v.string()),
   saveKey: v.string(),

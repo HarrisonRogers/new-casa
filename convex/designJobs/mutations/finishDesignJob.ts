@@ -13,7 +13,7 @@ const generationResultValidator = v.union(
     kind: v.literal('success'),
     title: v.string(),
     summary: v.string(),
-    estimatedTotal: v.number(),
+    estimatedTotal: v.optional(v.number()),
     finalImageStorageId: v.id('_storage'),
     finalImageMediaType: imageMediaTypeValidator,
     imageAlt: v.string(),
@@ -31,7 +31,7 @@ function validateSuccessfulResult(
   result: {
     title: string;
     summary: string;
-    estimatedTotal: number;
+    estimatedTotal?: number;
     imageAlt: string;
     warnings: string[];
   },
@@ -41,10 +41,13 @@ function validateSuccessfulResult(
   requireBoundedText(result.summary, 'design summary', 1, 4_000);
   requireBoundedText(result.imageAlt, 'image alt text', 1, 500);
 
+  // Only initial generations run cost analysis; refinements save image edits.
   if (
-    !Number.isSafeInteger(result.estimatedTotal) ||
-    result.estimatedTotal < (isRefinement ? 0 : 1) ||
-    result.estimatedTotal > 1_000_000_000
+    !isRefinement &&
+    (result.estimatedTotal === undefined ||
+      !Number.isSafeInteger(result.estimatedTotal) ||
+      result.estimatedTotal < 1 ||
+      result.estimatedTotal > 1_000_000_000)
   ) {
     throw new Error('The estimated design total is invalid');
   }
@@ -189,7 +192,7 @@ export const finish = internalMutation({
       finalImageStorageId: args.result.finalImageStorageId,
       finalImageMediaType: args.result.finalImageMediaType,
       imageAlt: args.result.imageAlt,
-      estimatedTotal: args.result.estimatedTotal,
+      estimatedTotal: job.refinement ? undefined : args.result.estimatedTotal,
       currency: currencyForRegion(job.region),
       warnings: args.result.warnings,
       saveKey,

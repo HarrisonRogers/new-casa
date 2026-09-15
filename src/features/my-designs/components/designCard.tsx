@@ -86,7 +86,8 @@ export function DesignCard({ design, flythrough }: DesignCardProps) {
               >
                 Updated {formatDate(design.updatedAt)}
               </time>
-              {design.estimatedTotal > 0 ? (
+              {design.estimatedTotal !== undefined &&
+              design.estimatedTotal > 0 ? (
                 <span className="block font-medium text-card-foreground">
                   Est.{' '}
                   {formatRegionalCurrency(

@@ -166,13 +166,10 @@ export const generate = internalAction({
               kind: 'success',
               title: source.title,
               summary: `Requested changes: ${input.refinement.request}`,
-              estimatedTotal: 0,
               finalImageStorageId,
               finalImageMediaType: image.mediaType,
               imageAlt: `Refined interior: ${input.refinement.request.slice(0, 400)}`,
-              warnings: [
-                'This iteration’s total cost has not been independently verified.',
-              ],
+              warnings: [],
             },
           },
         );

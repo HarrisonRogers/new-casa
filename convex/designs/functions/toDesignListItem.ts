@@ -17,7 +17,8 @@ export async function toDesignListItem(ctx: QueryCtx, design: Doc<'designs'>) {
       : null,
     imageUrl: await ctx.storage.getUrl(design.finalImageStorageId),
     imageAlt: design.imageAlt,
-    estimatedTotal: design.estimatedTotal,
+    // Older refinements may still contain a placeholder or inherited estimate.
+    estimatedTotal: design.rootDesignId ? undefined : design.estimatedTotal,
     currency: design.currency,
     updatedAt: design.updatedAt,
     rootDesignId: design.rootDesignId,
