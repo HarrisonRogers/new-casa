@@ -148,6 +148,8 @@ function SavedDesignDetails({
                   <DesignActionsMenu
                     designId={design._id}
                     designTitle={design.title}
+                    imageUrl={design.imageUrl}
+                    imageMediaType={design.imageMediaType}
                     onDeleted={() => {
                       void navigate({
                         to: '/dashboard/my-designs',

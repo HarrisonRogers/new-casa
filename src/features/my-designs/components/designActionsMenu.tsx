@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Clapperboard, Ellipsis, Trash2 } from 'lucide-react';
+import { Clapperboard, Download, Ellipsis, Trash2 } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 
 import type { Id } from '../../../../convex/_generated/dataModel';
 import { buttonVariants } from '@/components/ui/button';
+import { getImageFileExtension } from '@/lib/imageFile';
 import { cn } from '@/lib/utils';
 import { DesignDeleteDialog } from './designDeleteDialog';
 
@@ -12,6 +13,8 @@ type DesignActionsMenuProps = {
   className?: string;
   designId: Id<'designs'>;
   designTitle: string;
+  imageUrl: string | null;
+  imageMediaType?: Parameters<typeof getImageFileExtension>[0];
   onDeleted?: () => void;
 };
 
@@ -19,6 +22,8 @@ export function DesignActionsMenu({
   className,
   designId,
   designTitle,
+  imageUrl,
+  imageMediaType,
   onDeleted,
 }: DesignActionsMenuProps) {
   const navigate = useNavigate();
@@ -51,6 +56,24 @@ export function DesignActionsMenu({
             <DropdownMenu.Label className="px-2.5 py-1.5 text-xs font-semibold text-muted-foreground">
               Design settings
             </DropdownMenu.Label>
+
+            <DropdownMenu.Item
+              asChild
+              disabled={!imageUrl}
+              className="flex cursor-default select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+            >
+              <a
+                download={
+                  imageMediaType
+                    ? `${designTitle}.${getImageFileExtension(imageMediaType)}`
+                    : designTitle
+                }
+                href={imageUrl ?? undefined}
+              >
+                <Download aria-hidden="true" className="size-4 shrink-0" />
+                Download design
+              </a>
+            </DropdownMenu.Item>
 
             <DropdownMenu.Item
               className="flex cursor-default select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium outline-none transition-colors focus:bg-accent focus:text-accent-foreground"

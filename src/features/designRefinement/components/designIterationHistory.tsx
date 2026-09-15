@@ -25,7 +25,6 @@ export function DesignIterationHistory({
     {
       _id: originalDesign._id,
       versionNumber: 1,
-      request: 'Original design',
       imageUrl: originalDesign.imageUrl,
     },
     ...[...results].reverse(),
@@ -54,7 +53,6 @@ export function DesignIterationHistory({
             type="button"
             onClick={() => onSelectVersion(iteration._id)}
             aria-pressed={iteration._id === selectedDesignId}
-            title={iteration.request}
             className={cn(
               'group w-36 shrink-0 text-left rounded-xl border p-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
               iteration._id === selectedDesignId
@@ -81,12 +79,9 @@ export function DesignIterationHistory({
                 </span>
               )}
             </div>
-            <p className="px-1 pt-2 text-xs font-semibold">
+            <p className="px-1 pb-1 pt-2 text-xs font-semibold">
               Version {iteration.versionNumber}
               {iteration.versionNumber === 1 ? ' · Original' : ''}
-            </p>
-            <p className="line-clamp-2 px-1 pb-1 pt-1 text-xs leading-4 text-muted-foreground">
-              {iteration.request}
             </p>
           </button>
         ))}

@@ -109,6 +109,7 @@ export function DesignCard({ design, flythrough }: DesignCardProps) {
         className="absolute top-3 right-3 z-20"
         designId={design._id}
         designTitle={design.title}
+        imageUrl={design.imageUrl}
       />
     </motion.article>
   );
