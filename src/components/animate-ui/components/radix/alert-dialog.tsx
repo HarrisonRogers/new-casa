@@ -42,6 +42,9 @@ function AlertDialogOverlay({ className, ...props }: AlertDialogOverlayProps) {
   return (
     <AlertDialogOverlayPrimitive
       className={cn('fixed inset-0 z-50 bg-black/50', className)}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
       {...props}
     />
   );
@@ -54,6 +57,10 @@ function AlertDialogContent({ className, ...props }: AlertDialogContentProps) {
     <AlertDialogPortalPrimitive>
       <AlertDialogOverlay />
       <AlertDialogContentPrimitive
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        transition={{ type: 'tween', duration: 0.15, ease: 'easeOut' }}
         className={cn(
           'bg-background fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg sm:max-w-lg',
           className,
