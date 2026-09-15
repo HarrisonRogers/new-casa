@@ -532,6 +532,7 @@ function SidebarMenuButton({
 
   const button = (
     <HighlightItem
+      className="w-full"
       activeClassName={sidebarMenuButtonActiveVariants({ variant })}
     >
       <Comp
