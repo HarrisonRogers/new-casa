@@ -1,3 +1,4 @@
+import type { DesignCategory } from '../../../shared/designCategory';
 import { withTimeout } from '@/lib/withTimeout';
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
@@ -23,8 +24,10 @@ export function styleErrorMessage(error: unknown, fallback: string) {
 }
 
 export function useInspirationAnalysis({
+  category,
   userId,
 }: {
+  category?: DesignCategory;
   userId: Id<'users'>;
 }) {
   const analyze = useAction(
@@ -100,7 +103,7 @@ export function useInspirationAnalysis({
       // A local deadline also covers connection loss before the server starts.
       // Late results are never applied or saved after timeout/unmount.
       const result = await withTimeout(
-        analyze({ imageDataUrl: sessionImage.image }),
+        analyze({ imageDataUrl: sessionImage.image, category }),
         inspirationAnalysisTimeoutMs + 10_000,
         'Analysis timed out. Your image is still here; try again.',
       );

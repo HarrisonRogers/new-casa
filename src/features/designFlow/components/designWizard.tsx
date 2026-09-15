@@ -6,11 +6,14 @@ import { useAction, useMutation, useQuery } from 'convex/react';
 
 import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
+import type { DesignCategory } from '../../../../shared/designCategory';
+import { presentCustomStyle } from '@/features/customStyles/stylePresentation';
 import { defaultCountry } from '../../../../shared/countries';
 import Stepper, { Step } from '@/components/stepper';
 import { PageHeading } from '@/features/dashboard/components/pageHeading';
 import {
   designFlowDefaultValues,
+  getDesignBrief,
   designFlowFormSchema,
   designFlowSchema,
 } from '@/features/designFlow/designFlowSchema';
@@ -25,6 +28,7 @@ import {
   getErrorMessage,
   getSubmitErrorMessage,
 } from '@/lib/formError';
+import { DesignCategoryStep } from './designCategoryStep';
 import { DesignDetailsStep } from './designDetailsStep';
 import { RoomPhotoStep } from './roomPhotoStep';
 import { StyleBriefStep } from './styleBriefStep';
@@ -84,9 +88,6 @@ export function DesignWizard() {
   const startDesignJob = useMutation(
     api.designJobs.mutations.startDesignJob.start,
   );
-  const updateDesignPreferences = useMutation(
-    api.users.mutations.updateDesignPreferences.update,
-  );
   const validatedPhotoIdRef = useRef<string | undefined>(undefined);
   const form = useForm({
     defaultValues: designFlowDefaultValues,
@@ -94,28 +95,15 @@ export function DesignWizard() {
       onSubmit: designFlowFormSchema,
     },
     onSubmit: async ({ value, formApi }) => {
-      const request = designFlowSchema.parse(value);
-      const region = currentUser?.country ?? defaultCountry;
+      const { photo: requestPhoto, ...request } =
+        designFlowFormSchema.parse(value);
+      const designRequest = {
+        ...request,
+        region: currentUser?.country ?? defaultCountry,
+      };
 
       try {
-        if (
-          currentUser?.changeFlexibility &&
-          currentUser.averageRoomBudget !== request.budget
-        ) {
-          await updateDesignPreferences({
-            country: region,
-            averageRoomBudget: request.budget,
-            changeFlexibility: currentUser.changeFlexibility,
-          });
-        }
-
-        const uploadPreparation = await prepareDesignUpload({
-          brief: request.brief,
-          region,
-          budget: request.budget,
-          styleName: request.styleName,
-          customStyleId: request.customStyleId,
-        });
+        const uploadPreparation = await prepareDesignUpload(designRequest);
 
         if (uploadPreparation.kind === 'active') {
           await navigateToDesignJob(navigate, uploadPreparation.designJobId);
@@ -128,18 +116,14 @@ export function DesignWizard() {
           sessionClaims?.aud === 'convex' ? {} : { template: 'convex' },
         );
         if (!token)
-          throw new Error('Sign in again before uploading your room photo.');
+          throw new Error('Sign in again before uploading your space photo.');
         const originalImageStorageId = await uploadRoomPhoto(
           uploadPreparation.uploadUrl,
-          request.photo,
+          requestPhoto,
           token,
         );
         const designJobId = await startDesignJob({
-          brief: request.brief,
-          region,
-          budget: request.budget,
-          styleName: request.styleName,
-          customStyleId: request.customStyleId,
+          ...designRequest,
           originalImageStorageId,
         });
 
@@ -159,11 +143,17 @@ export function DesignWizard() {
   useEffect(() => {
     if (!initialStyle || appliedStyle.current === initialStyle._id) return;
     appliedStyle.current = initialStyle._id;
-    form.setFieldValue('customStyleId', initialStyle._id);
-    form.setFieldValue('selectedStyleKey', `custom:${initialStyle._id}`);
-    form.setFieldValue('styleName', initialStyle.name);
-    form.setFieldValue('brief', initialStyle.prompt);
+    form.setFieldValue('selectedStyle', presentCustomStyle(initialStyle));
   }, [initialStyle, form]);
+
+  const changeCategory = (category: DesignCategory) => {
+    if (form.getFieldValue('category') === category) return;
+    form.setFieldValue('category', category);
+    // Custom aesthetics can cross categories; changing a preset never discards notes.
+    if (form.getFieldValue('selectedStyle')?.source === 'preset') {
+      form.setFieldValue('selectedStyle', null);
+    }
+  };
 
   const validateSelectedPhoto = async ({
     value,
@@ -191,10 +181,13 @@ export function DesignWizard() {
 
       if (isValidationCancelled(signal)) return;
 
+      if (form.getFieldValue('photo')?.id !== value.id) return;
+
       if (!result.isValid) {
         return getRoomPhotoValidationError(result.reasonCode);
       }
 
+      changeCategory(result.category);
       validatedPhotoIdRef.current = value.id;
     } catch {
       if (isValidationCancelled(signal)) return;
@@ -207,6 +200,14 @@ export function DesignWizard() {
 
   useEffect(() => {
     if (!currentUser) return;
+
+    if (!form.getFieldMeta('changeFlexibility')?.isDirty) {
+      form.setFieldValue(
+        'changeFlexibility',
+        currentUser.changeFlexibility ?? 'styling-only',
+        { dontUpdateMeta: true, dontValidate: true },
+      );
+    }
 
     if (!form.getFieldMeta('budget')?.isDirty) {
       form.setFieldValue('budget', currentUser.averageRoomBudget ?? 1200, {
@@ -231,10 +232,11 @@ export function DesignWizard() {
         <form.Subscribe
           selector={(state) =>
             [
+              state.values.changeFlexibility,
+              state.values.category,
               state.values.photo,
               state.values.brief,
-              state.values.styleName,
-              state.values.selectedStyleKey,
+              state.values.selectedStyle,
               state.values.budget,
               state.values.isPhotoValidating,
               state.isSubmitting,
@@ -244,10 +246,11 @@ export function DesignWizard() {
           }
         >
           {([
+            changeFlexibility,
+            category,
             photo,
             brief,
-            styleName,
-            selectedStyleKey,
+            selectedStyle,
             budget,
             isPhotoValidating,
             isSubmitting,
@@ -261,8 +264,12 @@ export function DesignWizard() {
                   photo !== null &&
                   (!getErrorMessage(photoValidationError) ||
                     photoValidationError instanceof Error)) ||
-                (currentStep === 2 && brief.trim().length > 0) ||
-                (currentStep === 3 && isValidBudget(budget))
+                currentStep === 2 ||
+                (currentStep === 3 &&
+                  designFlowSchema.shape.brief.safeParse(
+                    getDesignBrief(selectedStyle, brief),
+                  ).success) ||
+                (currentStep === 4 && isValidBudget(budget))
               }
               className="justify-start"
               completeButtonText="Generate design"
@@ -346,31 +353,35 @@ export function DesignWizard() {
                 </form.Field>
               </Step>
               <Step className="lg:px-0">
+                <form.Field name="category">
+                  {(field) => (
+                    <DesignCategoryStep
+                      category={field.state.value}
+                      onChange={changeCategory}
+                    />
+                  )}
+                </form.Field>
+              </Step>
+              <Step className="lg:px-0">
                 <StyleBriefStep
+                  category={category}
                   brief={brief}
-                  styleName={styleName}
-                  selectedStyleKey={selectedStyleKey}
+                  selectedStyle={selectedStyle}
                   onBriefChange={(nextBrief) =>
                     form.setFieldValue('brief', nextBrief)
                   }
-                  onStyleChange={(style) => {
-                    form.setFieldValue(
-                      'selectedStyleKey',
-                      `${style.source}:${style.id}`,
-                    );
-                    form.setFieldValue(
-                      'customStyleId',
-                      style.source === 'custom'
-                        ? style.customStyleId
-                        : undefined,
-                    );
-                    form.setFieldValue('styleName', style.name);
-                    form.setFieldValue('brief', style.prompt);
-                  }}
+                  onStyleChange={(style) =>
+                    form.setFieldValue('selectedStyle', style)
+                  }
                 />
               </Step>
               <Step className="lg:px-0">
                 <DesignDetailsStep
+                  category={category}
+                  changeFlexibility={changeFlexibility}
+                  onChangeFlexibility={(value) =>
+                    form.setFieldValue('changeFlexibility', value)
+                  }
                   budget={budget}
                   country={currentUser?.country ?? defaultCountry}
                   onBudgetChange={(nextBudget) =>

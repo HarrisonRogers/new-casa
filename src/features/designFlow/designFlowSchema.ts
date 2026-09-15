@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { changeFlexibilitySchema } from '../../../shared/changeFlexibility';
+import { styleSelectionSchema } from '@/features/customStyles/stylePresentation';
+import type { StyleSelection } from '@/features/customStyles/stylePresentation';
+import { designCategorySchema } from '../../../shared/designCategory';
 import type { Id } from '../../../convex/_generated/dataModel';
 
 import {
@@ -16,11 +20,13 @@ const roomPhotoSchema = z.object({
 });
 
 export const designFlowSchema = z.object({
+  category: designCategorySchema,
+  changeFlexibility: changeFlexibilitySchema,
   photo: z.union([roomPhotoSchema, z.null()]).transform((value, context) => {
     if (value === null) {
       context.addIssue({
         code: 'custom',
-        message: 'Upload a clear room photo.',
+        message: 'Upload a clear space photo.',
       });
       return z.NEVER;
     }
@@ -30,7 +36,7 @@ export const designFlowSchema = z.object({
   brief: z
     .string()
     .trim()
-    .min(1, 'Describe how you want the room to feel.')
+    .min(1, 'Describe how you want the space to feel.')
     .max(4_000, 'Keep your design brief under 4,000 characters.'),
   customStyleId: z
     .custom<Id<'customStyles'>>(
@@ -45,7 +51,7 @@ export const designFlowSchema = z.object({
       if (value === null) {
         context.addIssue({
           code: 'custom',
-          message: 'Enter your room budget.',
+          message: 'Enter your space budget.',
         });
         return z.NEVER;
       }
@@ -57,19 +63,44 @@ export const designFlowSchema = z.object({
     ),
 });
 
-export const designFlowFormSchema = designFlowSchema.extend({
-  isPhotoValidating: z.boolean(),
-  selectedStyleKey: z.string().optional(),
-});
+/** Keep the chosen style separate from notes; compose the API brief only at submission. */
+export function getDesignBrief(style: StyleSelection | null, brief: string) {
+  return [style?.prompt, brief.trim()].filter(Boolean).join('\n\n');
+}
+
+export const designFlowFormSchema = designFlowSchema
+  .omit({ brief: true, styleName: true, customStyleId: true })
+  .extend({
+    brief: z.string(),
+    selectedStyle: styleSelectionSchema.nullable(),
+    isPhotoValidating: z.boolean(),
+  })
+  .transform(
+    ({
+      selectedStyle,
+      brief,
+      isPhotoValidating,
+      ...request
+    }): z.input<typeof designFlowSchema> => ({
+      ...request,
+      brief: getDesignBrief(selectedStyle, brief),
+      styleName: selectedStyle?.name,
+      customStyleId:
+        selectedStyle?.source === 'custom'
+          ? selectedStyle.customStyleId
+          : undefined,
+    }),
+  )
+  .pipe(designFlowSchema);
 
 export type DesignFlowFormValues = z.input<typeof designFlowFormSchema>;
 
 export const designFlowDefaultValues: DesignFlowFormValues = {
   photo: null,
+  category: 'interior',
+  changeFlexibility: 'styling-only',
   brief: '',
-  styleName: undefined,
-  customStyleId: undefined,
-  selectedStyleKey: undefined,
+  selectedStyle: null,
   budget: 1200,
   isPhotoValidating: false,
 };

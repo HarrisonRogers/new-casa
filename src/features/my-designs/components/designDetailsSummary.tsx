@@ -1,3 +1,7 @@
+import {
+  designCategoryLabels,
+  getDesignCategory,
+} from '../../../../shared/designCategory';
 import { CalendarDays, MapPin, Palette, ReceiptText } from 'lucide-react';
 import type { DesignDetail } from '../../../../convex/designs/validators/design';
 import { StylePreview } from '@/features/customStyles/components/stylePreview';
@@ -54,7 +58,7 @@ export function DesignDetailsSummary({ design }: { design: DesignDetail }) {
           </p>
           {design.budget !== null ? (
             <div className="mt-4 border-t border-primary/15 pt-4 text-sm">
-              <span className="text-muted-foreground">Room budget</span>
+              <span className="text-muted-foreground">Space budget</span>
               <span className="float-right font-semibold text-foreground">
                 {formatRegionalCurrency(design.budget, design.currency, {
                   maximumFractionDigits: 0,
@@ -68,6 +72,11 @@ export function DesignDetailsSummary({ design }: { design: DesignDetail }) {
       <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
         <h2 className="font-heading text-lg font-semibold">Design details</h2>
         <dl className="mt-4 divide-y divide-border/70 text-sm">
+          <DesignFact
+            icon={<MapPin />}
+            label="Space"
+            value={designCategoryLabels[getDesignCategory(design.category)]}
+          />
           <DesignFact
             icon={<Palette />}
             label="Style"

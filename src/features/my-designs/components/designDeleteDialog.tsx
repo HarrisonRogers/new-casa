@@ -128,7 +128,7 @@ export function DesignDeleteDialog({
             <AlertDialogDescription className="leading-6">
               This permanently deletes the entire design containing “
               {designTitle}”, including the original version, all refinements,
-              their images, the uploaded room photo, and any flythrough videos.
+              their images, the uploaded space photo, and any flythrough videos.
               This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

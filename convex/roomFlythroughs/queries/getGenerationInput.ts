@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { designCategoryValidator } from '../../schema/shared';
 
 import { internalQuery } from '../../_generated/server';
 import { getFlythroughModel } from '../../designJobs/functions/designAiConfiguration';
@@ -10,6 +11,7 @@ import {
 
 const generationInputValidator = v.object({
   status: flythroughStatusValidator,
+  category: designCategoryValidator,
   cameraPath: flythroughCameraPathValidator,
   duration: v.number(),
   designTitle: v.string(),
@@ -45,6 +47,7 @@ export const get = internalQuery({
 
     return {
       status: flythrough.status,
+      category: design.category ?? 'interior',
       cameraPath: flythrough.cameraPath,
       duration: flythrough.duration,
       designTitle: design.title,

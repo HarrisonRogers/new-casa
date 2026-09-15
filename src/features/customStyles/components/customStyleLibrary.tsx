@@ -1,3 +1,4 @@
+import type { DesignCategory } from '../../../../shared/designCategory';
 import { useEffect, useState } from 'react';
 import { convexQuery } from '@convex-dev/react-query';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
@@ -13,10 +14,12 @@ import { CustomStyleSkeleton } from './customStyleSkeleton';
 import { StyleCreator } from './styleCreator';
 
 export function CustomStyleLibrary({
+  category,
   compact,
   selectedId,
   onUse,
 }: {
+  category?: DesignCategory;
   compact?: boolean;
   selectedId?: string;
   onUse: (style: Doc<'customStyles'>) => void;
@@ -115,7 +118,8 @@ export function CustomStyleLibrary({
           </>
         ) : results.length === 0 ? (
           <p className="col-span-full rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
-            Turn an interior photo or moodboard into your first custom style.
+            Turn an indoor or outdoor photo or moodboard into your first custom
+            style.
           </p>
         ) : (
           results.map((style) => (
@@ -133,6 +137,7 @@ export function CustomStyleLibrary({
       </div>
       {creating && (
         <StyleCreator
+          category={category}
           userId={userId}
           onClose={() => setCreating(false)}
           onSaved={(styleId, warning) => {

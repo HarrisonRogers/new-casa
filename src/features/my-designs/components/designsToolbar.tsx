@@ -1,3 +1,8 @@
+import {
+  designCategories,
+  designCategoryLabels,
+} from '../../../../shared/designCategory';
+import type { DesignCategory } from '../../../../shared/designCategory';
 import { Search } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
@@ -12,7 +17,9 @@ import { designSortOptions, isDesignSort } from '../myDesignsTypes';
 import type { DesignSort } from '../myDesignsTypes';
 
 type DesignsToolbarProps = {
-  resultCount: number;
+  category?: DesignCategory;
+  onCategoryChange: (category?: DesignCategory) => void;
+  resultCount?: number;
   search: string;
   sort: DesignSort;
   onSearchChange: (value: string) => void;
@@ -20,6 +27,8 @@ type DesignsToolbarProps = {
 };
 
 export function DesignsToolbar({
+  category,
+  onCategoryChange,
   resultCount,
   search,
   sort,
@@ -28,6 +37,23 @@ export function DesignsToolbar({
 }: DesignsToolbarProps) {
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div
+        role="group"
+        aria-label="Filter designs by category"
+        className="flex gap-1 rounded-xl border bg-card p-1"
+      >
+        {[undefined, ...designCategories].map((value) => (
+          <button
+            key={value ?? 'all'}
+            type="button"
+            aria-pressed={category === value}
+            onClick={() => onCategoryChange(value)}
+            className={`rounded-lg px-3 py-2 text-xs font-medium ${category === value ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
+          >
+            {value ? designCategoryLabels[value] : 'All'}
+          </button>
+        ))}
+      </div>
       <label className="relative block w-full lg:max-w-md">
         <span className="sr-only">Search designs</span>
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -42,7 +68,9 @@ export function DesignsToolbar({
 
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-auto text-xs text-muted-foreground lg:mr-1">
-          {resultCount} {resultCount === 1 ? 'design' : 'designs'}
+          {resultCount === undefined
+            ? '— designs'
+            : `${resultCount} ${resultCount === 1 ? 'design' : 'designs'}`}
         </span>
 
         <Select

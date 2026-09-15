@@ -179,6 +179,7 @@ export const finish = internalMutation({
       .unique();
     const designResult = {
       userId: job.userId,
+      category: source?.category ?? job.category ?? 'interior',
       title: args.result.title,
       concept: job.brief,
       summary: args.result.summary,
@@ -217,7 +218,7 @@ export const finish = internalMutation({
     } else {
       designId = await ctx.db.insert('designs', designResult);
       if (root) {
-        // Keep the finished room near the top and unread until this exact image
+        // Keep the finished space near the top and unread until this exact image
         // is viewed. Store activity separately from the library's design order.
         await ctx.db.patch(root._id, {
           refinementCount: (root.refinementCount ?? 0) + 1,

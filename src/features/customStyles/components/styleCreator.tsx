@@ -1,3 +1,4 @@
+import type { DesignCategory } from '../../../../shared/designCategory';
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
@@ -21,16 +22,18 @@ import { InspirationUpload } from './inspirationUpload';
 import { StyleDialog } from './styleDialog';
 
 export function StyleCreator({
+  category,
   userId,
   onClose,
   onSaved,
 }: {
+  category?: DesignCategory;
   userId: Id<'users'>;
   onClose: () => void;
   onSaved: (styleId: Id<'customStyles'>, warning?: string) => void;
 }) {
   const save = useMutation(api.customStyles.mutations.saveStyle.save);
-  const analysis = useInspirationAnalysis({ userId });
+  const analysis = useInspirationAnalysis({ userId, category });
   const [open, setOpen] = useState(true);
   const afterClose = useRef<(() => void) | null>(null);
   const [saveError, setSaveError] = useState<string>();

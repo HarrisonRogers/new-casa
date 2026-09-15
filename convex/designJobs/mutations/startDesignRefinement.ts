@@ -6,9 +6,10 @@ import { requireDesignRoot } from '../../designs/functions/requireDesignRoot';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import { findActiveDesignJob } from '../functions/findActiveDesignJob';
 import { scheduleRefinement } from '../functions/scheduleRefinement';
+import { getDesignJobChangeFlexibility } from '../functions/getDesignJobChangeFlexibility';
 
-/** Reuses a saved, owned image and snapshots the editing context. The room's
- * active-edit check and insert are atomic, without blocking a new room generation. */
+/** Reuses a saved, owned image and snapshots the editing context. The space's
+ * active-edit check and insert are atomic, without blocking a new space generation. */
 export const start = mutation({
   args: { designId: v.id('designs'), request: v.string() },
   returns: v.id('designJobs'),
@@ -28,7 +29,7 @@ export const start = mutation({
       )
         return active._id;
       throw new ConvexError(
-        'Wait for this room’s current edit to finish before starting another edit.',
+        'Wait for this space’s current edit to finish before starting another edit.',
       );
     }
 
@@ -47,13 +48,18 @@ export const start = mutation({
     const budget = previousJob?.budget ?? user.averageRoomBudget;
     if (!budget)
       throw new ConvexError(
-        'Set your room budget in design preferences before editing this design.',
+        'Set your space budget in design preferences before editing this design.',
       );
 
     const updatedAt = Date.now();
     const jobId = await ctx.db.insert('designJobs', {
       userId: user._id,
       status: 'running',
+      category: source.category ?? 'interior',
+      changeFlexibility: getDesignJobChangeFlexibility(
+        previousJob,
+        user.changeFlexibility,
+      ),
       brief: source.concept,
       region: source.region,
       budget,
@@ -65,7 +71,6 @@ export const start = mutation({
         sourceDesignId: source._id,
         rootDesignId,
         request,
-        changeFlexibility: user.changeFlexibility ?? 'styling-only',
       },
       updatedAt,
     });

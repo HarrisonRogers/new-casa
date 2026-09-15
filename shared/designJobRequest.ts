@@ -26,6 +26,6 @@ export function validateDesignJobRequest(args: {
     args.budget < minimumBudget ||
     args.budget > maximumBudget
   ) {
-    throw new Error('The room budget is outside the supported range');
+    throw new Error('The space budget is outside the supported range');
   }
 }

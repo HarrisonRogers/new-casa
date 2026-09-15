@@ -2,14 +2,15 @@ import { defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
 import { customStyleReferenceFields } from './customStyles';
-import { countryValidator } from './shared';
+import { countryValidator, designCategoryValidator } from './shared';
 import { changeFlexibilityValidator } from './users';
 
 export const refinementValidator = v.object({
   sourceDesignId: v.id('designs'),
   rootDesignId: v.id('designs'),
   request: v.string(),
-  changeFlexibility: changeFlexibilityValidator,
+  // Legacy snapshots only; new refinements use the job-level field.
+  changeFlexibility: v.optional(changeFlexibilityValidator),
 });
 
 export const designJobStatusValidator = v.union(
@@ -21,8 +22,10 @@ export const designJobStatusValidator = v.union(
 export const designJobFailureCodeValidator = v.literal('invalidRoomPhoto');
 
 export const designJobs = defineTable({
+  category: v.optional(designCategoryValidator),
   userId: v.id('users'),
   status: designJobStatusValidator,
+  changeFlexibility: v.optional(changeFlexibilityValidator),
   brief: v.string(),
   region: countryValidator,
   budget: v.number(),

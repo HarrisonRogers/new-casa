@@ -15,7 +15,7 @@ export const expire = internalMutation({
       status: 'failed',
       errorMessage: job.refinement
         ? 'This edit took too long. Your request and previous versions are saved; please try again.'
-        : 'This design took too long. Your room photo is saved, so you can try again.',
+        : 'This design took too long. Your space photo is saved, so you can try again.',
       updatedAt: Date.now(),
     });
     await clearActiveDesignJob(ctx, job.userId, job._id);
