@@ -12,6 +12,7 @@ import { useMutation } from 'convex/react';
 import { api } from '../../../../convex/_generated/api';
 import type { Doc, Id } from '../../../../convex/_generated/dataModel';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
 import { Tabs } from '@/components/animate-ui/components/base/tabs';
 import { DesignCategoryTabs } from '@/components/designCategoryTabs';
 import { FadeTabsPanel, FadeTabsPanels } from '@/components/ui/fadeTabs';
@@ -180,12 +181,15 @@ export function CustomStyleLibrary({
           onSaved={(styleId, warning) => {
             setCreating(false);
             setCreatedStyleId(styleId);
-            setMessage(
-              warning ??
+            toast.add({
+              title: 'Style saved',
+              description:
+                warning ??
                 (compact
                   ? 'Your style is ready and selected for this design.'
                   : 'Your style is ready to use in New Design.'),
-            );
+              type: warning ? 'warning' : 'success',
+            });
           }}
         />
       )}
