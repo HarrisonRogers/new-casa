@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite';
 import { devtools } from '@tanstack/devtools-vite';
 
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
@@ -18,9 +19,17 @@ const config = defineConfig({
   },
   plugins: [
     devtools(),
-    nitro({ traceDeps: ['react'], rollupConfig: { external: [/^@sentry\//] } }),
+    nitro({
+      traceDeps: ['react', '@sentry/tanstackstart-react'],
+      rollupConfig: { external: [/^@sentry\//] },
+    }),
     tailwindcss(),
     tanstackStart(),
+    sentryTanstackStart({
+      org: 'newcasa-ai',
+      project: 'javascript-tanstackstart-react',
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+    }),
     viteReact(),
   ],
 });
