@@ -7,6 +7,7 @@ import { useAction, useMutation, useQuery } from 'convex/react';
 import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
 import type { DesignCategory } from '../../../../shared/designCategory';
+import { getDesignCategory } from '../../../../shared/designCategory';
 import { presentCustomStyle } from '@/features/customStyles/stylePresentation';
 import { defaultCountry } from '../../../../shared/countries';
 import Stepper, { Step } from '@/components/stepper';
@@ -143,6 +144,7 @@ export function DesignWizard() {
   useEffect(() => {
     if (!initialStyle || appliedStyle.current === initialStyle._id) return;
     appliedStyle.current = initialStyle._id;
+    form.setFieldValue('category', getDesignCategory(initialStyle.category));
     form.setFieldValue('selectedStyle', presentCustomStyle(initialStyle));
   }, [initialStyle, form]);
 

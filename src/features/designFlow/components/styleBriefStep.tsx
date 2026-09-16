@@ -7,10 +7,9 @@ import { useEffect, useState } from 'react';
 import {
   Tabs,
   TabsList,
-  TabsPanel,
-  TabsPanels,
   TabsTab,
 } from '@/components/animate-ui/components/base/tabs';
+import { FadeTabsPanel, FadeTabsPanels } from '@/components/ui/fadeTabs';
 import { Button } from '@/components/ui/button';
 import { getDesignBrief } from '../designFlowSchema';
 import { Textarea } from '@/components/ui/textarea';
@@ -103,9 +102,9 @@ export function StyleBriefStep({
             My styles
           </TabsTab>
         </TabsList>
-        <TabsPanels className="mt-2">
+        <FadeTabsPanels className="mt-2">
           {styleCategories.map((category) => (
-            <TabsPanel key={category.id} value={category.id}>
+            <FadeTabsPanel key={category.id} value={category.id}>
               <p className="mb-3 text-xs text-muted-foreground">
                 {category.description}
               </p>
@@ -126,9 +125,9 @@ export function StyleBriefStep({
                     />
                   ))}
               </div>
-            </TabsPanel>
+            </FadeTabsPanel>
           ))}
-          <TabsPanel value="my-styles">
+          <FadeTabsPanel value="my-styles">
             <CustomStyleLibrary
               compact
               category={designCategory}
@@ -139,8 +138,8 @@ export function StyleBriefStep({
               }
               onUse={(style) => onStyleChange(presentCustomStyle(style))}
             />
-          </TabsPanel>
-        </TabsPanels>
+          </FadeTabsPanel>
+        </FadeTabsPanels>
       </Tabs>
 
       <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">

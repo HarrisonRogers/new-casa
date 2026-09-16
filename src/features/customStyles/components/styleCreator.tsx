@@ -1,4 +1,8 @@
 import type { DesignCategory } from '../../../../shared/designCategory';
+import {
+  designCategoryLabels,
+  getDesignCategory,
+} from '../../../../shared/designCategory';
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
@@ -125,7 +129,9 @@ export function StyleCreator({
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <DialogTitle className="font-heading text-2xl font-semibold">
-            Create from image
+            Create an{' '}
+            {designCategoryLabels[getDesignCategory(category)].toLowerCase()}{' '}
+            style
           </DialogTitle>
           <DialogDescription className="mt-1 text-sm text-muted-foreground">
             AI will choose the colours, materials and lighting from your

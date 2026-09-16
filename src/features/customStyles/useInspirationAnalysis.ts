@@ -1,4 +1,5 @@
 import type { DesignCategory } from '../../../shared/designCategory';
+import { getDesignCategory } from '../../../shared/designCategory';
 import { withTimeout } from '@/lib/withTimeout';
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
@@ -49,7 +50,15 @@ export function useInspirationAnalysis({
 
   useEffect(() => {
     try {
-      setSessionImage(readSessionImage(userId, 'draft'));
+      const draft = readSessionImage(userId, 'draft');
+      setSessionImage(
+        draft &&
+          getDesignCategory(
+            draft.completedStyle?.category ?? draft.category,
+          ) === getDesignCategory(category)
+          ? draft
+          : null,
+      );
     } catch (caught) {
       setError(
         styleErrorMessage(caught, 'Choose your inspiration image again.'),
@@ -59,7 +68,7 @@ export function useInspirationAnalysis({
       request.current++;
       busy.current = false;
     };
-  }, [userId]);
+  }, [userId, category]);
 
   async function chooseImage(file: File) {
     if (busy.current) return;
@@ -75,6 +84,7 @@ export function useInspirationAnalysis({
       );
       if (current !== request.current) return;
       const next = {
+        category,
         image,
         saveKey: crypto.randomUUID(),
       };

@@ -1,10 +1,8 @@
-import {
-  designCategories,
-  designCategoryLabels,
-} from '../../../../shared/designCategory';
 import type { DesignCategory } from '../../../../shared/designCategory';
 import { Search } from 'lucide-react';
 
+import { Tabs } from '@/components/animate-ui/components/base/tabs';
+import { DesignCategoryTabs } from '@/components/designCategoryTabs';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -37,23 +35,22 @@ export function DesignsToolbar({
 }: DesignsToolbarProps) {
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div
-        role="group"
-        aria-label="Filter designs by category"
-        className="flex gap-1 rounded-xl border bg-card p-1"
+      <Tabs
+        value={category ?? 'all'}
+        onValueChange={(value) => {
+          if (value === 'all') {
+            onCategoryChange(undefined);
+          } else if (value === 'interior' || value === 'exterior') {
+            onCategoryChange(value);
+          }
+        }}
       >
-        {[undefined, ...designCategories].map((value) => (
-          <button
-            key={value ?? 'all'}
-            type="button"
-            aria-pressed={category === value}
-            onClick={() => onCategoryChange(value)}
-            className={`rounded-lg px-3 py-2 text-xs font-medium ${category === value ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
-          >
-            {value ? designCategoryLabels[value] : 'All'}
-          </button>
-        ))}
-      </div>
+        <DesignCategoryTabs
+          ariaLabel="Filter designs by category"
+          includeAll
+          className="sm:w-full lg:w-fit"
+        />
+      </Tabs>
       <label className="relative block w-full lg:max-w-md">
         <span className="sr-only">Search designs</span>
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
