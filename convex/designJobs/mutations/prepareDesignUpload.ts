@@ -1,9 +1,10 @@
 import { v } from 'convex/values';
+import { changeFlexibilityValidator } from '../../schema/users';
 
 import { resolveStyleSnapshot } from '../../customStyles/functions/resolveStyleSnapshot';
 import { validateDesignJobRequest } from '../../../shared/designJobRequest';
 import { env, mutation } from '../../_generated/server';
-import { countryValidator } from '../../schema/shared';
+import { countryValidator, designCategoryValidator } from '../../schema/shared';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import {
   findActiveDesignJob,
@@ -13,6 +14,8 @@ import {
 /** Validates the design request and returns either the user's active job or the authenticated upload endpoint. */
 export const prepare = mutation({
   args: {
+    category: v.optional(designCategoryValidator),
+    changeFlexibility: v.optional(changeFlexibilityValidator),
     brief: v.string(),
     region: countryValidator,
     budget: v.number(),

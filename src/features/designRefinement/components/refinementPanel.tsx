@@ -20,7 +20,7 @@ export function RefinementPanel({
   editor: DesignRefinementEditor;
 }) {
   const isMobile = useIsMobile();
-  const description = 'Refine this version of your room with a few changes.';
+  const description = 'Refine this version of your space with a few changes.';
   if (isMobile)
     return (
       <Sheet open={editor.isOpen} onOpenChange={editor.setIsOpen}>

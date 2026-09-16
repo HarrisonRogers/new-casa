@@ -29,7 +29,7 @@ export async function renderRoomImage(text: string, images: Uint8Array[]) {
     bytes.byteLength > 12 * 1024 * 1024 ||
     !matchesImageMediaType(bytes, mediaType)
   ) {
-    throw new Error('The generated room image was invalid');
+    throw new Error('The generated space image was invalid');
   }
   return { bytes, mediaType };
 }

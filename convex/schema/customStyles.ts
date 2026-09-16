@@ -1,5 +1,6 @@
 import { defineTable } from 'convex/server';
 import { v } from 'convex/values';
+import { designCategoryValidator } from './shared';
 
 const paletteValidator = v.array(
   v.object({
@@ -13,6 +14,7 @@ const paletteValidator = v.array(
   }),
 );
 export const customStyleContentValidator = v.object({
+  category: v.optional(designCategoryValidator),
   name: v.string(),
   description: v.string(),
   palette: paletteValidator,

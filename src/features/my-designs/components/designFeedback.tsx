@@ -187,8 +187,8 @@ export function DesignFeedback() {
                         }
                         placeholder={
                           isNegativeFeedback
-                            ? "For example, the colours don't suit my room…"
-                            : 'For example, the colours and layout feel right for my room…'
+                            ? "For example, the colours don't suit my space…"
+                            : 'For example, the colours and layout feel right for my space…'
                         }
                         rows={5}
                         value={field.state.value}

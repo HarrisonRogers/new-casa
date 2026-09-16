@@ -41,9 +41,9 @@ export function InspirationUpload({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        One interior, moodboard or material collage. JPEG, PNG or WebP, up to 12
-        MB. Kept in this tab until your style is saved; separate from your room
-        photo.
+        One indoor or outdoor photo, moodboard or material collage. JPEG, PNG or
+        WebP, up to 12 MB. Kept in this tab until your style is saved; separate
+        from your space photo.
       </p>
       {image && (
         <img

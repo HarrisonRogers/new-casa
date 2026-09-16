@@ -7,7 +7,7 @@ const flythroughCameraPathSchema = z.enum([
 ]);
 
 export const roomFlythroughFormSchema = z.object({
-  designId: z.string().min(1, 'Choose a room design.'),
+  designId: z.string().min(1, 'Choose a space design.'),
   cameraPath: flythroughCameraPathSchema,
 });
 

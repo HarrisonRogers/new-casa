@@ -8,8 +8,7 @@ import {
 import { getUserByTokenIdentifier } from '../functions/getUserByTokenIdentifier';
 import { requireUserIdentity } from '../functions/requireUserIdentity';
 
-const minimumAverageRoomBudget = 100;
-const maximumAverageRoomBudget = 100_000;
+import { saveDesignPreferences } from '../functions/saveDesignPreferences';
 
 export const update = mutation({
   args: {
@@ -20,10 +19,7 @@ export const update = mutation({
   returns: v.id('users'),
   handler: async (ctx, args) => {
     const identity = await requireUserIdentity(ctx);
-    const user = await getUserByTokenIdentifier(
-      ctx,
-      identity.tokenIdentifier,
-    );
+    const user = await getUserByTokenIdentifier(ctx, identity.tokenIdentifier);
 
     if (!user) {
       throw new Error(
@@ -31,21 +27,7 @@ export const update = mutation({
       );
     }
 
-    const hasValidBudget =
-      Number.isFinite(args.averageRoomBudget) &&
-      args.averageRoomBudget >= minimumAverageRoomBudget &&
-      args.averageRoomBudget <= maximumAverageRoomBudget;
-
-    if (!hasValidBudget) {
-      throw new Error('Enter a valid average room budget.');
-    }
-
-    await ctx.db.patch(user._id, {
-      country: args.country,
-      averageRoomBudget: args.averageRoomBudget,
-      changeFlexibility: args.changeFlexibility,
-      updatedAt: Date.now(),
-    });
+    await saveDesignPreferences(ctx, user._id, args);
 
     return user._id;
   },

@@ -1,6 +1,11 @@
 import { v } from 'convex/values';
-
 import { supportedCountries } from '../../shared/countries';
+
+import { designCategories } from '../../shared/designCategory';
+
+export const designCategoryValidator = v.union(
+  ...designCategories.map((category) => v.literal(category)),
+);
 
 export const countryValidator = v.union(
   ...supportedCountries.map((country) => v.literal(country)),

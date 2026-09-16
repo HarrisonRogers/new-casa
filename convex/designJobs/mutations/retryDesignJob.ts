@@ -33,7 +33,7 @@ export const retry = mutation({
     }
 
     if (job.failureCode === 'invalidRoomPhoto') {
-      throw new Error('Choose another room photo before trying again');
+      throw new Error('Choose another space photo before trying again');
     }
 
     const activeJob = await findActiveDesignJob(
@@ -45,8 +45,8 @@ export const retry = mutation({
     if (activeJob) {
       throw new Error(
         job.refinement
-          ? 'This room already has an edit running'
-          : 'Another new room design is already running',
+          ? 'This space already has an edit running'
+          : 'Another new space design is already running',
       );
     }
 

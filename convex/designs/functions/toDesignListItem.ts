@@ -8,6 +8,7 @@ export async function toDesignListItem(ctx: QueryCtx, design: Doc<'designs'>) {
     _id: design._id,
     conversationId: await getDesignConversationId(ctx, design),
     title: design.title,
+    category: design.category ?? 'interior',
     concept: design.concept,
     styleName: design.styleName,
     customStyleId: design.customStyleId,

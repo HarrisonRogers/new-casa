@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { designCategorySchema } from './designCategory';
 
 export const maximumInspirationImageBytes = 384 * 1024;
 export const inspirationAnalysisTimeoutMs = 35_000;
@@ -15,6 +16,7 @@ const paletteSchema = z
   .max(6);
 
 export const customStyleContentSchema = z.object({
+  category: designCategorySchema.optional(),
   name: z.string().trim().min(1).max(100),
   description: z.string().trim().min(1).max(500),
   palette: paletteSchema,

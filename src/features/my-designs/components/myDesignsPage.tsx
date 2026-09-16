@@ -1,17 +1,11 @@
+import type { DesignCategory } from '../../../../shared/designCategory';
 import { useMemo, useState } from 'react';
-import { Images, SearchX, WandSparkles } from 'lucide-react';
+import { convexQuery } from '@convex-dev/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../../../../convex/_generated/api';
 
-import type { DesignListItem } from '../../../../convex/designs/validators/design';
 import type { CurrentUserFlythroughs } from '../../../../convex/roomFlythroughs/validators/roomFlythrough';
-import { ButtonLink } from '@/components/ui/link';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty';
-import { DesignCard } from './designCard';
+import { DesignsResults } from './designsResults';
 import { DesignsPagination } from './designsPagination';
 import { DesignsToolbar } from './designsToolbar';
 import { MyDesignsHeader } from './myDesignsHeader';
@@ -19,14 +13,33 @@ import { designsPageSize } from '../myDesignsTypes';
 import type { DesignSort } from '../myDesignsTypes';
 
 type MyDesignsPageProps = {
-  designs: Array<DesignListItem>;
+  category?: DesignCategory;
+  onCategoryChange: (category?: DesignCategory) => void;
   flythroughs: CurrentUserFlythroughs;
 };
 
-export function MyDesignsPage({ designs, flythroughs }: MyDesignsPageProps) {
+export function MyDesignsPage({
+  flythroughs,
+  category,
+  onCategoryChange,
+}: MyDesignsPageProps) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<DesignSort>('recent');
   const [page, setPage] = useState(1);
+  // Category is part of the Convex query key, so revisited filters reuse their
+  // live cached results. A new category loads without suspending the toolbar.
+  const {
+    data: designs = [],
+    isPending,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery(
+    convexQuery(api.designs.queries.listCurrentUserDesigns.list, {
+      conversationsOnly: true,
+      category,
+    }),
+  );
 
   const visibleDesigns = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase();
@@ -68,81 +81,40 @@ export function MyDesignsPage({ designs, flythroughs }: MyDesignsPageProps) {
       <div className="mx-auto flex w-full max-w-[104rem] flex-col gap-7 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
         <MyDesignsHeader />
 
-        {designs.length > 0 ? (
-          <>
-            <DesignsToolbar
-              resultCount={visibleDesigns.length}
-              search={search}
-              sort={sort}
-              onSearchChange={(value) => {
-                setSearch(value);
-                setPage(1);
-              }}
-              onSortChange={(value) => {
-                setSort(value);
-                setPage(1);
-              }}
-            />
+        <DesignsToolbar
+          category={category}
+          onCategoryChange={(value) => {
+            onCategoryChange(value);
+            setPage(1);
+          }}
+          resultCount={isPending || isError ? undefined : visibleDesigns.length}
+          search={search}
+          sort={sort}
+          onSearchChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          onSortChange={(value) => {
+            setSort(value);
+            setPage(1);
+          }}
+        />
 
-            {visibleDesigns.length > 0 ? (
-              <>
-                <section
-                  aria-label="Saved designs"
-                  className="grid grid-cols-1 gap-5"
-                >
-                  {pagedDesigns.map((design) => (
-                    <DesignCard
-                      key={design._id}
-                      design={design}
-                      flythrough={flythroughs.previews.find(
-                        (preview) => preview.designId === design._id,
-                      )}
-                    />
-                  ))}
-                </section>
-
-                <DesignsPagination
-                  page={currentPage}
-                  pageCount={pageCount}
-                  onPageChange={setPage}
-                />
-              </>
-            ) : (
-              <Empty className="min-h-80 rounded-2xl border border-border bg-card">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon" className="size-11 rounded-xl">
-                    <SearchX />
-                  </EmptyMedia>
-                  <EmptyTitle>No matching designs</EmptyTitle>
-                  <EmptyDescription>
-                    Try a different title, style, or design description.
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            )}
-          </>
-        ) : (
-          <Empty className="min-h-112 rounded-3xl border border-border bg-card shadow-sm">
-            <EmptyHeader>
-              <EmptyMedia
-                variant="icon"
-                className="size-12 rounded-2xl bg-primary/10 text-primary"
-              >
-                <Images className="size-5" />
-              </EmptyMedia>
-              <EmptyTitle className="font-heading text-xl">
-                Your first room starts here
-              </EmptyTitle>
-              <EmptyDescription className="max-w-md text-sm leading-6">
-                Create a room design from a photo and a short brief, and the
-                generated image will appear here.
-              </EmptyDescription>
-            </EmptyHeader>
-            <ButtonLink to="/dashboard/new-design" className="rounded-full">
-              <WandSparkles />
-              Create a design
-            </ButtonLink>
-          </Empty>
+        <DesignsResults
+          designs={pagedDesigns}
+          flythroughs={flythroughs}
+          isPending={isPending}
+          isError={isError}
+          isRetrying={isFetching}
+          isEmptyLibrary={!category && !search.trim() && designs.length === 0}
+          onRetry={() => void refetch()}
+        />
+        {!isPending && !isError && visibleDesigns.length > 0 && (
+          <DesignsPagination
+            page={currentPage}
+            pageCount={pageCount}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </main>
