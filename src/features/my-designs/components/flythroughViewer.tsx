@@ -105,7 +105,7 @@ export function FlythroughViewer({
               'rounded-full',
             )}
             href={flythrough.videoUrl}
-            download={`${slug || 'room-design'}-flythrough.${extension}`}
+            download={`${slug || 'space-design'}-flythrough.${extension}`}
           >
             <Download />
             Download flythrough

@@ -2,13 +2,12 @@ import { defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
 import { countryValidator } from './shared';
+import { changeFlexibilities } from '../../shared/changeFlexibility';
 
 export { countryValidator } from './shared';
 
 export const changeFlexibilityValidator = v.union(
-  v.literal('styling-only'),
-  v.literal('renter-friendly'),
-  v.literal('full-freedom'),
+  ...changeFlexibilities.map((value) => v.literal(value)),
 );
 
 export const users = defineTable({

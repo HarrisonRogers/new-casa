@@ -24,7 +24,7 @@ export function RoomFlythroughsPending() {
           <Skeleton className="h-11 w-full rounded-full sm:ml-auto sm:w-44" />
         </div>
         <span className="sr-only" role="status">
-          Loading room flythroughs
+          Loading space flythroughs
         </span>
       </div>
     </main>

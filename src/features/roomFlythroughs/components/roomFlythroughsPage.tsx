@@ -63,8 +63,8 @@ export function RoomFlythroughsPage({
       if (!design) {
         formApi.setErrorMap(
           createSubmitErrorMap(
-            new Error('Choose an available room design.'),
-            'Choose an available room design.',
+            new Error('Choose an available space design.'),
+            'Choose an available space design.',
           ),
         );
         return;
@@ -108,11 +108,11 @@ export function RoomFlythroughsPage({
                 <Images className="size-5" />
               </EmptyMedia>
               <EmptyTitle className="font-heading text-xl">
-                Create a room design first
+                Create a space design first
               </EmptyTitle>
               <EmptyDescription className="max-w-md text-sm leading-6">
-                A flythrough starts from one of your finished room designs. Once
-                a design is ready, it will appear here automatically.
+                A flythrough starts from one of your finished space designs.
+                Once a design is ready, it will appear here automatically.
               </EmptyDescription>
             </EmptyHeader>
             <ButtonLink className="rounded-full" to="/dashboard/new-design">

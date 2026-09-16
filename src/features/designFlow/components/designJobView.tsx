@@ -38,7 +38,7 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
     return (
       <DesignGenerationState
         isImageReady={false}
-        statusText="Generating your redesigned room…"
+        statusText="Generating your redesigned space…"
       />
     );
   }
@@ -111,7 +111,7 @@ export function DesignJobView({ designJobId }: DesignJobViewProps) {
       error={generationError}
       isImageReady={false}
       startedAt={job._creationTime}
-      statusText="Generating your redesigned room…"
+      statusText="Generating your redesigned space…"
       secondaryActionLabel={
         requiresAnotherPhoto ? 'Choose another photo' : 'Start over'
       }

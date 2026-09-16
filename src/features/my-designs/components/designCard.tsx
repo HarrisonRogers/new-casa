@@ -1,3 +1,7 @@
+import {
+  designCategoryLabels,
+  getDesignCategory,
+} from '../../../../shared/designCategory';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Film, ImageOff } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -59,6 +63,7 @@ export function DesignCard({ design, flythrough }: DesignCardProps) {
                   {design.title}
                 </h2>
                 <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-primary">
+                  {designCategoryLabels[getDesignCategory(design.category)]} ·{' '}
                   {design.styleName ?? 'Personal design'}
                   {design.versionNumber
                     ? ` · Version ${design.versionNumber}`

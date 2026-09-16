@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { designCategorySchema } from '../../../shared/designCategory';
 import { maximumOriginalImageBytes } from '../../../shared/designJobRequest';
 import {
   customStyleSchema,
@@ -8,6 +9,7 @@ import { matchesImageMediaType } from '../../../convex/lib/imageFile';
 import { createImageThumbnail } from '@/lib/imageThumbnail';
 
 const sessionImageSchema = z.object({
+  category: designCategorySchema.optional(),
   saveKey: z.string().uuid(),
   completedStyle: customStyleSchema.optional(),
   image: z

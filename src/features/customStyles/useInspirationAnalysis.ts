@@ -1,3 +1,5 @@
+import type { DesignCategory } from '../../../shared/designCategory';
+import { getDesignCategory } from '../../../shared/designCategory';
 import { withTimeout } from '@/lib/withTimeout';
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
@@ -23,8 +25,10 @@ export function styleErrorMessage(error: unknown, fallback: string) {
 }
 
 export function useInspirationAnalysis({
+  category,
   userId,
 }: {
+  category?: DesignCategory;
   userId: Id<'users'>;
 }) {
   const analyze = useAction(
@@ -46,7 +50,15 @@ export function useInspirationAnalysis({
 
   useEffect(() => {
     try {
-      setSessionImage(readSessionImage(userId, 'draft'));
+      const draft = readSessionImage(userId, 'draft');
+      setSessionImage(
+        draft &&
+          getDesignCategory(
+            draft.completedStyle?.category ?? draft.category,
+          ) === getDesignCategory(category)
+          ? draft
+          : null,
+      );
     } catch (caught) {
       setError(
         styleErrorMessage(caught, 'Choose your inspiration image again.'),
@@ -56,7 +68,7 @@ export function useInspirationAnalysis({
       request.current++;
       busy.current = false;
     };
-  }, [userId]);
+  }, [userId, category]);
 
   async function chooseImage(file: File) {
     if (busy.current) return;
@@ -72,6 +84,7 @@ export function useInspirationAnalysis({
       );
       if (current !== request.current) return;
       const next = {
+        category,
         image,
         saveKey: crypto.randomUUID(),
       };
@@ -100,7 +113,7 @@ export function useInspirationAnalysis({
       // A local deadline also covers connection loss before the server starts.
       // Late results are never applied or saved after timeout/unmount.
       const result = await withTimeout(
-        analyze({ imageDataUrl: sessionImage.image }),
+        analyze({ imageDataUrl: sessionImage.image, category }),
         inspirationAnalysisTimeoutMs + 10_000,
         'Analysis timed out. Your image is still here; try again.',
       );

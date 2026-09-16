@@ -62,7 +62,7 @@ function PhotoValidationErrorOverlay({
         </span>
         <span className="mt-4 font-heading text-xl font-semibold sm:text-2xl">
           {status === 'invalid'
-            ? 'Choose a different room photo'
+            ? 'Choose a different space photo'
             : 'We could not validate this photo'}
         </span>
         <span className="mt-2 text-sm leading-6 text-white/80">{error}</span>
@@ -106,7 +106,7 @@ export function RoomPhotoStep({
         const url = await readFileAsDataUrl(file);
         onChange({
           id: nanoid(),
-          filename: file.name || 'Pasted room photo',
+          filename: file.name || 'Pasted space photo',
           mediaType: file.type,
           size: file.size,
           type: 'file',
@@ -151,14 +151,14 @@ export function RoomPhotoStep({
           Start with your space
         </p>
         <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Show us the room you want to redesign
+          Show us the space you want to redesign
         </h2>
       </div>
 
       <input
         ref={inputRef}
         accept={acceptedImageTypes.join(',')}
-        aria-label="Choose a room photo"
+        aria-label="Choose a space photo"
         className="sr-only"
         onChange={(event) => {
           if (event.currentTarget.files) {
@@ -179,7 +179,7 @@ export function RoomPhotoStep({
         >
           <img
             src={photo.url}
-            alt="Room selected for redesign"
+            alt="Space selected for redesign"
             className="size-full object-contain"
           />
           {validationStatus === 'validating' ? (
@@ -221,7 +221,7 @@ export function RoomPhotoStep({
                   Replace
                 </Button>
                 <Button
-                  aria-label="Remove room photo"
+                  aria-label="Remove space photo"
                   className="rounded-full bg-black/25 text-white backdrop-blur hover:bg-black/45 hover:text-white"
                   onClick={() => onChange(null)}
                   type="button"
@@ -265,7 +265,7 @@ export function RoomPhotoStep({
           </span>
           <span className="mt-5 font-heading text-xl font-semibold text-foreground">
             {isMobile || isDragging
-              ? 'Upload your room photo here'
+              ? 'Upload your space photo here'
               : 'Drag your photo here'}
           </span>
           <span className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">

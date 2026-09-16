@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 import { formatDuration, formatIsoDuration } from '@/lib/formatDate';
 
 const rotatingLoadingMessages = [
-  'Reading the room photo and your request…',
+  'Reading the space photo and your request…',
   'Keeping the original layout and lighting…',
   'Painting in the new furniture and finishes…',
-  'Bringing the redesigned room to life…',
+  'Bringing the redesigned space to life…',
 ];
 
 interface DesignGenerationStateProps {
@@ -95,7 +95,7 @@ export function DesignGenerationState({
         ) : (
           <div className="px-6">
             <p className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Creating your room
+              Creating your space
             </p>
             <p
               aria-live="polite"
@@ -122,10 +122,7 @@ export function DesignGenerationState({
                   {formatDuration(elapsedSeconds)}
                 </time>
                 <span className="text-muted-foreground">elapsed</span>
-                <span
-                  aria-hidden="true"
-                  className="h-3 w-px bg-border"
-                />
+                <span aria-hidden="true" className="h-3 w-px bg-border" />
                 <span className="text-muted-foreground">
                   Average generation: 40s+
                 </span>

@@ -4,11 +4,13 @@ import { v } from 'convex/values';
 import { customStyleReferenceFields } from './customStyles';
 import {
   countryValidator,
+  designCategoryValidator,
   currencyValidator,
   imageMediaTypeValidator,
 } from './shared';
 
 export const designFieldsValidator = v.object({
+  category: v.optional(designCategoryValidator),
   userId: v.id('users'),
   title: v.string(),
   concept: v.string(),
@@ -39,6 +41,12 @@ export const designs = defineTable(
     unseenRefinementId: v.optional(v.id('designs')),
   }),
 )
+  .index('by_userId_and_category', ['userId', 'category'])
+  .index('by_userId_and_rootDesignId_and_category', [
+    'userId',
+    'rootDesignId',
+    'category',
+  ])
   .index('by_userId_and_updatedAt', ['userId', 'updatedAt'])
   .index('by_userId_and_saveKey', ['userId', 'saveKey'])
   .index('by_userId_and_rootDesignId', ['userId', 'rootDesignId'])

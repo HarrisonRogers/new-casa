@@ -52,17 +52,17 @@ export function DesignImageComparison({
   isSelectingVersion,
 }: DesignImageComparisonProps) {
   return (
-    <section className="contents" aria-label="Compare room designs">
+    <section className="contents" aria-label="Compare space designs">
       <Tabs key={generatedImageUrl} className="contents" defaultValue="design">
         <TabsList
-          aria-label="Choose a room image"
+          aria-label="Choose a space image"
           className="flex w-full sm:w-fit"
         >
           <TabsTab value="design">
             <Sparkles />
             New design
           </TabsTab>
-          <TabsTab value="original">Original room</TabsTab>
+          <TabsTab value="original">Original space</TabsTab>
         </TabsList>
         <TabsPanels className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm">
           {(isGenerating || isSelectingVersion) && (
@@ -71,7 +71,7 @@ export function DesignImageComparison({
               role="status"
             >
               <LoaderCircle className="size-3.5 animate-spin" />
-              {isGenerating ? 'Refining your room…' : 'Loading version…'}
+              {isGenerating ? 'Refining your space…' : 'Loading version…'}
             </div>
           )}
           {actions ? (
@@ -82,7 +82,7 @@ export function DesignImageComparison({
           </TabsPanel>
           <TabsPanel value="original">
             <ComparisonImage
-              alt="Original uploaded room"
+              alt="Original uploaded space"
               imageUrl={originalImageUrl}
             />
           </TabsPanel>

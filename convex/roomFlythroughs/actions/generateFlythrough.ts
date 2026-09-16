@@ -62,7 +62,7 @@ export const generate = internalAction({
               ...args,
               result: {
                 kind: 'failed',
-                errorMessage: 'The room design image is no longer available.',
+                errorMessage: 'The space design image is no longer available.',
               },
             },
           );

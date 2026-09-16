@@ -64,7 +64,7 @@ export function DesignIterationHistory({
               {iteration.imageUrl ? (
                 <img
                   src={iteration.imageUrl}
-                  alt={`Room design version ${iteration.versionNumber}`}
+                  alt={`Design version ${iteration.versionNumber}`}
                   loading="lazy"
                   className="size-full object-cover"
                 />
