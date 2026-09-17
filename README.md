@@ -59,19 +59,21 @@ pnpm build
 pnpm start
 ```
 
-The build output is a self-contained Node server. To deploy, push the `.output/` directory to your host (Render, Fly.io, your own VPS, etc.) and start it with `node --import ./.output/server/instrument.server.mjs .output/server/index.mjs`. The preload initializes Sentry before the server loads.
+With Nitro's Node server preset, the build output is a self-contained Node server. To deploy, push the `.output/` directory to your host (Render, Fly.io, your own VPS, etc.) and start it with `node .output/server/index.mjs`.
+
+On Vercel, use `pnpm build` as the build command. Nitro detects Vercel and writes its deployment output to `.vercel/output/`; Vercel runs the generated function directly rather than `pnpm start`. Sentry initialization is imported by `src/server.ts` and included in the server bundle, so no post-build copy or Node preload flag is required.
 
 For host-specific presets (Vercel, Netlify, Cloudflare, AWS Lambda, etc.) and tuning, see https://v3.nitro.build/deploy.
 
 ## Sentry
 
-Sentry captures browser and TanStack Start server errors, router traces, and session replays using the configured NewCasa AI project. Both `pnpm dev` and `pnpm start` preload server instrumentation. Convex functions run in a separate backend and are not covered by this setup.
+Sentry captures browser and TanStack Start server errors, router traces, and session replays using the configured NewCasa AI project. The server entry imports `instrument.server.mjs` in development and production. Convex functions run in a separate backend and are not covered by this setup.
 
 Set `SENTRY_AUTH_TOKEN` in the build environment to upload source maps to `newcasa-ai/javascript-tanstackstart-react`. Keep this token server-side; do not prefix it with `VITE_`. The Sentry Vite plugin uploads and removes source maps during production builds.
 
 Tracing currently samples 100% of transactions. Replay samples 10% of sessions and 100% of sessions with an error, with Sentry's default masking. Adjust the rates in `src/instrument.client.ts` and `instrument.server.mjs` as needed for production.
 
-For hosts that cannot preload Node modules with `--import`, follow the [Sentry serverless setup](https://docs.sentry.io/platforms/javascript/guides/tanstackstart-react/#without---import-flag-eg-vercel-netlify) before deploying.
+This follows the [Sentry serverless setup](https://docs.sentry.io/platforms/javascript/guides/tanstackstart-react/manual-setup/#without---import-flag). Without a Node preload flag, automatic instrumentation is limited to native Node APIs such as HTTP and fetch; database and other third-party library calls are not automatically instrumented.
 
 
 
