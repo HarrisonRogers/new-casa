@@ -42,7 +42,7 @@ export function getRoomValidationConfiguration() {
   return {
     model: configuredModel(
       env.AI_GATEWAY_ROOM_VALIDATION_MODEL,
-      'openai/gpt-5-nano',
+      'openai/gpt-5.6-luna',
     ),
     providerOptions: {
       gateway: {
