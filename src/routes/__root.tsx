@@ -19,7 +19,7 @@ import { Toaster } from '@/components/ui/toast';
 import { getClerkAuth } from '@/features/auth/server/getClerkAuth';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ThemeProvider } from '@/providers/themeProvider';
-import { Analytics } from '@vercel/analytics/next';
+import { Analytics } from '@vercel/analytics/react';
 
 function PostHogRoot({ children }: { children: React.ReactNode }) {
   const posthogKey = import.meta.env.VITE_POSTHOG_KEY;
