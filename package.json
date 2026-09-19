@@ -44,6 +44,7 @@
     "nanoid": "^6.0.1",
     "nitro": "npm:nitro-nightly@3.0.1-20260821-005124-e36e7a60",
     "ogl": "^1.0.11",
+    "posthog-js": "^1.434.0",
     "radix-ui": "^1.6.7",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

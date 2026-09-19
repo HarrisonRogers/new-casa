@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form-start';
 import { useMutation, useQuery } from 'convex/react';
+import { usePostHog } from 'posthog-js/react';
 import { api } from '../../../convex/_generated/api';
 import type { Id } from '../../../convex/_generated/dataModel';
 import type { DesignDetail } from '../../../convex/designs/validators/design';
@@ -17,6 +18,7 @@ export function useDesignRefinement(
 ) {
   const [isOpen, setIsOpen] = useState(false);
   const [submittedJobId, setSubmittedJobId] = useState<Id<'designJobs'>>();
+  const posthog = usePostHog();
   const start = useMutation(
     api.designJobs.mutations.startDesignRefinement.start,
   );
@@ -36,6 +38,7 @@ export function useDesignRefinement(
       try {
         const request = refinementFormSchema.parse(value);
         const jobId = await start({ designId: design._id, ...request });
+        posthog.capture('design_refinement_requested');
         setSubmittedJobId(jobId);
       } catch (error) {
         formApi.setErrorMap(

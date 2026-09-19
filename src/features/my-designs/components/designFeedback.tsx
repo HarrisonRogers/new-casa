@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useForm } from '@tanstack/react-form-start';
+import { usePostHog } from 'posthog-js/react';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
 
 import {
@@ -29,6 +30,7 @@ export function DesignFeedback() {
   const [feedbackResponse, setFeedbackResponse] =
     useState<FeedbackResponse>('positive');
   const [response, setResponse] = useState<FeedbackResponse>();
+  const posthog = usePostHog();
   const form = useForm({
     defaultValues: designFeedbackDefaultValues,
     validators: {
@@ -37,6 +39,9 @@ export function DesignFeedback() {
     },
     onSubmit: ({ value, formApi }) => {
       designFeedbackSchema.parse(value);
+      posthog.capture('design_feedback_submitted', {
+        response: feedbackResponse,
+      });
       setResponse(feedbackResponse);
       setIsFeedbackOpen(false);
       formApi.reset();

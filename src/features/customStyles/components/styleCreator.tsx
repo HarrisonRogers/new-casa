@@ -6,6 +6,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
+import { usePostHog } from 'posthog-js/react';
 import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
 import { customStyleSchema } from '../../../../shared/customStyle';
@@ -37,6 +38,7 @@ export function StyleCreator({
   onSaved: (styleId: Id<'customStyles'>, warning?: string) => void;
 }) {
   const save = useMutation(api.customStyles.mutations.saveStyle.save);
+  const posthog = usePostHog();
   const analysis = useInspirationAnalysis({ userId, category });
   const [open, setOpen] = useState(true);
   const afterClose = useRef<(() => void) | null>(null);
@@ -78,6 +80,9 @@ export function StyleCreator({
         'Saving is taking too long. Retry saving when connected.',
       );
       if (!mounted.current) return;
+      posthog.capture('custom_style_saved', {
+        category: getDesignCategory(category),
+      });
       let warning: string | undefined;
       try {
         // Keep recovery data until the save is acknowledged, then release it.

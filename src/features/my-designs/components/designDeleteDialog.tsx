@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useForm } from '@tanstack/react-form-start';
 import { useMutation } from 'convex/react';
+import { usePostHog } from 'posthog-js/react';
 import { LoaderCircle, Trash2 } from 'lucide-react';
 import { z } from 'zod';
 
@@ -46,6 +47,7 @@ export function DesignDeleteDialog({
   onOpenChange,
 }: DesignDeleteDialogProps) {
   const deleteDesign = useMutation(api.designs.mutations.deleteDesign.remove);
+  const posthog = usePostHog();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = open ?? internalIsOpen;
 
@@ -67,6 +69,7 @@ export function DesignDeleteDialog({
 
       try {
         await deleteDesign({ designId, confirmation });
+        posthog.capture('design_deleted');
         setIsOpen(false);
         formApi.reset();
         toast.add({

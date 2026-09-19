@@ -3,6 +3,7 @@ import { useAuth } from '@clerk/tanstack-react-start';
 import { useForm } from '@tanstack/react-form-start';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useAction, useMutation, useQuery } from 'convex/react';
+import { usePostHog } from 'posthog-js/react';
 
 import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
@@ -79,6 +80,7 @@ export function DesignWizard() {
   );
   const appliedStyle = useRef<string | undefined>(undefined);
   const { getToken, sessionClaims } = useAuth();
+  const posthog = usePostHog();
   const currentUser = useQuery(api.users.queries.getCurrentUser.get);
   const validateRoomPhoto = useAction(
     api.designJobs.actions.validateRoomPhoto.validate,
@@ -126,6 +128,11 @@ export function DesignWizard() {
         const designJobId = await startDesignJob({
           ...designRequest,
           originalImageStorageId,
+        });
+        posthog.capture('design_generation_requested', {
+          category: designRequest.category,
+          change_flexibility: designRequest.changeFlexibility,
+          style_source: value.selectedStyle?.source ?? 'none',
         });
 
         await navigateToDesignJob(navigate, designJobId);

@@ -1,5 +1,6 @@
 import { useForm } from '@tanstack/react-form-start';
 import { useMutation } from 'convex/react';
+import { usePostHog } from 'posthog-js/react';
 import { Images, WandSparkles } from 'lucide-react';
 
 import { api } from '../../../../convex/_generated/api';
@@ -44,6 +45,7 @@ export function RoomFlythroughsPage({
   const startFlythrough = useMutation(
     api.roomFlythroughs.mutations.startFlythrough.start,
   );
+  const posthog = usePostHog();
   const defaultValues: RoomFlythroughFormValues = {
     designId: availableDesigns.length > 0 ? String(initialDesign._id) : '',
     cameraPath: 'glideForward',
@@ -74,6 +76,9 @@ export function RoomFlythroughsPage({
         const flythroughId = await startFlythrough({
           designId: design._id,
           cameraPath: parsedValues.cameraPath,
+        });
+        posthog.capture('room_flythrough_requested', {
+          camera_path: parsedValues.cameraPath,
         });
         toast.add({
           id: `flythrough-started-${flythroughId}`,

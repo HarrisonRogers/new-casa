@@ -1,5 +1,6 @@
 import { useForm } from '@tanstack/react-form-start';
 import { useMutation } from 'convex/react';
+import { usePostHog } from 'posthog-js/react';
 
 import { api } from '../../../../convex/_generated/api';
 import Stepper, { Step } from '@/components/stepper';
@@ -19,6 +20,7 @@ export function OnboardingQuiz() {
   const completeOnboarding = useMutation(
     api.users.mutations.completeOnboarding.complete,
   );
+  const posthog = usePostHog();
   const form = useForm({
     defaultValues: onboardingDefaultValues,
     validators: {
@@ -29,6 +31,9 @@ export function OnboardingQuiz() {
 
       try {
         await completeOnboarding(answers);
+        posthog.capture('onboarding_completed', {
+          change_flexibility: answers.changeFlexibility,
+        });
       } catch (caughtError) {
         formApi.setErrorMap(
           createSubmitErrorMap(

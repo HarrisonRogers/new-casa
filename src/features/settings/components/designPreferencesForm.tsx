@@ -1,12 +1,13 @@
 import { useRef } from 'react';
 import { useForm } from '@tanstack/react-form-start';
 import { useMutation } from 'convex/react';
+import { usePostHog } from 'posthog-js/react';
 
 import { api } from '../../../../convex/_generated/api';
 import { toast } from '@/components/ui/toast';
-import {
-  type ChangeFlexibility,
-  type Country,
+import type {
+  ChangeFlexibility,
+  Country,
 } from '@/features/onboarding/onboardingOptions';
 import { onboardingSchema } from '@/features/onboarding/onboardingSchema';
 import {
@@ -34,6 +35,7 @@ export function DesignPreferencesForm({
   const updateDesignPreferences = useMutation(
     api.users.mutations.updateDesignPreferences.update,
   );
+  const posthog = usePostHog();
   const form = useForm({
     defaultValues,
     validators: {
@@ -45,6 +47,9 @@ export function DesignPreferencesForm({
 
       try {
         await updateDesignPreferences(preferences);
+        posthog.capture('design_preferences_saved', {
+          change_flexibility: preferences.changeFlexibility,
+        });
         formApi.reset(preferences);
         toast.add({
           id: 'design-preferences-saved',
