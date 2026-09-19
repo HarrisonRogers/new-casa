@@ -1,7 +1,6 @@
 import CardNav from '@/components/cardNav';
 import { HomeFeatures } from '@/features/home/components/homeFeatures';
 import { HomeHero } from '@/features/home/components/homeHero';
-import { LegalFooter } from '@/features/legal/components/legalFooter';
 
 const navItems = [
   {
@@ -49,7 +48,6 @@ export function HomePage() {
         <HomeHero />
         <HomeFeatures />
       </main>
-      <LegalFooter />
     </div>
   );
 }

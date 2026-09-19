@@ -5,7 +5,8 @@ import { DropdownMenu } from 'radix-ui';
 
 import type { Id } from '../../../../convex/_generated/dataModel';
 import { buttonVariants } from '@/components/ui/button';
-import { getImageFileExtension } from '@/lib/imageFile';
+import { useFileDownload } from '@/hooks/useFileDownload';
+import { getImageDownloadFilename } from '@/lib/imageFile';
 import { cn } from '@/lib/utils';
 import { DesignDeleteDialog } from './designDeleteDialog';
 
@@ -14,7 +15,7 @@ type DesignActionsMenuProps = {
   designId: Id<'designs'>;
   designTitle: string;
   imageUrl: string | null;
-  imageMediaType?: Parameters<typeof getImageFileExtension>[0];
+  imageMediaType?: Parameters<typeof getImageDownloadFilename>[1];
   onDeleted?: () => void;
 };
 
@@ -27,6 +28,7 @@ export function DesignActionsMenu({
   onDeleted,
 }: DesignActionsMenuProps) {
   const navigate = useNavigate();
+  const { isDownloading, startDownload } = useFileDownload();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   return (
@@ -58,21 +60,18 @@ export function DesignActionsMenu({
             </DropdownMenu.Label>
 
             <DropdownMenu.Item
-              asChild
-              disabled={!imageUrl}
+              disabled={!imageUrl || isDownloading}
+              onSelect={() => {
+                if (!imageUrl) return;
+                void startDownload(
+                  imageUrl,
+                  getImageDownloadFilename(designTitle, imageMediaType),
+                );
+              }}
               className="flex cursor-default select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
             >
-              <a
-                download={
-                  imageMediaType
-                    ? `${designTitle}.${getImageFileExtension(imageMediaType)}`
-                    : designTitle
-                }
-                href={imageUrl ?? undefined}
-              >
-                <Download aria-hidden="true" className="size-4 shrink-0" />
-                Download design
-              </a>
+              <Download aria-hidden="true" className="size-4 shrink-0" />
+              {isDownloading ? 'Downloading…' : 'Download design'}
             </DropdownMenu.Item>
 
             <DropdownMenu.Item
