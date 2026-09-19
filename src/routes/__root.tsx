@@ -20,6 +20,7 @@ import { getClerkAuth } from '@/features/auth/server/getClerkAuth';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ThemeProvider } from '@/providers/themeProvider';
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 function PostHogRoot({ children }: { children: React.ReactNode }) {
   const posthogKey = import.meta.env.VITE_POSTHOG_KEY;
@@ -127,6 +128,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                       ]}
                     />
                     <Analytics />
+                    <SpeedInsights />
                   </Toaster>
                 </TooltipProvider>
               </ThemeProvider>
