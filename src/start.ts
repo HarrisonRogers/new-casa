@@ -1,8 +1,4 @@
 import { clerkMiddleware } from '@clerk/tanstack-react-start/server';
-import {
-  sentryGlobalFunctionMiddleware,
-  sentryGlobalRequestMiddleware,
-} from '@sentry/tanstackstart-react';
 import { createCsrfMiddleware, createStart } from '@tanstack/react-start';
 
 const csrfMiddleware = createCsrfMiddleware({
@@ -10,10 +6,5 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [
-    sentryGlobalRequestMiddleware,
-    csrfMiddleware,
-    clerkMiddleware(),
-  ],
-  functionMiddleware: [sentryGlobalFunctionMiddleware],
+  requestMiddleware: [csrfMiddleware, clerkMiddleware()],
 }));
