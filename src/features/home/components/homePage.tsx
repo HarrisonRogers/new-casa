@@ -1,6 +1,9 @@
 import CardNav from '@/components/cardNav';
+import { HomeClosingInvitation } from '@/features/home/components/homeClosingInvitation';
+import { HomeDesignJourney } from '@/features/home/components/homeDesignJourney';
 import { HomeFeatures } from '@/features/home/components/homeFeatures';
 import { HomeHero } from '@/features/home/components/homeHero';
+import { HomeStyleGallery } from '@/features/home/components/homeStyleGallery';
 import { LegalFooter } from '@/features/legal/components/legalFooter';
 
 const navItems = [
@@ -48,6 +51,9 @@ export function HomePage() {
       <main>
         <HomeHero />
         <HomeFeatures />
+        <HomeStyleGallery />
+        <HomeDesignJourney />
+        <HomeClosingInvitation />
       </main>
       <LegalFooter />
     </div>
