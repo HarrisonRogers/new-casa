@@ -15,7 +15,8 @@ import type { Id } from '../../../../convex/_generated/dataModel';
 import type { DesignDetail } from '../../../../convex/designs/validators/design';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/link';
-import { getImageFileExtension } from '@/lib/imageFile';
+import { useFileDownload } from '@/hooks/useFileDownload';
+import { getImageDownloadFilename } from '@/lib/imageFile';
 import { DesignImageComparison } from './designImageComparison';
 import { DesignActionsMenu } from './designActionsMenu';
 import { DesignDetailsSummary } from './designDetailsSummary';
@@ -62,13 +63,12 @@ function SavedDesignDetails({
   originalDesign: DesignDetail;
 }) {
   const navigate = useNavigate();
+  const { isDownloading, startDownload } = useFileDownload();
   const editor = useDesignRefinement(
     design,
     onRefinementComplete,
     isSelectingVersion,
   );
-
-  const imageExtension = getImageFileExtension(design.imageMediaType);
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
@@ -105,16 +105,22 @@ function SavedDesignDetails({
                 </ButtonLink>
                 <Button
                   className="rounded-full"
-                  render={
-                    <a
-                      download={`${design.title}.${imageExtension}`}
-                      href={design.imageUrl}
-                    />
-                  }
+                  disabled={isDownloading}
+                  aria-busy={isDownloading}
+                  onClick={() => {
+                    if (!design.imageUrl) return;
+                    void startDownload(
+                      design.imageUrl,
+                      getImageDownloadFilename(
+                        design.title,
+                        design.imageMediaType,
+                      ),
+                    );
+                  }}
                   variant="outline"
                 >
                   <Download />
-                  Download design
+                  {isDownloading ? 'Downloading…' : 'Download design'}
                 </Button>
               </>
             ) : null}
