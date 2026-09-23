@@ -111,6 +111,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             signUpForceRedirectUrl="/dashboard/my-designs"
             afterSignOutUrl="/"
             appearance={{
+              signIn: {
+                elements: { formFieldInput: 'auth-input' },
+              },
+              signUp: {
+                elements: { formFieldInput: 'auth-input' },
+              },
               variables: {
                 colorPrimary: 'var(--primary)',
                 colorPrimaryForeground: 'var(--primary-foreground)',

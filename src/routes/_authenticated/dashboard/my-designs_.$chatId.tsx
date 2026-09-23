@@ -14,7 +14,9 @@ function DesignChat() {
   );
   if (!chat)
     return (
-      <div className="p-8 text-sm text-muted-foreground">Design not found.</div>
+      <div className="p-8 text-sm text-muted-foreground">
+        Design not found beans.
+      </div>
     );
   if (!chat.rootDesignId)
     return (
