@@ -4,6 +4,7 @@ import { query } from '../../_generated/server';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import { designJobViewValidator } from '../validators/designJobView';
 import { getConversationJobId } from '../functions/getConversationJobId';
+import { privateMediaUrl } from '../../../shared/privateMedia';
 
 export const get = query({
   args: {
@@ -37,17 +38,26 @@ export const get = query({
       styleSnapshot: job.styleSnapshot,
       failureCode: job.failureCode,
       errorMessage: job.errorMessage,
-      originalImageUrl: await ctx.storage.getUrl(job.originalImageStorageId),
-      design: design
-        ? {
-            _id: design._id,
-            title: design.title,
-            summary: design.summary,
-            imageUrl: await ctx.storage.getUrl(design.finalImageStorageId),
-            imageMediaType: design.finalImageMediaType,
-            imageAlt: design.imageAlt,
-          }
-        : null,
+      originalImageUrl: privateMediaUrl({
+        resource: 'jobs',
+        resourceId: job._id,
+        variant: 'original',
+      }),
+      design:
+        design?.userId === user._id
+          ? {
+              _id: design._id,
+              title: design.title,
+              summary: design.summary,
+              imageUrl: privateMediaUrl({
+                resource: 'designs',
+                resourceId: design._id,
+                variant: 'generated',
+              }),
+              imageMediaType: design.finalImageMediaType,
+              imageAlt: design.imageAlt,
+            }
+          : null,
     };
   },
 });

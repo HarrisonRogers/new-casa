@@ -46,7 +46,7 @@ export const list = query({
           .order('desc')
           .first();
         const latestItem = latestAttempt
-          ? await toFlythroughListItem(ctx, latestAttempt)
+          ? toFlythroughListItem(latestAttempt)
           : null;
 
         // Only look up an older success when there is a newer unfinished attempt.
@@ -70,7 +70,7 @@ export const list = query({
           designId: design._id,
           latestAttempt: latestItem,
           lastCompleted: lastCompleted
-            ? await toFlythroughListItem(ctx, lastCompleted)
+            ? toFlythroughListItem(lastCompleted)
             : null,
         };
       }),
@@ -78,7 +78,7 @@ export const list = query({
 
     return {
       activeFlythrough: activeFlythrough
-        ? await toFlythroughListItem(ctx, activeFlythrough)
+        ? toFlythroughListItem(activeFlythrough)
         : null,
       previews,
     };

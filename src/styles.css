@@ -161,3 +161,34 @@ body {
     @apply font-sans;
   }
 }
+
+/* Keep auth fields distinct from the modal in both light and dark themes. */
+.auth-input[class] {
+  --auth-input-outline: color-mix(in srgb, var(--foreground) 50%, var(--background));
+  background-color: var(--muted);
+  border: 1px solid var(--auth-input-outline);
+  border-radius: 0.5rem;
+  box-shadow: none;
+  color: var(--foreground);
+}
+
+.auth-input[class]:hover:not(:disabled) {
+  --auth-input-outline: color-mix(in srgb, var(--foreground) 65%, var(--background));
+}
+
+.auth-input[class]:focus {
+  --auth-input-outline: var(--chart-4);
+  outline: 2px solid var(--auth-input-outline);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.dark .auth-input[class]:focus {
+  --auth-input-outline: var(--brand-accent);
+}
+
+.auth-input[class][aria-invalid='true'],
+.auth-input[class][data-feedback='error'] {
+  border-color: var(--destructive);
+  outline-color: var(--destructive);
+}

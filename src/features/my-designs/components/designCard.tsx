@@ -44,6 +44,8 @@ export function DesignCard({ design, flythrough }: DesignCardProps) {
           {design.imageUrl ? (
             <img
               src={design.imageUrl}
+              loading="lazy"
+              decoding="async"
               alt={design.imageAlt}
               className="size-full object-cover"
             />

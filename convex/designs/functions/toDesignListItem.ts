@@ -1,6 +1,7 @@
 import type { Doc } from '../../_generated/dataModel';
 import type { QueryCtx } from '../../_generated/server';
 import { getDesignConversationId } from './getDesignConversationId';
+import { privateMediaUrl } from '../../../shared/privateMedia';
 
 /** Shared public fields for library cards and design details. Callers check ownership. */
 export async function toDesignListItem(ctx: QueryCtx, design: Doc<'designs'>) {
@@ -14,9 +15,17 @@ export async function toDesignListItem(ctx: QueryCtx, design: Doc<'designs'>) {
     customStyleId: design.customStyleId,
     styleSnapshot: design.styleSnapshot,
     originalImageUrl: design.originalImageId
-      ? await ctx.storage.getUrl(design.originalImageId)
+      ? privateMediaUrl({
+          resource: 'designs',
+          resourceId: design._id,
+          variant: 'original',
+        })
       : null,
-    imageUrl: await ctx.storage.getUrl(design.finalImageStorageId),
+    imageUrl: privateMediaUrl({
+      resource: 'designs',
+      resourceId: design._id,
+      variant: 'generated',
+    }),
     imageAlt: design.imageAlt,
     // Older refinements may still contain a placeholder or inherited estimate.
     estimatedTotal: design.rootDesignId ? undefined : design.estimatedTotal,

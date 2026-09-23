@@ -9,8 +9,14 @@ export function useReadyDesign(candidate: DesignDetail | null | undefined) {
     url: string | null;
     failed: boolean;
   }>();
+  const hasLoadedCandidate = Boolean(
+    candidate &&
+    loaded?.design._id === candidate._id &&
+    loaded.url === candidate.imageUrl,
+  );
   useEffect(() => {
-    if (!candidate) return;
+    // Reactive metadata updates don't require loading the same image again.
+    if (!candidate || hasLoadedCandidate) return;
     let cancelled = false;
     const finish = (failed: boolean) => {
       if (!cancelled)
@@ -33,16 +39,13 @@ export function useReadyDesign(candidate: DesignDetail | null | undefined) {
       image.onload = null;
       image.onerror = null;
     };
-  }, [candidate]);
+  }, [candidate, hasLoadedCandidate]);
 
-  if (
-    !candidate ||
-    !loaded ||
-    loaded.design._id !== candidate._id ||
-    loaded.url !== candidate.imageUrl
-  ) {
+  if (!candidate || !loaded || !hasLoadedCandidate) {
     return {
-      design: candidate === null ? null : loaded?.design,
+      // Show the initial design's metadata while its image loads. When selecting
+      // another iteration, keep the previous image and metadata together.
+      design: candidate === null ? null : (loaded?.design ?? candidate),
       isLoading: candidate !== null,
       imageError: undefined,
     };
