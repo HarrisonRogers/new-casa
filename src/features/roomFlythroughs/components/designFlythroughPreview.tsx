@@ -48,13 +48,14 @@ export function DesignFlythroughPreview({
       >
         <TabsList
           aria-label="Choose a camera path"
-          className="grid w-full grid-cols-3 sm:w-96"
+          className="h-auto w-full gap-1 rounded-xl border p-1 sm:w-fit"
+          highlightClassName="rounded-lg"
         >
           {cameraPaths.map((path) => (
             <TabsTab
               key={path.value}
               value={path.value}
-              className="text-xs sm:text-sm"
+              className="h-8 rounded-lg px-3 text-xs"
             >
               {path.label}
             </TabsTab>

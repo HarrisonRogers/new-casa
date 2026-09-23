@@ -72,6 +72,12 @@ function TabsList(props: TabsListProps) {
   return <TabsPrimitive.List data-slot="tabs-list" {...props} />;
 }
 
+type TabsIndicatorProps = React.ComponentProps<typeof TabsPrimitive.Indicator>;
+
+function TabsIndicator(props: TabsIndicatorProps) {
+  return <TabsPrimitive.Indicator data-slot="tabs-indicator" {...props} />;
+}
+
 type TabsHighlightItemProps = HighlightItemProps & {
   value: string;
 };
@@ -185,6 +191,7 @@ export {
   TabsHighlight,
   TabsHighlightItem,
   TabsList,
+  TabsIndicator,
   TabsTab,
   TabsPanel,
   TabsPanels,
@@ -192,6 +199,7 @@ export {
   type TabsHighlightProps,
   type TabsHighlightItemProps,
   type TabsListProps,
+  type TabsIndicatorProps,
   type TabsTabProps,
   type TabsPanelProps,
   type TabsPanelsProps,

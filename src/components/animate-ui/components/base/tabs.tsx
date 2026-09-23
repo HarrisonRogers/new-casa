@@ -8,8 +8,7 @@ import type {
 import {
   Tabs as TabsPrimitive,
   TabsList as TabsListPrimitive,
-  TabsHighlight as TabsHighlightPrimitive,
-  TabsHighlightItem as TabsHighlightItemPrimitive,
+  TabsIndicator as TabsIndicatorPrimitive,
   TabsPanel as TabsPanelPrimitive,
   TabsPanels as TabsPanelsPrimitive,
   TabsTab as TabsTabPrimitive,
@@ -31,22 +30,29 @@ type TabsListProps = TabsPrimitiveListProps & {
   highlightClassName?: string;
 };
 
-function TabsList({ className, highlightClassName, ...props }: TabsListProps) {
+function TabsList({
+  className,
+  highlightClassName,
+  children,
+  ...props
+}: TabsListProps) {
   return (
-    <TabsHighlightPrimitive
+    <TabsListPrimitive
       className={cn(
-        'absolute z-0 inset-0 border border-transparent rounded-md bg-primary shadow-sm',
-        highlightClassName,
+        'relative isolate bg-card text-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]',
+        className,
       )}
+      {...props}
     >
-      <TabsListPrimitive
+      {/* Keep one indicator mounted so interrupted tab changes cannot leave it faded out. */}
+      <TabsIndicatorPrimitive
         className={cn(
-          'bg-card text-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]',
-          className,
+          'pointer-events-none absolute z-0 left-[var(--active-tab-left)] top-[var(--active-tab-top)] h-[var(--active-tab-height)] w-[var(--active-tab-width)] rounded-md border border-transparent bg-primary shadow-sm transition-[left,top,width,height] duration-300 ease-in-out motion-reduce:transition-none',
+          highlightClassName,
         )}
-        {...props}
       />
-    </TabsHighlightPrimitive>
+      {children}
+    </TabsListPrimitive>
   );
 }
 
@@ -54,15 +60,13 @@ type TabsTabProps = TabsPrimitiveTabProps;
 
 function TabsTab({ className, ...props }: TabsTabProps) {
   return (
-    <TabsHighlightItemPrimitive value={props.value} className="flex-1">
-      <TabsTabPrimitive
-        className={cn(
-          "data-[active]:text-primary-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring text-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md w-full px-2 py-1 text-sm font-medium whitespace-nowrap transition-colors duration-500 ease-in-out focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-          className,
-        )}
-        {...props}
-      />
-    </TabsHighlightItemPrimitive>
+    <TabsTabPrimitive
+      className={cn(
+        "relative z-10 data-[active]:text-primary-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring text-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium whitespace-nowrap transition-colors duration-500 ease-in-out focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

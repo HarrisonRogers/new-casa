@@ -56,13 +56,16 @@ export function DesignImageComparison({
       <Tabs key={generatedImageUrl} className="contents" defaultValue="design">
         <TabsList
           aria-label="Choose a space image"
-          className="flex w-full sm:w-fit"
+          className="h-auto w-full gap-1 rounded-xl border p-1 sm:w-fit"
+          highlightClassName="rounded-lg"
         >
-          <TabsTab value="design">
+          <TabsTab value="design" className="h-8 rounded-lg px-3 text-xs">
             <Sparkles />
             New design
           </TabsTab>
-          <TabsTab value="original">Original space</TabsTab>
+          <TabsTab value="original" className="h-8 rounded-lg px-3 text-xs">
+            Original space
+          </TabsTab>
         </TabsList>
         <TabsPanels className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-neutral-950 shadow-sm">
           {(isGenerating || isSelectingVersion) && (
