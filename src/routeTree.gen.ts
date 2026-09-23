@@ -21,6 +21,7 @@ import { Route as AuthenticatedDashboardNewDesignRouteImport } from './routes/_a
 import { Route as AuthenticatedDashboardRoomFlythroughsRouteImport } from './routes/_authenticated/dashboard/room-flythroughs'
 import { Route as AuthenticatedDashboardMyDesignsChatIdRouteImport } from './routes/_authenticated/dashboard/my-designs_.$chatId'
 import { Route as AuthenticatedDashboardNewDesignDesignJobIdRouteImport } from './routes/_authenticated/dashboard/new-design_.$designJobId'
+import { Route as ApiMediaResourceResourceIdVariantRouteImport } from './routes/api.media.$resource.$resourceId.$variant'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -89,6 +90,12 @@ const AuthenticatedDashboardNewDesignDesignJobIdRoute =
     path: '/new-design/$designJobId',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const ApiMediaResourceResourceIdVariantRoute =
+  ApiMediaResourceResourceIdVariantRouteImport.update({
+    id: '/api/media/$resource/$resourceId/$variant',
+    path: '/api/media/$resource/$resourceId/$variant',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/my-designs/$chatId': typeof AuthenticatedDashboardMyDesignsChatIdRoute
   '/dashboard/new-design/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
+  '/api/media/$resource/$resourceId/$variant': typeof ApiMediaResourceResourceIdVariantRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/my-designs/$chatId': typeof AuthenticatedDashboardMyDesignsChatIdRoute
   '/dashboard/new-design/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
+  '/api/media/$resource/$resourceId/$variant': typeof ApiMediaResourceResourceIdVariantRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -129,6 +138,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/dashboard/my-designs_/$chatId': typeof AuthenticatedDashboardMyDesignsChatIdRoute
   '/_authenticated/dashboard/new-design_/$designJobId': typeof AuthenticatedDashboardNewDesignDesignJobIdRoute
+  '/api/media/$resource/$resourceId/$variant': typeof ApiMediaResourceResourceIdVariantRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/dashboard/my-designs/$chatId'
     | '/dashboard/new-design/$designJobId'
+    | '/api/media/$resource/$resourceId/$variant'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/my-designs/$chatId'
     | '/dashboard/new-design/$designJobId'
+    | '/api/media/$resource/$resourceId/$variant'
   id:
     | '__root__'
     | '/'
@@ -170,6 +182,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/'
     | '/_authenticated/dashboard/my-designs_/$chatId'
     | '/_authenticated/dashboard/new-design_/$designJobId'
+    | '/api/media/$resource/$resourceId/$variant'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -177,6 +190,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  ApiMediaResourceResourceIdVariantRoute: typeof ApiMediaResourceResourceIdVariantRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -265,6 +279,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardNewDesignDesignJobIdRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/api/media/$resource/$resourceId/$variant': {
+      id: '/api/media/$resource/$resourceId/$variant'
+      path: '/api/media/$resource/$resourceId/$variant'
+      fullPath: '/api/media/$resource/$resourceId/$variant'
+      preLoaderRoute: typeof ApiMediaResourceResourceIdVariantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -316,6 +337,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  ApiMediaResourceResourceIdVariantRoute:
+    ApiMediaResourceResourceIdVariantRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

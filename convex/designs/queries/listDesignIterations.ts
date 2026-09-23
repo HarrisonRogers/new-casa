@@ -5,6 +5,7 @@ import {
 import { v } from 'convex/values';
 import { query } from '../../_generated/server';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
+import { privateMediaUrl } from '../../../shared/privateMedia';
 
 const iterationValidator = v.object({
   _id: v.id('designs'),
@@ -15,7 +16,7 @@ const iterationValidator = v.object({
 });
 
 /** Paginates the whole design family, including branches made from older
- * versions. Ownership is checked before resolving any stored image URL. */
+ * versions. Each returned image URL also checks ownership when requested. */
 export const list = query({
   args: {
     rootDesignId: v.id('designs'),
@@ -35,15 +36,17 @@ export const list = query({
       .paginate(args.paginationOpts);
     return {
       ...result,
-      page: await Promise.all(
-        result.page.map(async (design) => ({
-          _id: design._id,
-          versionNumber: design.versionNumber ?? 1,
-          parentDesignId: design.parentDesignId,
-          request: design.refinementRequest ?? 'Original design',
-          imageUrl: await ctx.storage.getUrl(design.finalImageStorageId),
-        })),
-      ),
+      page: result.page.map((design) => ({
+        _id: design._id,
+        versionNumber: design.versionNumber ?? 1,
+        parentDesignId: design.parentDesignId,
+        request: design.refinementRequest ?? 'Original design',
+        imageUrl: privateMediaUrl({
+          resource: 'designs',
+          resourceId: design._id,
+          variant: 'generated',
+        }),
+      })),
     };
   },
 });

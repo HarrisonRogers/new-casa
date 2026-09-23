@@ -1,13 +1,12 @@
 import type { Doc } from '../../_generated/dataModel';
-import type { QueryCtx } from '../../_generated/server';
 import type { RoomFlythroughListItem } from '../validators/roomFlythrough';
 import { canRetryFlythroughSaving } from './canRetryFlythroughSaving';
+import { privateMediaUrl } from '../../../shared/privateMedia';
 
-/** Builds the UI response with a storage URL and saving-retry availability. */
-export async function toFlythroughListItem(
-  ctx: QueryCtx,
+/** Builds the UI response with an authenticated media URL and retry availability. */
+export function toFlythroughListItem(
   flythrough: Doc<'roomFlythroughs'>,
-): Promise<RoomFlythroughListItem> {
+): RoomFlythroughListItem {
   return {
     _id: flythrough._id,
     _creationTime: flythrough._creationTime,
@@ -17,7 +16,11 @@ export async function toFlythroughListItem(
     duration: flythrough.duration,
     resolution: flythrough.resolution,
     videoUrl: flythrough.videoStorageId
-      ? await ctx.storage.getUrl(flythrough.videoStorageId)
+      ? privateMediaUrl({
+          resource: 'flythroughs',
+          resourceId: flythrough._id,
+          variant: 'video',
+        })
       : null,
     videoMediaType: flythrough.videoMediaType ?? null,
     errorMessage: flythrough.errorMessage ?? null,
