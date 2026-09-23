@@ -128,7 +128,7 @@ function SavedDesignDetails({
         </div>
 
         <header className="max-w-4xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-text">
             {design.styleName ?? 'Personal design'}
           </p>
           <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -188,7 +188,7 @@ function SavedDesignDetails({
             </p>
 
             <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
-              <div className="flex items-center gap-2 text-primary">
+              <div className="flex items-center gap-2 text-primary-text">
                 <WandSparkles className="size-4" />
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
                   Your design brief

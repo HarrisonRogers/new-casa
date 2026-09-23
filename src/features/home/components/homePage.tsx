@@ -32,7 +32,7 @@ const navItems = [
 
 export function HomePage() {
   return (
-    <div className="relative min-h-svh overflow-hidden text-brand-foreground">
+    <div className="relative min-h-svh overflow-hidden text-foreground dark:text-brand-foreground">
       <CardNav
         logo="/logo192.png"
         items={navItems}

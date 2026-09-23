@@ -117,7 +117,7 @@ export function DesignGenerationState({
             </p>
             {!isImageReady ? (
               <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/55 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur-md">
-                <Clock3 className="size-3.5 text-primary" />
+                <Clock3 className="size-3.5 text-primary-text" />
                 <time dateTime={formatIsoDuration(elapsedSeconds)}>
                   {formatDuration(elapsedSeconds)}
                 </time>

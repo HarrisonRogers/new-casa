@@ -62,7 +62,7 @@ export function DesignCard({ design, flythrough }: DesignCardProps) {
                 <h2 className="truncate font-heading text-lg font-semibold text-card-foreground">
                   {design.title}
                 </h2>
-                <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-primary">
+                <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-primary-text">
                   {designCategoryLabels[getDesignCategory(design.category)]} ·{' '}
                   {design.styleName ?? 'Personal design'}
                   {design.versionNumber
@@ -76,7 +76,7 @@ export function DesignCard({ design, flythrough }: DesignCardProps) {
               {design.concept}
             </p>
             {flythrough?.lastCompleted?.videoUrl ? (
-              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-primary">
+              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-primary-text">
                 <Film aria-hidden="true" className="size-3.5 shrink-0" />
                 Flythrough video attached
               </p>
@@ -103,7 +103,7 @@ export function DesignCard({ design, flythrough }: DesignCardProps) {
                 </span>
               ) : null}
             </div>
-            <span className="inline-flex items-center gap-1 font-medium text-primary">
+            <span className="inline-flex items-center gap-1 font-medium text-primary-text">
               View design
               <ArrowRight className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none" />
             </span>

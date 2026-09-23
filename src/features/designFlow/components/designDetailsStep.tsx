@@ -33,7 +33,7 @@ export function DesignDetailsStep({
   return (
     <div>
       <div className="mb-7 max-w-2xl">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary-text">
           Make it achievable
         </p>
         <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -49,7 +49,7 @@ export function DesignDetailsStep({
       <div className="w-full">
         <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
               <WalletCards />
             </span>
             <div>

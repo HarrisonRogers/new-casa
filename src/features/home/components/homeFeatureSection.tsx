@@ -19,11 +19,11 @@ export function HomeFeatureSection({
       <div className={cn('max-w-lg', imageOnLeft && 'md:order-2')}>
         <h3
           id={`${feature.id}-title`}
-          className="font-heading text-3xl leading-tight tracking-tight text-brand-foreground lg:text-4xl"
+          className="font-heading text-3xl leading-tight tracking-tight text-foreground dark:text-brand-foreground lg:text-4xl"
         >
           {feature.title}
         </h3>
-        <p className="mt-5 text-base leading-relaxed text-brand-foreground/65 lg:text-lg">
+        <p className="mt-5 text-base leading-relaxed text-muted-foreground dark:text-brand-foreground/65 lg:text-lg">
           {feature.description}
         </p>
       </div>

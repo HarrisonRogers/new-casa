@@ -39,7 +39,7 @@ export function DesignIterationHistory({
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <History className="size-4 text-primary" />
+          <History className="size-4 text-primary-text" />
           Version history
         </h2>
         <span className="text-xs text-muted-foreground">

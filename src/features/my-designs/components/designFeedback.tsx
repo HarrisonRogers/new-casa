@@ -83,7 +83,7 @@ export function DesignFeedback() {
               className={cn(
                 'rounded-full',
                 response === 'positive' &&
-                  'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15',
+                  'border-primary/40 bg-primary/10 text-primary-text hover:bg-primary/15',
               )}
               onClick={() => openFeedback('positive')}
               size="icon"
@@ -101,7 +101,7 @@ export function DesignFeedback() {
               className={cn(
                 'rounded-full',
                 response === 'negative' &&
-                  'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15',
+                  'border-primary/40 bg-primary/10 text-primary-text hover:bg-primary/15',
               )}
               onClick={() => openFeedback('negative')}
               size="icon"
@@ -119,7 +119,7 @@ export function DesignFeedback() {
         <p
           aria-live="polite"
           className={cn(
-            'grid text-xs text-primary transition-[grid-template-rows,opacity,margin] duration-200',
+            'grid text-xs text-primary-text transition-[grid-template-rows,opacity,margin] duration-200',
             response
               ? 'mt-3 grid-rows-[1fr] opacity-100'
               : 'mt-0 grid-rows-[0fr] opacity-0',

@@ -18,7 +18,7 @@ export function FlythroughDesignPicker({
     <section aria-labelledby="flythrough-design-heading">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-text">
             Step 1
           </p>
           <h2

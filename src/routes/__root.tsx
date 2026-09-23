@@ -109,6 +109,23 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             signInForceRedirectUrl="/dashboard/my-designs"
             signUpForceRedirectUrl="/dashboard/my-designs"
             afterSignOutUrl="/"
+            appearance={{
+              variables: {
+                colorPrimary: 'var(--primary)',
+                colorPrimaryForeground: 'var(--primary-foreground)',
+                colorBackground: 'var(--background)',
+                colorForeground: 'var(--foreground)',
+                colorMuted: 'var(--muted)',
+                colorMutedForeground: 'var(--muted-foreground)',
+                colorNeutral: 'var(--foreground)',
+                colorInput: 'var(--background)',
+                colorInputForeground: 'var(--foreground)',
+                colorBorder: 'var(--border)',
+                colorDanger: 'var(--destructive)',
+                fontFamily: 'var(--font-sans)',
+                borderRadius: 'var(--radius)',
+              },
+            }}
           >
             <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
               <PostHogIdentityBoundary />

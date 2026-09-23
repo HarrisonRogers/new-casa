@@ -15,7 +15,7 @@ export function DesignCategoryStep({
 }) {
   return (
     <section className="max-w-3xl">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary-text">
         Confirm your space
       </p>
       <h2 className="font-heading text-2xl font-semibold sm:text-3xl">
@@ -46,7 +46,7 @@ export function DesignCategoryStep({
                 onChange={() => onChange(value)}
               />
               <span>
-                <Icon aria-hidden className="mb-3 size-6 text-primary" />
+                <Icon aria-hidden className="mb-3 size-6 text-primary-text" />
                 <span className="block font-semibold">
                   {designCategoryLabels[value]}
                 </span>

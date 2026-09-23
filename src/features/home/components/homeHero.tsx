@@ -11,15 +11,17 @@ export function HomeHero() {
         <div className="relative z-10 max-w-xl md:py-12">
           <h2
             id="home-title"
-            className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-1400 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none font-heading text-[clamp(3rem,6vw,5.5rem)] leading-[1.12] font-medium tracking-[-0.055em] text-brand-foreground"
+            className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-1400 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none font-heading text-[clamp(3rem,6vw,5.5rem)] leading-[1.12] font-medium tracking-[-0.055em] text-foreground dark:text-brand-foreground"
           >
             Your space
             <br />
-            <span className="text-brand-accent">Reimagined.</span>
+            <span className="text-primary-text dark:text-brand-accent">
+              Reimagined.
+            </span>
           </h2>
           <p
             id="home-tagline"
-            className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-1400 delay-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none mt-3 max-w-md text-base leading-relaxed text-brand-foreground/65 sm:text-lg lg:mt-9 lg:text-xl"
+            className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-1400 delay-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none mt-3 max-w-md text-base leading-relaxed text-muted-foreground dark:text-brand-foreground/65 sm:text-lg lg:mt-9 lg:text-xl"
           >
             Turn your room into a home you love. With AI-powered design that you
             will love.

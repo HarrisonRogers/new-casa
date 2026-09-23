@@ -1,8 +1,8 @@
 import { UserButton, useClerk, useUser } from '@clerk/tanstack-react-start';
-import { CircleHelp, Palette, Settings, User } from 'lucide-react';
+import { CircleHelp, Settings, User } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/skeleton';
-import { DesignPreferencesSettings } from '@/features/settings/components/designPreferencesSettings';
+import { AccountSettings } from '@/features/settings/components/accountSettings';
 
 const handlePlaceholderAction = () => undefined;
 const userProfileAppearance = {
@@ -83,11 +83,11 @@ export function SidebarUserMenu() {
         <UserButton.Action label="manageAccount" />
       </UserButton.MenuItems>
       <UserButton.UserProfilePage
-        label="Preferences"
-        labelIcon={<Palette className="size-4" />}
+        label="Settings"
+        labelIcon={<Settings className="size-4" />}
         url="design-preferences"
       >
-        <DesignPreferencesSettings />
+        <AccountSettings />
       </UserButton.UserProfilePage>
     </UserButton>
   );

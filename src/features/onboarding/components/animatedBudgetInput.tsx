@@ -68,7 +68,7 @@ export function AnimatedBudgetInput({
     <div>
       <div className="group mx-auto flex w-fit max-w-full flex-col items-center pt-5 pb-2">
         <div className="flex max-w-full items-baseline justify-center gap-1.5 font-sans text-[clamp(2rem,9vw,4.75rem)] leading-[1.2] font-medium tracking-[-0.055em] tabular-nums [font-kerning:none]">
-          <span aria-hidden="true" className="font-normal tracking-normal text-primary">
+          <span aria-hidden="true" className="font-normal tracking-normal text-primary-text">
             {currencySymbol}
           </span>
           <div className="relative inline-grid min-w-[0.7em] pr-[3px]">

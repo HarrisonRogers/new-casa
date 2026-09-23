@@ -59,10 +59,10 @@ export function StyleBriefStep({
     <div>
       <div className="mb-7 max-w-2xl">
         <div className="mb-2 flex items-center gap-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-text">
             Choose a direction
           </p>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary-text">
             {styleOptions.length} ideas
           </span>
         </div>

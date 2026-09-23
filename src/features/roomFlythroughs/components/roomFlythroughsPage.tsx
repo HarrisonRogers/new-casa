@@ -107,7 +107,7 @@ export function RoomFlythroughsPage({
           <Empty className="min-h-112 rounded-3xl border border-border bg-card shadow-sm">
             <EmptyHeader>
               <EmptyMedia
-                className="size-12 rounded-2xl bg-primary/10 text-primary"
+                className="size-12 rounded-2xl bg-primary/10 text-primary-text"
                 variant="icon"
               >
                 <Images className="size-5" />
@@ -170,7 +170,7 @@ export function RoomFlythroughsPage({
                 aria-labelledby="flythrough-movement-heading"
               >
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-text">
                     Step 2
                   </p>
                   <h2

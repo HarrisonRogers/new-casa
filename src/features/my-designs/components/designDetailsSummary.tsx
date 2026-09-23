@@ -34,7 +34,7 @@ export function DesignDetailsSummary({ design }: { design: DesignDetail }) {
     <>
       {!design.rootDesignId && (
         <section className="rounded-2xl border border-primary/20 bg-primary/6 p-5 shadow-sm">
-          <div className="flex items-center gap-2 text-primary">
+          <div className="flex items-center gap-2 text-primary-text">
             <ReceiptText className="size-4" />
             <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">
               Estimated total

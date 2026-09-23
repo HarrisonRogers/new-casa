@@ -147,7 +147,7 @@ export function RoomPhotoStep({
   return (
     <div>
       <div className="mb-7 max-w-2xl">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary-text">
           Start with your space
         </p>
         <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -260,7 +260,7 @@ export function RoomPhotoStep({
           }}
           type="button"
         >
-          <span className="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-transform group-hover:-translate-y-1">
+          <span className="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary-text transition-transform group-hover:-translate-y-1">
             <Upload className="size-7" />
           </span>
           <span className="mt-5 font-heading text-xl font-semibold text-foreground">
