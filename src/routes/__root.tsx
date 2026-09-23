@@ -15,6 +15,7 @@ import { ConvexProviderWithClerk } from 'convex/react-clerk';
 import { useEffect, useRef } from 'react';
 
 import appCss from '../styles.css?url';
+import { NotFoundPage } from '@/components/notFoundPage';
 import { Toaster } from '@/components/ui/toast';
 import { getClerkAuth } from '@/features/auth/server/getClerkAuth';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -145,7 +146,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                       ]}
                     />
                     <Analytics />
-                    <SpeedInsights />
+                    <SpeedInsights debug={false} />
                   </Toaster>
                 </TooltipProvider>
               </ThemeProvider>
@@ -214,4 +215,5 @@ export const Route = createRootRouteWithContext<{
     };
   },
   shellComponent: RootDocument,
+  notFoundComponent: NotFoundPage,
 });
