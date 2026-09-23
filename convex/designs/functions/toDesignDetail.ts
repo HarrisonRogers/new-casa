@@ -26,7 +26,7 @@ export async function toDesignDetail(ctx: QueryCtx, design: Doc<'designs'>) {
     imageMediaType: design.finalImageMediaType,
     budget: designJob?.budget ?? null,
     savedFlythrough: savedFlythrough
-      ? await toFlythroughListItem(ctx, savedFlythrough)
+      ? toFlythroughListItem(savedFlythrough)
       : null,
     warnings: design.warnings,
   };
