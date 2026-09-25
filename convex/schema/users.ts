@@ -6,6 +6,8 @@ import { changeFlexibilities } from '../../shared/changeFlexibility';
 
 export { countryValidator } from './shared';
 
+export const userRoleValidator = v.union(v.literal('admin'), v.literal('user'));
+
 export const changeFlexibilityValidator = v.union(
   ...changeFlexibilities.map((value) => v.literal(value)),
 );
@@ -13,6 +15,8 @@ export const changeFlexibilityValidator = v.union(
 export const users = defineTable({
   tokenIdentifier: v.string(),
   clerkUserId: v.string(),
+  // Optional for existing accounts; missing roles have no admin access.
+  role: v.optional(userRoleValidator),
   name: v.optional(v.string()),
   email: v.optional(v.string()),
   imageUrl: v.optional(v.string()),

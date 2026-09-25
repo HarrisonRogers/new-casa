@@ -4,6 +4,7 @@ import { query } from '../../_generated/server';
 import {
   changeFlexibilityValidator,
   countryValidator,
+  userRoleValidator,
 } from '../../schema/users';
 import { getUserByTokenIdentifier } from '../functions/getUserByTokenIdentifier';
 import { requireUserIdentity } from '../functions/requireUserIdentity';
@@ -15,6 +16,7 @@ export const get = query({
     v.object({
       _id: v.id('users'),
       _creationTime: v.number(),
+      role: userRoleValidator,
       name: v.optional(v.string()),
       email: v.optional(v.string()),
       imageUrl: v.optional(v.string()),
@@ -39,6 +41,7 @@ export const get = query({
     return {
       _id: user._id,
       _creationTime: user._creationTime,
+      role: user.role ?? 'user',
       name: user.name,
       email: user.email,
       imageUrl: user.imageUrl,

@@ -34,8 +34,11 @@ export const sync = mutation({
         existingUser.email !== profile.email ||
         existingUser.imageUrl !== profile.imageUrl;
 
-      if (profileChanged) {
-        await ctx.db.patch(existingUser._id, profile);
+      if (profileChanged || existingUser.role === undefined) {
+        await ctx.db.patch(existingUser._id, {
+          ...profile,
+          role: existingUser.role ?? 'user',
+        });
       }
 
       return existingUser._id;
@@ -43,6 +46,7 @@ export const sync = mutation({
 
     return await ctx.db.insert('users', {
       tokenIdentifier: identity.tokenIdentifier,
+      role: 'user',
       ...profile,
     });
   },
