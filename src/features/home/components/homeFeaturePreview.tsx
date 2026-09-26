@@ -1,18 +1,18 @@
-import { ArrowRight, Video } from 'lucide-react';
+import { Video } from 'lucide-react';
 
+import { ImageComparisonSlider } from '@/components/imageComparisonSlider';
 import type { HomeFeature } from '@/features/home/homeFeatures';
-import { cn } from '@/lib/utils';
 
 export function HomeFeaturePreview({ feature }: { feature: HomeFeature }) {
-  const isComparison = feature.preview === 'comparison';
+  const before = feature.images.at(0);
+  const after = feature.images.at(1);
+
+  if (feature.preview === 'comparison' && before && after) {
+    return <ImageComparisonSlider before={before} after={after} />;
+  }
 
   return (
-    <div
-      className={cn(
-        'relative aspect-video overflow-hidden rounded-3xl md:aspect-4/3',
-        isComparison && 'grid grid-cols-2 gap-px bg-brand-foreground/20',
-      )}
-    >
+    <div className="relative aspect-video overflow-hidden rounded-3xl md:aspect-4/3">
       {feature.images.map((image) => (
         <div
           key={image.label}
@@ -34,21 +34,12 @@ export function HomeFeaturePreview({ feature }: { feature: HomeFeature }) {
         </div>
       ))}
 
-      {isComparison ? (
-        <div
-          className="absolute top-1/2 left-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-brand-foreground/20 bg-brand-surface text-brand-accent shadow-lg"
-          aria-hidden="true"
-        >
-          <ArrowRight className="size-4" />
-        </div>
-      ) : (
-        <div
-          className="absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-brand-foreground/30 bg-brand-surface/40 text-brand-foreground backdrop-blur-sm"
-          aria-hidden="true"
-        >
-          <Video className="size-7" strokeWidth={1.5} />
-        </div>
-      )}
+      <div
+        className="absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-brand-foreground/30 bg-brand-surface/40 text-brand-foreground backdrop-blur-sm"
+        aria-hidden="true"
+      >
+        <Video className="size-7" strokeWidth={1.5} />
+      </div>
     </div>
   );
 }
