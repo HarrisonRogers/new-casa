@@ -90,7 +90,11 @@ export const start = mutation({
     });
     await ctx.db.patch('roomPhotoUploads', upload._id, { designJobId });
     await setActiveDesignJob(ctx, user._id, designJobId);
-    await scheduleDesignGeneration(ctx, { _id: designJobId, updatedAt: now });
+    await scheduleDesignGeneration(ctx, {
+      _id: designJobId,
+      userId: user._id,
+      updatedAt: now,
+    });
 
     return designJobId;
   },

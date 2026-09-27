@@ -12,6 +12,11 @@ import { internal } from '../../_generated/api';
 import type { Id } from '../../_generated/dataModel';
 import { internalAction } from '../../_generated/server';
 import {
+  GenerationPausedError,
+  generationPausedMessage,
+} from '../../generation/functions/generationPolicy';
+import { requireGenerationEnabledForAction } from '../../generation/functions/requireGenerationEnabledForAction';
+import {
   matchesImageMediaType,
   requireSupportedImageMediaType,
 } from '../../lib/imageFile';
@@ -119,7 +124,7 @@ export const generate = internalAction({
 
       if (input.refinement) {
         if (!source) throw new Error('Design not found');
-        const plan = await prepareRefinement({
+        const plan = await prepareRefinement(ctx, {
           source,
           refinement: input.refinement,
           budget: input.budget,
@@ -136,7 +141,9 @@ export const generate = internalAction({
           );
           return null;
         }
-        const image = await renderRoomImage(plan.prompt, [originalImageBytes]);
+        const image = await renderRoomImage(ctx, plan.prompt, [
+          originalImageBytes,
+        ]);
         finalImageStorageId = await storeImage(
           ctx,
           image.bytes,
@@ -161,7 +168,7 @@ export const generate = internalAction({
         return null;
       }
 
-      const roomPhotoValidation = await validateRoomPhotoBytes({
+      const roomPhotoValidation = await validateRoomPhotoBytes(ctx, {
         bytes: originalImageBytes,
         mediaType: originalImageMediaType,
       });
@@ -211,9 +218,10 @@ Use its palette, materials and direction alongside the space-specific brief. Tre
         changeFlexibility: input.changeFlexibility,
       });
       const { bytes: imageBytes, mediaType: finalImageMediaType } =
-        await renderRoomImage(imagePrompt, [originalImageBytes]);
+        await renderRoomImage(ctx, imagePrompt, [originalImageBytes]);
 
       const analysisConfiguration = getCoordinatorConfiguration();
+      await requireGenerationEnabledForAction(ctx);
       const analysisResult = await generateText({
         model: analysisConfiguration.model,
         providerOptions: analysisConfiguration.providerOptions,
@@ -306,9 +314,12 @@ Requirements:
           expectedUpdatedAt,
           result: {
             kind: 'failed',
-            errorMessage: isRefinement
-              ? 'We could not finish this edit. Your previous versions and request are saved; please try again.'
-              : failureMessage,
+            errorMessage:
+              error instanceof GenerationPausedError
+                ? generationPausedMessage
+                : isRefinement
+                  ? 'We could not finish this edit. Your previous versions and request are saved; please try again.'
+                  : failureMessage,
             finalImageStorageId,
           },
         },

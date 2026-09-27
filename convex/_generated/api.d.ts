@@ -29,7 +29,6 @@ import type * as designJobs_functions_prepareRefinement from "../designJobs/func
 import type * as designJobs_functions_renderRoomImage from "../designJobs/functions/renderRoomImage.js";
 import type * as designJobs_functions_roomPhotoValidation from "../designJobs/functions/roomPhotoValidation.js";
 import type * as designJobs_functions_scheduleDesignGeneration from "../designJobs/functions/scheduleDesignGeneration.js";
-import type * as designJobs_functions_scheduleRefinement from "../designJobs/functions/scheduleRefinement.js";
 import type * as designJobs_mutations_discardFailedDesignJob from "../designJobs/mutations/discardFailedDesignJob.js";
 import type * as designJobs_mutations_expireDesignJob from "../designJobs/mutations/expireDesignJob.js";
 import type * as designJobs_mutations_expireRefinement from "../designJobs/mutations/expireRefinement.js";
@@ -58,6 +57,11 @@ import type * as designs_queries_listCurrentUserDesigns from "../designs/queries
 import type * as designs_queries_listDesignIterations from "../designs/queries/listDesignIterations.js";
 import type * as designs_queries_listSidebarDesigns from "../designs/queries/listSidebarDesigns.js";
 import type * as designs_validators_design from "../designs/validators/design.js";
+import type * as generation_functions_consumeGenerationAllowance from "../generation/functions/consumeGenerationAllowance.js";
+import type * as generation_functions_generationPolicy from "../generation/functions/generationPolicy.js";
+import type * as generation_functions_requireGenerationEnabledForAction from "../generation/functions/requireGenerationEnabledForAction.js";
+import type * as generation_mutations_authorizeImageAnalysis from "../generation/mutations/authorizeImageAnalysis.js";
+import type * as generation_queries_isGenerationEnabled from "../generation/queries/isGenerationEnabled.js";
 import type * as http from "../http.js";
 import type * as lib_decodeJpegDataUrl from "../lib/decodeJpegDataUrl.js";
 import type * as lib_imageFile from "../lib/imageFile.js";
@@ -131,7 +135,6 @@ declare const fullApi: ApiFromModules<{
   "designJobs/functions/renderRoomImage": typeof designJobs_functions_renderRoomImage;
   "designJobs/functions/roomPhotoValidation": typeof designJobs_functions_roomPhotoValidation;
   "designJobs/functions/scheduleDesignGeneration": typeof designJobs_functions_scheduleDesignGeneration;
-  "designJobs/functions/scheduleRefinement": typeof designJobs_functions_scheduleRefinement;
   "designJobs/mutations/discardFailedDesignJob": typeof designJobs_mutations_discardFailedDesignJob;
   "designJobs/mutations/expireDesignJob": typeof designJobs_mutations_expireDesignJob;
   "designJobs/mutations/expireRefinement": typeof designJobs_mutations_expireRefinement;
@@ -160,6 +163,11 @@ declare const fullApi: ApiFromModules<{
   "designs/queries/listDesignIterations": typeof designs_queries_listDesignIterations;
   "designs/queries/listSidebarDesigns": typeof designs_queries_listSidebarDesigns;
   "designs/validators/design": typeof designs_validators_design;
+  "generation/functions/consumeGenerationAllowance": typeof generation_functions_consumeGenerationAllowance;
+  "generation/functions/generationPolicy": typeof generation_functions_generationPolicy;
+  "generation/functions/requireGenerationEnabledForAction": typeof generation_functions_requireGenerationEnabledForAction;
+  "generation/mutations/authorizeImageAnalysis": typeof generation_mutations_authorizeImageAnalysis;
+  "generation/queries/isGenerationEnabled": typeof generation_queries_isGenerationEnabled;
   http: typeof http;
   "lib/decodeJpegDataUrl": typeof lib_decodeJpegDataUrl;
   "lib/imageFile": typeof lib_imageFile;

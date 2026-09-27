@@ -5,7 +5,7 @@ import { mutation } from '../../_generated/server';
 import { requireDesignRoot } from '../../designs/functions/requireDesignRoot';
 import { requireCurrentUser } from '../../users/functions/requireCurrentUser';
 import { findActiveDesignJob } from '../functions/findActiveDesignJob';
-import { scheduleRefinement } from '../functions/scheduleRefinement';
+import { scheduleDesignGeneration } from '../functions/scheduleDesignGeneration';
 import { getDesignJobChangeFlexibility } from '../functions/getDesignJobChangeFlexibility';
 
 /** Reuses a saved, owned image and snapshots the editing context. The space's
@@ -52,6 +52,11 @@ export const start = mutation({
       );
 
     const updatedAt = Date.now();
+    const refinement = {
+      sourceDesignId: source._id,
+      rootDesignId,
+      request,
+    };
     const jobId = await ctx.db.insert('designJobs', {
       userId: user._id,
       status: 'running',
@@ -67,14 +72,15 @@ export const start = mutation({
       customStyleId: source.customStyleId,
       styleSnapshot: source.styleSnapshot,
       originalImageStorageId: source.finalImageStorageId,
-      refinement: {
-        sourceDesignId: source._id,
-        rootDesignId,
-        request,
-      },
+      refinement,
       updatedAt,
     });
-    await scheduleRefinement(ctx, { _id: jobId, userId: user._id, updatedAt });
+    await scheduleDesignGeneration(ctx, {
+      _id: jobId,
+      userId: user._id,
+      updatedAt,
+      refinement,
+    });
     return jobId;
   },
 });

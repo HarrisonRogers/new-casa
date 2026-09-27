@@ -1,4 +1,6 @@
 import { generateImage } from 'ai';
+import type { ActionCtx } from '../../_generated/server';
+import { requireGenerationEnabledForAction } from '../../generation/functions/requireGenerationEnabledForAction';
 import {
   matchesImageMediaType,
   requireSupportedImageMediaType,
@@ -6,7 +8,12 @@ import {
 import { getRoomRenderingModel } from './designAiConfiguration';
 
 /** Shared rendering settings and byte checks for both new designs and edits. */
-export async function renderRoomImage(text: string, images: Uint8Array[]) {
+export async function renderRoomImage(
+  ctx: ActionCtx,
+  text: string,
+  images: Uint8Array[],
+) {
+  await requireGenerationEnabledForAction(ctx);
   const result = await generateImage({
     model: getRoomRenderingModel(),
     prompt: { text, images },

@@ -7,6 +7,11 @@ import { z } from 'zod';
 
 import { internal } from '../../_generated/api';
 import { internalAction } from '../../_generated/server';
+import {
+  GenerationPausedError,
+  generationPausedMessage,
+} from '../../generation/functions/generationPolicy';
+import { requireGenerationEnabledForAction } from '../../generation/functions/requireGenerationEnabledForAction';
 import { requireAiGatewayApiKey } from '../../designJobs/functions/designAiConfiguration';
 import { buildFlythroughPrompt } from '../functions/buildFlythroughPrompt';
 
@@ -69,6 +74,7 @@ export const generate = internalAction({
           return null;
         }
 
+        await requireGenerationEnabledForAction(ctx);
         const result = await startVideo({
           model: input.gatewayModel,
           prompt: {
@@ -146,6 +152,16 @@ export const generate = internalAction({
         },
       );
     } catch (error) {
+      if (error instanceof GenerationPausedError) {
+        await ctx.runMutation(
+          internal.roomFlythroughs.mutations.finishFlythrough.finish,
+          {
+            ...args,
+            result: { kind: 'failed', errorMessage: generationPausedMessage },
+          },
+        );
+        return null;
+      }
       console.error('Flythrough step failed; automatic retries are disabled', {
         flythroughId: args.flythroughId,
         stage: input.gatewayOperationJson === null ? 'start' : 'retrieve',
