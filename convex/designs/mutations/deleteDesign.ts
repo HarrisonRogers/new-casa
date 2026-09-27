@@ -27,10 +27,26 @@ export const remove = mutation({
       .query('designJobs')
       .withIndex('by_designId', (q) => q.eq('designId', root._id))
       .unique();
+    if (job && (job.userId !== owner._id || job.refinement)) {
+      throw new Error('Design job owner mismatch');
+    }
 
-    const originalImageId = root.originalImageId ?? job?.originalImageStorageId;
-    if (originalImageId) {
-      await deleteOwnedRoomPhoto(ctx, originalImageId, owner._id, job?._id);
+    // The server-written conversation ID survives a missing job record. Upload
+    // ownership and its exclusive claim still have to match before deletion.
+    const initialJobId = job?._id ?? root.conversationId;
+    const originalImageIds = new Set([
+      root.originalImageId,
+      job?.originalImageStorageId,
+    ]);
+    for (const originalImageId of originalImageIds) {
+      if (originalImageId) {
+        await deleteOwnedRoomPhoto(
+          ctx,
+          originalImageId,
+          owner._id,
+          initialJobId,
+        );
+      }
     }
     await ctx.storage.delete(root.finalImageStorageId);
     if (job) {

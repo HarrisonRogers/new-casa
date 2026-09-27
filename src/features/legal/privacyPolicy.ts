@@ -1,4 +1,5 @@
 import type { LegalPolicy } from './legalPolicy';
+import { policyPublication } from './legalPolicy';
 
 export const privacyPolicy: LegalPolicy = {
   title: 'Privacy Policy',
@@ -63,8 +64,9 @@ export const privacyPolicy: LegalPolicy = {
       title: 'Retention and deletion',
       paragraphs: [
         'Saved account information, designs and media are kept to provide your account and design library. Personal information should be retained only for as long as needed for the purposes for which it may lawfully be used, including any necessary legal or security records.',
-        'Deleting a saved design removes its application record and associated original image, generated image and saved flythroughs from active application storage. Copies you download or share remain under your control. Provider records, backups and temporary or failed uploads may have separate retention arrangements; deletion from the app is not a promise of immediate removal from every system.',
-        'Account-wide deletion is separate from deleting an individual design. You can request account deletion and information about retained records through the privacy contact below. The retention schedule, backup handling and complete account-deletion process remain subject to confirmation before publication.',
+        'For new room uploads and generated images, we remove descriptive photo metadata such as location, camera details and timestamps before saving the image. We retain information needed to display it correctly, such as orientation and colour profiles. This does not remove private details visible in the photograph, and does not rewrite images already stored.',
+        'Deleting a saved design removes its application record and associated verified original image, generated images and saved flythroughs from active application storage. If an older upload cannot be safely matched to your account, contact us to complete its removal. Copies you download or share remain under your control. Provider records, backups and temporary or failed uploads may have separate retention arrangements; deletion from the app is not a promise of immediate removal from every system.',
+        `To request account-wide deletion, use “Request account deletion” in your account Settings, or email ${policyPublication.contactEmail} from your sign-in email address with the subject “Delete my NewCasa AI account”. This covers your account, saved designs, original photos, generated images, flythroughs, saved styles and preferences. We may verify your identity before proceeding, and will confirm completion and explain any records that must be retained. Sending the request does not immediately delete your account.`,
       ],
     },
     {

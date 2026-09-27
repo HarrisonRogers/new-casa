@@ -1,5 +1,5 @@
 import { maximumOriginalImageBytes } from '../../../shared/designJobRequest';
-import { matchesImageMediaType } from '../../lib/imageFile';
+import { stripImageMetadata } from '../../lib/stripImageMetadata';
 
 /** Carries an expected upload validation failure and its HTTP status. */
 export class RoomPhotoUploadError extends Error {
@@ -11,7 +11,7 @@ export class RoomPhotoUploadError extends Error {
   }
 }
 
-/** Checks the actual file size and format signature before returning a blob for storage. */
+/** Validates the container and removes private metadata before storage or AI use. */
 export async function readRoomPhoto(request: Request): Promise<Blob> {
   const mediaType = request.headers
     .get('Content-Type')
@@ -38,12 +38,16 @@ export async function readRoomPhoto(request: Request): Promise<Blob> {
       413,
     );
   }
-  const signature = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
-  if (!matchesImageMediaType(signature, mediaType)) {
+  try {
+    const bytes = stripImageMetadata(
+      new Uint8Array(await blob.arrayBuffer()),
+      mediaType,
+    );
+    return new Blob([bytes], { type: mediaType });
+  } catch {
     throw new RoomPhotoUploadError(
       'The uploaded file is not a supported room photo.',
       400,
     );
   }
-  return blob.slice(0, blob.size, mediaType);
 }
