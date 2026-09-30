@@ -4,6 +4,7 @@ import { v } from 'convex/values';
 
 const app = defineApp({
   env: {
+    AI_GENERATION_ENABLED: v.optional(v.string()),
     MEDIA_PROXY_SECRET: v.optional(v.string()),
     AI_GATEWAY_API_KEY: v.optional(v.string()),
     AI_GATEWAY_COORDINATOR_MODEL: v.optional(v.string()),

@@ -2,7 +2,7 @@
 
 import { v } from 'convex/values';
 
-import { api } from '../../_generated/api';
+import { internal } from '../../_generated/api';
 import { action } from '../../_generated/server';
 import { decodeJpegDataUrl } from '../../lib/decodeJpegDataUrl';
 import {
@@ -16,15 +16,13 @@ export const validate = action({
   },
   returns: roomPhotoValidationResultValidator,
   handler: async (ctx, args) => {
-    const user = await ctx.runQuery(api.users.queries.getCurrentUser.get, {});
-
-    if (!user) {
-      throw new Error('The authenticated user has not been synced');
-    }
-
     const bytes = decodeJpegDataUrl(args.imageDataUrl, 512 * 1024);
+    await ctx.runMutation(
+      internal.generation.mutations.authorizeImageAnalysis.authorize,
+      { workload: 'roomValidation' },
+    );
 
-    return await validateRoomPhotoBytes({
+    return await validateRoomPhotoBytes(ctx, {
       bytes,
       mediaType: 'image/jpeg',
     });

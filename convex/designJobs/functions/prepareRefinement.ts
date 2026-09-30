@@ -1,5 +1,7 @@
 import { generateText, NoObjectGeneratedError, Output } from 'ai';
 import { z } from 'zod';
+import type { ActionCtx } from '../../_generated/server';
+import { requireGenerationEnabledForAction } from '../../generation/functions/requireGenerationEnabledForAction';
 import { getDesignCategory } from '../../../shared/designCategory';
 import { getDesignInstructions } from './buildDesignPrompt';
 import { getChangeFlexibilityInstructions } from '../../../shared/changeFlexibility';
@@ -16,20 +18,24 @@ const planSchema = z.object({
 
 /** Checks the requested scope and renovation flexibility before generating an
  * edit of the saved room image, keeping unrelated parts of the room unchanged. */
-export async function prepareRefinement(args: {
-  refinement: NonNullable<Doc<'designJobs'>['refinement']>;
-  budget: number;
-  changeFlexibility: ChangeFlexibility;
-  source: Doc<'designs'>;
-}) {
+export async function prepareRefinement(
+  ctx: ActionCtx,
+  args: {
+    refinement: NonNullable<Doc<'designJobs'>['refinement']>;
+    budget: number;
+    changeFlexibility: ChangeFlexibility;
+    source: Doc<'designs'>;
+  },
+) {
   const { source, refinement, budget, changeFlexibility } = args;
   const flexibilityInstructions = getChangeFlexibilityInstructions(
     getDesignCategory(source.category),
     changeFlexibility,
   );
   const config = getRoomValidationConfiguration();
-  const generatePlan = (maxOutputTokens: number) =>
-    generateText({
+  const generatePlan = async (maxOutputTokens: number) => {
+    await requireGenerationEnabledForAction(ctx);
+    return generateText({
       model: config.model,
       providerOptions: config.providerOptions,
       output: Output.object({ schema: planSchema, name: 'refinementPlan' }),
@@ -58,6 +64,7 @@ Keep the changes realistic for the space, region and budget. Reuse existing item
       });
       return null;
     });
+  };
   // Reasoning models can spend their output budget before finishing the JSON.
   // The SDK only populates `output` on a normal stop; accessing it otherwise throws.
   let result = await generatePlan(2_400);

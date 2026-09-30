@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 
 import { internal } from '../../_generated/api';
 import { mutation } from '../../_generated/server';
+import { consumeGenerationAllowance } from '../../generation/functions/consumeGenerationAllowance';
 import { requireDesignRoot } from '../../designs/functions/requireDesignRoot';
 import { getFlythroughModel } from '../../designJobs/functions/designAiConfiguration';
 import { flythroughCameraPathValidator } from '../../schema/roomFlythroughs';
@@ -48,6 +49,7 @@ export const start = mutation({
       throw new Error('The selected design image is unavailable');
     }
 
+    await consumeGenerationAllowance(ctx, user._id, 'flythrough');
     const now = Date.now();
     const flythroughId = await ctx.db.insert('roomFlythroughs', {
       userId: user._id,
