@@ -99,6 +99,9 @@ Convex HTTP action, avoiding its 20 MB response limit.
 
 ## Manual verification
 
+For the full public job/design ownership audit and direct two-account API checks,
+see [NEW-10 security verification](securityVerification.md).
+
 Use two accounts and disposable content. Do not use an administrator deployment
 key for access tests. This change does not add tests or run an application build.
 
